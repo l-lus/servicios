@@ -11,7 +11,7 @@ test('normalizarOrdenCards: sin nada guardado, inválido o en formato anterior d
     assert.deepEqual(normalizarOrdenCards(null), [...CARDS]);
     assert.deepEqual(normalizarOrdenCards('basura'), [...CARDS]);
     assert.deepEqual(normalizarOrdenCards({ izq: ['servicios', 'resumen'], cen: ['estadisticas'], der: ['calendario'] }),
-        ['servicios', 'resumen', 'estadisticas', 'calendario']);
+        ['servicios', 'resumen', 'estadisticas', 'calendario', 'atajos'], 'la tarjeta de atajos (posterior) entra al final');
 });
 
 test('Columnas: sin tamaños guardados se usa el reparto por defecto (todas a la izquierda salvo la última, que va a la derecha)', () => {
@@ -96,16 +96,16 @@ test('leerLayout: cada modo tiene su orden; sin orden propio, celular y 3 column
     const guardado = { 'orden-tarjetas': ['servicios', 'resumen', 'estadisticas', 'calendario'], 'columnas-tarjetas': [3, 1] };
     const leer = (clave) => guardado[clave] ?? null;
     const dos = leerLayout(2, leer);
-    assert.deepEqual(dos.orden, ['servicios', 'resumen', 'estadisticas', 'calendario']);
-    assert.deepEqual(dos.tamanos, [3, 1]);
+    assert.deepEqual(dos.orden, ['servicios', 'resumen', 'estadisticas', 'calendario', 'atajos']);
+    assert.deepEqual(dos.tamanos, [3, 2], 'la tarjeta de atajos (posterior) se suma a la columna de la anterior');
     assert.deepEqual(leerLayout(1, leer), { orden: dos.orden, tamanos: null });
     assert.deepEqual(leerLayout(3, leer), dos, 'sin orden propio usa el de 2 columnas y sus tamaños');
 
     guardado['orden-tarjetas-3'] = ['calendario', 'resumen', 'estadisticas', 'servicios'];
     guardado['columnas-tarjetas-3'] = [1, 1, 2];
     const tres = leerLayout(3, leer);
-    assert.deepEqual(tres.orden, ['calendario', 'resumen', 'estadisticas', 'servicios']);
-    assert.deepEqual(tres.tamanos, [1, 1, 2], 'con orden propio, sus propios tamaños');
+    assert.deepEqual(tres.orden, ['calendario', 'resumen', 'estadisticas', 'servicios', 'atajos']);
+    assert.deepEqual(tres.tamanos, [1, 1, 3], 'con orden propio, sus propios tamaños');
     assert.deepEqual(leerLayout(2, leer).orden, dos.orden, 'el de 2 columnas no cambia');
 });
 

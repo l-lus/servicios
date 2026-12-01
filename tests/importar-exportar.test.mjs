@@ -164,6 +164,7 @@ test('config exportable en respaldos: valida, exporta y detecta cambios de prefe
     assert.equal(typeof exportable['posicion-header-movil'], 'string');
     assert.equal(typeof exportable['fondo-card'], 'string');
     assert.equal(exportable['enfasis'], 'predeterminado', 'el énfasis del perfil viaja en el respaldo');
+    assert.deepEqual(exportable['atajos-rapidos'], ['nueva-factura', 'personalizar', 'respaldo', 'ayuda'], 'sin lista guardada viajan los atajos por defecto');
     assert.equal(typeof exportable['hover-popup-calendario'], 'boolean');
     assert.equal(typeof exportable['rueda-calendario'], 'boolean');
     assert.equal(typeof exportable['calendario-abierto'], 'boolean');
@@ -206,6 +207,9 @@ test('config exportable en respaldos: valida, exporta y detecta cambios de prefe
     assert.equal(IE.calcularCambiosConfigImport({ 'gestion_servicios_theme': 'crema' }).includes('tema'), false);
     assert.equal(IE.validarCamposConfigImport({ 'estilo-calendario': 'inexistente' }), false);
     assert.equal(IE.validarCamposConfigImport({ 'enfasis': 'fucsia' }), false, 'un énfasis desconocido rechaza el archivo');
+    assert.equal(IE.validarCamposConfigImport({ 'atajos-rapidos': ['ayuda', 'algo-de-otra-version'] }), true, 'ids desconocidos se aceptan y se descartan al leerlos');
+    assert.equal(IE.validarCamposConfigImport({ 'atajos-rapidos': 'ayuda' }), false, 'una forma inválida rechaza el archivo');
+    assert.equal(IE.calcularCambiosConfigImport({ 'atajos-rapidos': ['ayuda'] }).includes('atajos'), true);
     assert.equal(IE.calcularCambiosConfigImport({ 'enfasis': 'lima' }).includes('énfasis de color'), true);
     assert.equal(IE.validarCamposConfigImport({ 'columnas-tarjetas': [0, 0] }), false);
     assert.equal(IE.validarCamposConfigImport({ 'posicion-header-movil': 'left' }), false, 'un costado no vale en móvil');

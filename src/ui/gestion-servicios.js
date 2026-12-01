@@ -4,6 +4,7 @@ import { CalendarioVista } from './calendario-vista.js';
 import { ReporteModal } from './reporte-modal.js';
 import { CentroRespaldo } from './centro-respaldo.js';
 import { Personalizacion } from './personalizacion.js';
+import { Atajos } from './atajos.js';
 import { normalizarBusqueda } from '../core/busqueda-texto.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { GestorPerfiles } from '../services/gestor-perfiles.js';
@@ -187,6 +188,21 @@ export class GestionServicios {
         InstaladorPWA.bindEventos();
         VistaPrevia.bindEventos();
         Personalizacion.iniciar({ alCambiar: () => this.ui.actualizarIndicadoresConfig() });
+        Atajos.iniciar({
+            abrirFactura: () => this.ui.abrirModalFacturaRapida(),
+            abrirServicio: () => this.servicio.abrirModalServicio(),
+            abrirIngreso: () => this.ingreso.abrirModal(null, true),
+            ingresosHabilitados: () => this.ui.ingresosHabilitado(),
+            abrirRespaldo: () => this.respaldo.abrir(),
+            gistVinculado: () => this.gist.esIdValido(this.gist.getPerfil().gistId),
+            gistConectado: () => !!this.gist.getToken(),
+            abrirAyuda: () => this.ui.abrirAyuda(),
+            abrirAjustes: () => this.ui.abrirAjustes(),
+            alternarPrivacidad: () => this.ui.toggleBlur(),
+            privacidadActiva: () => !!this.blurHabilitado,
+            ocultarTarjeta: () => this.tarjetas.ocultarConAviso('atajos'),
+            mostrarToast: (mensaje, tipo) => this.ui.mostrarToast(mensaje, tipo),
+        });
         HeaderPosicion.iniciar();
         RecargaGesto.bindEventos();
         this.tarjetas.init();

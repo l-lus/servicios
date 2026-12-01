@@ -1565,3 +1565,17 @@ html[data-enfasis] .respaldo-tipo[aria-pressed="true"],
 html[data-enfasis] .btn-mes-calendario.activo {
     border-color: var(--c-enfasis);
 }
+
+/* ─── SELECTOR DE ATAJOS ─── */
+/* Contador "n/20", a la derecha del título */
+.atajos-contador {
+    margin-left: auto;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--text-muted);
+}
+
+#modal-atajos .config-actions {
+    margin-bottom: var(--space-md);
+}
+

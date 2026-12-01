@@ -18,8 +18,10 @@ const consultaAncho = window.matchMedia(CORTES_LAYOUT.ANCHO);
 const modoColumnas = () => (!esEscritorio() ? 1 : consultaAncho.matches ? 3 : 2);
 const maxColumnas = modoColumnas;
 
-const SELECTOR_ENCABEZADOS = '#card-resumen, #card-estadisticas .card-header-collapsible, #card-calendario .card-header-collapsible, #card-servicios .card-header-collapsible';
-const SELECTOR_CARDS = '#card-resumen, #card-estadisticas, #card-calendario, #card-servicios';
+// la de atajos no tiene encabezado: se mantiene presionada la tarjeta entera
+const SELECTOR_ENCABEZADOS = '#card-resumen, #card-estadisticas .card-header-collapsible, #card-calendario .card-header-collapsible, #card-servicios .card-header-collapsible, #card-atajos';
+const SELECTOR_CARDS = '#card-resumen, #card-estadisticas, #card-calendario, #card-servicios, #card-atajos';
+const NOMBRES_CARDS = Object.freeze({ resumen: 'Resumen', estadisticas: 'Estadísticas', calendario: 'Calendario', servicios: 'Servicios', atajos: 'Atajos' });
 
 const PERSONALIZABLES = { 'card-resumen': 'resumen', 'card-calendario': 'calendario' };
 
@@ -158,6 +160,19 @@ export class OrdenTarjetas {
         StorageHelper.setItem(STORAGE_KEYS.CARD_VISIBLE(cual), !this.esVisible(cual));
         this.aplicarVisibilidad();
         this.aplicar();
+    }
+
+    /** Oculta la tarjeta (las demás se reacomodan con la animación de reubicación) y avisa cómo volver a mostrarla; el aviso permite deshacerlo. @param {string} cual */
+    ocultarConAviso(cual) {
+        if (!CARDS.includes(cual) || !this.esVisible(cual)) return;
+        const cambiar = (/** @type {boolean} */ visible) => uiAnimarReubicacion(() => this.obtenerCardsVisibles(), c => c.id, () => {
+            StorageHelper.setItem(STORAGE_KEYS.CARD_VISIBLE(cual), visible);
+            this.aplicarVisibilidad();
+            this.aplicar();
+        });
+        cambiar(false);
+        this.app.ui.mostrarToast(`Tarjeta «${NOMBRES_CARDS[cual] ?? cual}» oculta`, 'info', 6000,
+            'para volver a mostrarla: Perfiles → Ajustes → Tarjetas y posición', { label: 'Deshacer', fn: () => cambiar(true) });
     }
 
     restablecer() {

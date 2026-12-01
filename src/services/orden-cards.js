@@ -5,7 +5,10 @@ import { CARDS, STORAGE_KEYS } from '../core/constantes.js';
 // ====================================================================
 // El orden es una lista con todas las tarjetas, ocultas incluidas. En escritorio esa lista se corta en columnas según los tamaños guardados
 // (ej. [4, 1] = 4 tarjetas en la primera columna y 1 en la segunda); en móvil se muestra apilada.
-export const CARDS_EN_DERECHA = 1;   // reparto por defecto: solo la última (Servicios) va a la segunda columna
+// Reparto por defecto: Servicios y la de atajos (las últimas del orden por defecto) van a la segunda columna. Se cuentan las que hay en el
+// orden recibido y se toman otras tantas del final (con un orden sin atajos, solo la última)
+const CARDS_A_LA_DERECHA = ['servicios', 'atajos'];
+const _enDerechaPorDefecto = (/** @type {readonly string[]} */ orden) => Math.max(1, orden.filter(c => CARDS_A_LA_DERECHA.includes(c)).length);
 export const MAX_COLUMNAS = 3;
 
 /**
@@ -102,7 +105,7 @@ export function columnasDesdeOrden(orden, tamanos = null) {
     const total = orden.length;
     const t = esTamanosColumnasValidos(tamanos, total)
         ? /** @type {number[]} */ (tamanos)
-        : (total > CARDS_EN_DERECHA ? [total - CARDS_EN_DERECHA, CARDS_EN_DERECHA] : [total]);
+        : (total > _enDerechaPorDefecto(orden) ? [total - _enDerechaPorDefecto(orden), _enDerechaPorDefecto(orden)] : [total]);
     let desde = 0;
     return t.map(n => { const col = orden.slice(desde, desde + n); desde += n; return col; }).filter(col => col.length > 0);
 }

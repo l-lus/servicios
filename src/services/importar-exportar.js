@@ -13,6 +13,7 @@ import { esEnfasisValido, normalizarEnfasis } from '../core/temas.js';
 import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos, sumarTarjetasNuevas } from './orden-cards.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { ATAJOS_POR_DEFECTO, MAX_ATAJOS } from './atajos.js';
 import { Sincronizacion, claveBorrado } from './sincronizacion.js';
 
 // ====================================================================
@@ -40,6 +41,11 @@ const _columnasActuales = () => _tamanosActuales(2);
 const _columnas3Actuales = () => _tamanosActuales(3);
 // Un respaldo de antes de una tarjeta nueva trae tamaños sin ella: se le suma a su columna, como al leer el diseño guardado
 const _tamanosConNuevas = (ordenRespaldo, tamanos) => _esListaDeIds(ordenRespaldo) ? sumarTarjetasNuevas(ordenRespaldo, normalizarOrdenCards(ordenRespaldo), tamanos) : tamanos;
+function _atajosActuales() {
+    const guardado = StorageHelper.getObject(STORAGE_KEYS.ATAJOS, null, true);
+    return Array.isArray(guardado) ? guardado.filter(id => typeof id === 'string') : [...ATAJOS_POR_DEFECTO];
+}
+const _atajosSaneados = (/** @type {string[]} */ lista) => [...new Set(lista)].slice(0, MAX_ATAJOS);
 const _visiblesActuales = () => Object.fromEntries(CARDS.map(c => [c, StorageHelper.getBoolean(STORAGE_KEYS.CARD_VISIBLE(c), true)]));
 
 /** @param {any} pref @param {string} etiqueta @param {any} [alAplicar] */
@@ -125,6 +131,15 @@ export const CONFIG_RESPALDO = [
         esValido: (v) => v === 'ninguno' || FONDOS_SVG.some(f => f.id === v),
         actual: () => StorageHelper.getItem(STORAGE_KEYS.FONDO_CARD, FONDO_CARD_POR_DEFECTO, true),
         aplicar: (v) => { StorageHelper.setItem(STORAGE_KEYS.FONDO_CARD, v, true); EventosApp.emit('config:fondo-card'); },
+    },
+    // Los atajos son del perfil. Sin lista guardada se ven (y se exportan) los de por defecto; los ids que esta versión no conoce se descartan al leerlos (ver ui/atajos.js)
+    {
+        clave: STORAGE_KEYS.ATAJOS,
+        etiqueta: 'atajos',
+        esValido: _esListaDeIds,
+        actual: _atajosActuales,
+        distinto: (v) => _atajosSaneados(v).join() !== _atajosActuales().join(),
+        aplicar: (v) => { StorageHelper.setItem(STORAGE_KEYS.ATAJOS, _atajosSaneados(v), true); EventosApp.emit('config:atajos'); },
     },
     {
         clave: STORAGE_KEYS.ENFASIS,

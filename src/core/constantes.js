@@ -30,6 +30,7 @@ export const STORAGE_KEYS = Object.freeze({
     RUEDA_CALENDARIO: 'rueda-calendario',
     ESTILO_TARJETA: 'estilo-tarjeta',
     FONDO_CARD: 'fondo-card',
+    ATAJOS: 'atajos-rapidos',   // los botones de la tarjeta de atajos, en orden (de cada perfil; ver services/atajos.js)
     ENFASIS: 'enfasis',   // énfasis de color del perfil (se guarda por perfil: 'enfasis_<perfil>'; ver core/temas.js y el final de tokens.css)
     BIENVENIDA_VISTA: 'bienvenida-vista',
     ORDEN_CARDS: 'orden-tarjetas',
@@ -57,7 +58,7 @@ export const CORTES_LAYOUT = Object.freeze({ ESCRITORIO: '(min-width: 768px)', A
 export const FONDO_CARD_POR_DEFECTO = 'golden-gate';
 
 /** Tarjetas de la pantalla principal, en su orden por defecto (el id del elemento es `card-<nombre>`). */
-export const CARDS = Object.freeze(['resumen', 'estadisticas', 'calendario', 'servicios']);
+export const CARDS = Object.freeze(['resumen', 'estadisticas', 'calendario', 'servicios', 'atajos']);
 
 /** Nombre para mostrar de cada tarjeta. */
 export const CARDS_ETIQUETAS = Object.freeze({ resumen: 'Resumen', estadisticas: 'Estadísticas', calendario: 'Calendario', servicios: 'Servicios' });

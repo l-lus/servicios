@@ -40,7 +40,8 @@ export class PerfilService {
         this.perfilActivo = perfilId;
         StorageHelper.setItem(STORAGE_KEYS.PERFIL_ACTIVO, perfilId);
         TarjetaFondos.setFondoCard(StorageHelper.getItem(STORAGE_KEYS.FONDO_CARD, FONDO_CARD_POR_DEFECTO, true));
-        EventosApp.emit('config:enfasis');   // el énfasis es de cada perfil
+        EventosApp.emit('config:enfasis');   // el énfasis y los atajos son de cada perfil
+        EventosApp.emit('config:atajos');
         this.app.storage.cargarDatosPerfilActivo();
         this.app._estadisticaCategoriaActiva = null;
         this.app.ultimoEstadoEstadisticas = null;

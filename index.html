@@ -570,6 +570,16 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Tarjeta de atajos rápidos (ver ui/atajos.js): sin encabezado, se mantiene presionada entera para moverla -->
+                <div class="card card-fade-in delay-2" id="card-atajos">
+                    <div class="atajos-grid" role="group" aria-label="Atajos rápidos">
+                        <button class="atajo-btn atajo-agregar" id="btn-atajos-agregar" type="button" title="Agregar o quitar atajos" aria-label="Agregar o quitar atajos">
+                            <svg class="icon"><use href="#icon-plus" /></svg>
+                        </button>
+                        <div class="atajos-botones" id="atajos-botones"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Tercera columna (solo con 3 columnas en PC) -->
@@ -996,6 +1006,39 @@
             <div class="modal-panel-footer">
                 <div class="btn-group">
                     <button type="button" class="btn-cancel flex-1" id="btn-respaldo-volver"><svg class="icon"><use href="#icon-back" /></svg> Volver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selector de atajos (ver ui/atajos.js) -->
+    <div class="modal modal-scrollable" id="modal-atajos" role="dialog" aria-modal="true" aria-labelledby="modal-atajos-titulo">
+        <div class="modal-content">
+            <div class="modal-panel-header">
+                <h3 id="modal-atajos-titulo">
+                    <span class="modal-title-block"><svg class="icon"><use href="#icon-bolt" /></svg> Atajos</span>
+                    <span class="atajos-contador" id="atajos-contador" aria-live="polite"></span>
+                </h3>
+            </div>
+            <div class="modal-panel-body custom-scroll">
+                <div class="config-actions">
+                    <div class="settings-list" id="lista-atajos-opciones"></div>
+                </div>
+                <div class="config-actions">
+                    <div class="settings-list">
+                        <button type="button" id="btn-atajos-ocultar">
+                            <svg class="icon"><use href="#icon-eye" /></svg>
+                            <span class="settings-list-text">
+                                <span>Ocultar la tarjeta</span>
+                                <span class="settings-list-desc">Para volver a mostrarla: Perfiles → Ajustes → Tarjetas y posición</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-panel-footer">
+                <div class="btn-group">
+                    <button type="button" class="btn-cancel flex-1" id="btn-atajos-listo"><svg class="icon"><use href="#icon-check" /></svg> Listo</button>
                 </div>
             </div>
         </div>
@@ -1697,6 +1740,13 @@
                                         <span class="toggle-switch" aria-hidden="true"></span>
                                     </button>
                                 </div>
+                                <div class="orden-card-item" id="orden-item-atajos">
+                                    <button type="button" id="btn-toggle-card-atajos" class="drag-handle flex-1" data-card="atajos">
+                                        <svg class="icon"><use href="#icon-bolt" /></svg>
+                                        <span>Atajos</span>
+                                        <span class="toggle-switch" aria-hidden="true"></span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="config-actions form-group">
@@ -1872,6 +1922,7 @@
                         <section class="ayuda-seccion" id="ayuda-sec-tarjetas">
                             <h4>Tarjetas y orden</h4>
                             <p>Desde Ajustes → <strong>Tarjetas y orden</strong> mostrás u ocultás cada tarjeta, la subís o bajás y, en PC, elegís en qué columna va cada una. También podés mantener presionado el título de una tarjeta y arrastrarla: en pantallas anchas, llevarla al borde derecho abre una <strong>tercera columna</strong> (y se cierra sola cuando queda vacía), o usar <strong>Alt + flechas</strong> con el teclado.</p>
+<p>La tarjeta <strong>Atajos</strong> tiene botones para lo que más usás (por defecto: nueva factura, personalizar, respaldo y sincronización y ayuda). Con el <strong>+</strong> elegís hasta 20 entre nueva factura, servicio o ingreso, subir y bajar, deshacer y rehacer, personalizar, respaldo, privacidad, ayuda, ajustes y reducir animaciones; la lista es de cada perfil y viaja en el respaldo. Un atajo atenuado indica algo sin configurar o apagado (el Gist, la privacidad). Desde el mismo selector se puede ocultar la tarjeta (el aviso permite deshacerlo); se vuelve a mostrar en Tarjetas y orden. Como no tiene título, para moverla se mantiene presionada la tarjeta entera.</p>
 <p>El diseño del <strong>celular</strong> (una sola columna) es independiente del de PC: parte del de PC hasta que lo cambies y podés editarlo desde cualquiera de los dos con el selector PC / Celular.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-busqueda">
