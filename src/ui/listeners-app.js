@@ -1,6 +1,7 @@
 import { ResumenMerge } from './resumen-merge.js';
 import { VistaPrevia } from './vista-previa.js';
 import { FraseModal } from './frase-modal.js';
+import { Personalizacion } from './personalizacion.js';
 import { AyudaBuscador } from './ayuda-buscador.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
@@ -33,7 +34,7 @@ export class ListenersApp {
         $('btn-ayuda-config').addEventListener('click', () => this.app.ui.abrirAyuda());
         // en Perfiles el botón abre la personalización del tema
         $('theme-toggle-perfiles').addEventListener('click', () => {
-            if (!VistaPrevia.activa()) this.app.ui.abrirVistaPreviaTema({ desdeModal: 'modal-selector-perfiles' });
+            if (!VistaPrevia.activa()) Personalizacion.abrir('tema', { desdeModal: 'modal-selector-perfiles' });
         });
         $('btn-cerrar-borrar').addEventListener('click', () => this.app.ui.cerrarModal('modal-borrar'));
 
@@ -43,7 +44,7 @@ export class ListenersApp {
 
         // Menú ajustes
         $('menu-tema').addEventListener('click', () => {
-            this.app.ui.abrirVistaPreviaTema({ desdeModal: 'modal-config' });
+            Personalizacion.abrir('tema', { desdeModal: 'modal-config' });
         });
         $('menu-respaldo').addEventListener('click', () => this.app.respaldo.abrir());
         this.app.respaldo.bindEventos();
@@ -58,14 +59,14 @@ export class ListenersApp {
         $('menu-toggle-ingresos').addEventListener('click', () => this.app.ui.toggleIngresos());
         $('menu-toggle-blur').addEventListener('click', () => this.app.ui.toggleBlur());
         $('menu-toggle-animaciones').addEventListener('click', () => this.app.ui.toggleAnimaciones());
-        $('menu-personalizar-resumen')?.addEventListener('click', () => this.app.ui.abrirVistaPreviaResumen({ desdeModal: 'modal-config' }));
-        $('menu-personalizar-calendario')?.addEventListener('click', () => this.app.ui.abrirVistaPreviaCalendario({ desdeModal: 'modal-config' }));
+        $('menu-personalizar-resumen')?.addEventListener('click', () => Personalizacion.abrir('resumen', { desdeModal: 'modal-config' }));
+        $('menu-personalizar-calendario')?.addEventListener('click', () => Personalizacion.abrir('calendario', { desdeModal: 'modal-config' }));
         $('menu-toggle-hover-popup')?.addEventListener('click', () => this.app.ui.toggleHoverPopup());
         $('menu-toggle-rueda-calendario')?.addEventListener('click', () => this.app.ui.toggleRuedaCalendario());
         EventosApp.on('tarjeta:personalizar', ({ tarjeta }) => {
-            if (tarjeta === 'resumen') this.app.ui.abrirVistaPreviaResumen({});
-            else if (tarjeta === 'calendario') this.app.ui.abrirVistaPreviaCalendario({});
-            else if (tarjeta === 'tema') this.app.ui.abrirVistaPreviaTema({});
+            if (tarjeta === 'resumen') Personalizacion.abrir('resumen');
+            else if (tarjeta === 'calendario') Personalizacion.abrir('calendario');
+            else if (tarjeta === 'tema') Personalizacion.abrir('tema');
         });
 
         // Menú agregar

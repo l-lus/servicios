@@ -2,7 +2,7 @@
 // así que solo se tocan las cachés que empiezan con CACHE_PREFIX
 // (CACHE_NAME tiene que empezar con ese prefijo).
 const CACHE_PREFIX = 'SERVICIOS-';
-const CACHE_NAME = `${CACHE_PREFIX}v261201.0132`;
+const CACHE_NAME = `${CACHE_PREFIX}v261201.0134`;
 
 const urlsToCache = [
   './',
@@ -76,6 +76,7 @@ const urlsToCache = [
   './src/ui/menu-contextual.js',
   './src/ui/orden-tarjetas.js',
   './src/ui/perfil-service.js',
+  './src/ui/personalizacion.js',
   './src/ui/popups.js',
   './src/ui/recarga-gesto.js',
   './src/ui/reporte-modal.js',

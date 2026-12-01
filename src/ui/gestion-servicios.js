@@ -3,6 +3,7 @@ import { BienvenidaModal } from './bienvenida-modal.js';
 import { CalendarioVista } from './calendario-vista.js';
 import { ReporteModal } from './reporte-modal.js';
 import { CentroRespaldo } from './centro-respaldo.js';
+import { Personalizacion } from './personalizacion.js';
 import { normalizarBusqueda } from '../core/busqueda-texto.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { GestorPerfiles } from '../services/gestor-perfiles.js';
@@ -185,7 +186,7 @@ export class GestionServicios {
         InstaladorPWA.init();
         InstaladorPWA.bindEventos();
         VistaPrevia.bindEventos();
-        this.ui.registrarVistasPrevias();
+        Personalizacion.iniciar({ alCambiar: () => this.ui.actualizarIndicadoresConfig() });
         HeaderPosicion.iniciar();
         RecargaGesto.bindEventos();
         this.tarjetas.init();

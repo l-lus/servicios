@@ -2,16 +2,13 @@ import { EstadoApp } from '../services/estado-app.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { EstiloCalendario } from '../core/estilo-calendario.js';
-import { EstiloTarjeta } from '../core/estilo-tarjeta.js';
 import { Preferencias } from '../core/preferencias.js';
 import { AyudaBuscador } from './ayuda-buscador.js';
 import { GestorTemas } from './gestor-temas.js';
-import { TEMAS, ENFASIS } from '../core/temas.js';
 import { Motion } from '../core/movimiento.js';
 import { ModalManager } from './gestor-modales.js';
 import { TarjetaFondos } from './tarjeta-fondos.js';
 import { ToastManager } from './toast.js';
-import { VistaPrevia } from './vista-previa.js';
 import { $ } from '../core/dom.js';
 
 // ============================================================
@@ -81,107 +78,6 @@ export class UIManager {
         set('resumen-estilo-indicator', TarjetaFondos._getLabelFondo(TarjetaFondos.getFondoCard()));
         set('calendario-estilo-indicator', EstiloCalendario.resumen());
     }
-
-    /** Cómo se vuelve de la vista previa: con `desdeModal` ese modal (Ajustes, Perfiles) se oculta al abrir, conservando su entrada del historial, y se reabre al cerrar. */
-    _ciclo(desdeModal) {
-        return {
-            antes: desdeModal ? () => ModalManager.cerrar(desdeModal, null, { sinHistorial: true }) : undefined,
-            alCerrar: () => {
-                this.actualizarIndicadoresConfig();
-                if (desdeModal) ModalManager.abrir(desdeModal, null, { sinHistorial: true });
-            }
-        };
-    }
-
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    _configResumen(desdeModal) {
-        return {
-            id: 'resumen',
-            titulo: 'Tarjeta de resumen',
-            idObjetivo: 'card-resumen',
-            ...this._ciclo(desdeModal),
-            filas: [
-                {
-                    etiqueta: 'Fondo ilustrado',
-                    descripcion: 'Ilustración decorativa de la tarjeta',
-                    icono: '#icon-sparkle',
-                    valor: () => TarjetaFondos._getLabelFondo(TarjetaFondos.getFondoCard()),
-                    alTocar: () => { TarjetaFondos.toggleFondoCard(); this.actualizarIndicadoresConfig(); }
-                },
-                {
-                    etiqueta: 'Estilo de tarjeta',
-                    descripcion: 'Diseño de la tarjeta principal',
-                    icono: '#icon-eye',
-                    valor: () => EstiloTarjeta.etiqueta(),
-                    alTocar: () => { EstiloTarjeta.siguiente(); this.actualizarIndicadoresConfig(); }
-                }
-            ]
-        };
-    }
-
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    _configCalendario(desdeModal) {
-        return {
-            id: 'calendario',
-            titulo: 'Calendario',
-            idObjetivo: 'card-calendario',
-            ...this._ciclo(desdeModal),
-            // la variante arriba y el estilo al final: el panel crece hacia arriba y Estilo no cambia de lugar
-            filas: [
-                {
-                    etiqueta: 'Variante',
-                    descripcion: 'Relleno, aro o marca de cada día con vencimientos',
-                    valor: () => EstiloCalendario.etiquetaVariante(),
-                    alTocar: () => { EstiloCalendario.siguienteVariante(); this.actualizarIndicadoresConfig(); }
-                },
-                {
-                    etiqueta: 'Estilo de los días',
-                    descripcion: 'La forma: redondeado, cuadrado, cápsula o mínimo',
-                    icono: '#icon-calendar',
-                    valor: () => EstiloCalendario.etiqueta(),
-                    alTocar: () => { EstiloCalendario.siguiente(); this.actualizarIndicadoresConfig(); }
-                }
-            ]
-        };
-    }
-
-    // El tema no tiene tarjeta ni filas: se ve toda la página y se elige con círculos de color
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    /** @returns {import('./vista-previa.js').ConfigVistaPrevia} */
-    _configTema(desdeModal) {
-        return {
-            id: 'tema',
-            titulo: 'Tema de color',
-            sinVelo: true,
-            ...this._ciclo(desdeModal),
-            filas: [],
-            circulos: [{
-                titulo: 'Color de fondo',
-                opciones: TEMAS,
-                actual: () => GestorTemas.actual(),
-                alElegir: (id) => { GestorTemas.elegirTema(id); this.actualizarIndicadoresConfig(); }
-            }, {
-                titulo: 'Énfasis',
-                opciones: ENFASIS,
-                actual: () => GestorTemas.enfasisGuardado(),
-                alElegir: (id) => GestorTemas.elegirEnfasis(id)
-            }]
-        };
-    }
-
-    /** Las tres vistas previas están integradas: desde el panel se pasa de una a otra (ver VistaPrevia.cambiar). */
-    registrarVistasPrevias() {
-        VistaPrevia.registrarVista('resumen', () => this._configResumen(null));
-        VistaPrevia.registrarVista('calendario', () => this._configCalendario(null));
-        VistaPrevia.registrarVista('tema', () => this._configTema(null));
-        VistaPrevia.definirOrden(['resumen', 'calendario', 'tema']);
-    }
-
-    abrirVistaPreviaResumen({ desdeModal = null } = {}) { VistaPrevia.abrir(this._configResumen(desdeModal)); }
-    abrirVistaPreviaCalendario({ desdeModal = null } = {}) { VistaPrevia.abrir(this._configCalendario(desdeModal)); }
-    abrirVistaPreviaTema({ desdeModal = null } = {}) { VistaPrevia.abrir(this._configTema(desdeModal)); }
 
     // ── Ingresos ──────────────────────────────────────────────
     ingresosHabilitado() {
