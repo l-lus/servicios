@@ -1268,7 +1268,7 @@
 
 /* Selector de meses (al tocar el título) */
 #calendario-selector-meses {
-    display: none;
+    display: grid;
     grid-template-columns: repeat(3, 1fr);
     align-content: start;
     gap: var(--space-sm);

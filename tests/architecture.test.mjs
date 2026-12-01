@@ -532,3 +532,10 @@ test('Helpers: la vibración solo pasa por vibrar() (ui/gestos.js) y las consult
         .map(f => `${f}: ${que}`));
     assert.deepEqual(errores, []);
 });
+
+test('UI: mostrar u ocultar se hace con .hidden, no con style.display (salvo los helpers genéricos de animación y la pantalla de carga)', () => {
+    const permitidos = new Set(['src/ui/animaciones.js', 'src/core/tema-inicial.js']);
+    const usos = srcFiles.filter(f => !permitidos.has(f)).flatMap(f => fs.readFileSync(f, 'utf8').split('\n')
+        .map((l, i) => (/\.style\.display\s*=(?!=)/.test(l) ? `${f}:${i + 1}` : null)).filter(Boolean));
+    assert.deepEqual(usos, []);
+});

@@ -42,18 +42,14 @@ function _iniciarLlamado() {
 }
 
 function init() {
-    const btnInstall = $('btn-install');
-    if (esPWAInstalada()) {
-        if (btnInstall) btnInstall.style.display = 'none';
-        return;
-    }
+    if (esPWAInstalada()) return;   // el botón arranca oculto (.hidden en index.html)
 
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         const btn = $('btn-install');
         if (btn) {
-            btn.style.display = 'flex';
+            btn.classList.remove('hidden');
             _iniciarLlamado();
         }
     });
@@ -61,7 +57,7 @@ function init() {
     window.addEventListener('appinstalled', () => {
         _detenerLlamado();
         const btn = $('btn-install');
-        if (btn) btn.style.display = 'none';
+        btn?.classList.add('hidden');
         deferredPrompt = null;
         ToastManager.mostrarToast('¡App instalada con éxito!', 'success');
     });

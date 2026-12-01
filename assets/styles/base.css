@@ -518,11 +518,6 @@ select:disabled {
     background: none;
 }
 
-/* Oculto hasta que beforeinstallprompt lo habilita (instalador-pwa.js) */
-#btn-install {
-    display: none;
-}
-
 #btn-install.llamando {
     color: var(--c-active);
     animation: instalar-pulso var(--dur-pulso) ease-in-out 2;

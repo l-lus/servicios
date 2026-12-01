@@ -138,9 +138,7 @@ export class CalendarioVista {
         this._selectorMesesProtegido = false;
         if (!this._selectorAbierto) return;
         this._selectorAbierto = false;
-        $('calendario-selector-meses').style.display = 'none';
-        $('calendario-grilla').style.display = '';
-        $('calendario-nav-botones').style.display = '';
+        this._mostrarSelector(false);
         this._pintarTitulo();
     }
 
@@ -165,10 +163,15 @@ export class CalendarioVista {
         clearTimeout(this._selectorMesesGuardTimer);
         this._selectorMesesGuardTimer = setTimeout(() => { this._selectorMesesProtegido = false; }, 4000);
         this._reiniciarInactividadSelector();
-        $('calendario-grilla').style.display = 'none';
-        $('calendario-nav-botones').style.display = 'none';
-        selector.style.display = 'grid';
+        this._mostrarSelector(true);
         $('calendario-titulo').textContent = '‹ Volver';
+    }
+
+    /** El selector de meses reemplaza a la grilla y a los botones de navegación mientras está abierto. @param {boolean} abierto */
+    _mostrarSelector(abierto) {
+        $('calendario-selector-meses').classList.toggle('hidden', !abierto);
+        $('calendario-grilla').classList.toggle('hidden', abierto);
+        $('calendario-nav-botones').classList.toggle('hidden', abierto);
     }
 
     _pintarTitulo() {

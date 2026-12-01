@@ -89,7 +89,7 @@ export class FacturaService {
         titulo.textContent = servicio.nombre;
         this.app.servicioActual = servicioId;
         $('modal-facturas-servicio').dataset.servicioId = servicioId;
-        if (btnBorrar) btnBorrar.style.display = servicio.facturas.length > 0 ? '' : 'none';
+        btnBorrar?.classList.toggle('hidden', servicio.facturas.length === 0);
         if (servicio.facturas.length === 0) {
             montar(lista, html`<div class="empty-state"><p>No hay facturas registradas</p></div>`);
         } else {
