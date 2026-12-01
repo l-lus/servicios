@@ -1,4 +1,5 @@
 import { Motion } from '../core/movimiento.js';
+import { vibrar } from './gestos.js';
 
 // ====================================================================
 //              UI DRAG HELPERS (arrastre con pulsación larga y reubicación animada)
@@ -190,9 +191,7 @@ export function uiArrastreLargo(raiz, { elegir, capturar = (el) => el, alEmpezar
                 try { targetCaptura.setPointerCapture(pointerId); } catch (_) { }
             }
             try { capturar(el).setPointerCapture(pointerId); } catch (_) { }
-            if (typeof navigator !== 'undefined' && navigator.vibrate) {
-                try { navigator.vibrate(35); } catch (_) { }
-            }
+            vibrar(35);
             alEmpezar(el, inicio);
         }, PULSACION_LARGA_MS);
 

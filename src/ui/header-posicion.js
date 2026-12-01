@@ -1,10 +1,11 @@
-import { CORTES_LAYOUT } from '../core/constantes.js';
+import { esEscritorio } from '../core/dom.js';
 import { PosicionHeader, posicionesPermitidas } from '../core/posicion-header.js';
 import { EventosApp } from '../core/eventos.js';
 import { ToastManager } from './toast.js';
 import { uiAnimarReubicacion, uiArrastreLargo } from './arrastre.js';
 import { elementosDelLayout, claveDelLayout } from './transicion-layout.js';
 import { VistaPrevia, VENTANA_PERSONALIZAR_MS, AVISO_PERSONALIZAR_MS } from './vista-previa.js';
+import { vibrar } from './gestos.js';
 
 // ====================================================================
 // UI REUBICAR EL ENCABEZADO (mantener presionado y arrastrar, como las tarjetas)
@@ -15,7 +16,6 @@ import { VistaPrevia, VENTANA_PERSONALIZAR_MS, AVISO_PERSONALIZAR_MS } from './v
 // Atajo para el tema (igual que el de las tarjetas): mantener presionado y soltar sin mover dentro de VENTANA_PERSONALIZAR_MS abre la vista previa del tema.
 // Además mantiene medidas las variables CSS que dependen del encabezado: --header-alto (su altura, el margen que se deja abajo cuando va abajo) y
 // --app-header-h (lo que ocupa arriba: 0 si va abajo o a un costado).
-const _consultaEscritorio = window.matchMedia(CORTES_LAYOUT.ESCRITORIO);
 
 // Controles del encabezado que conservan su toque o clic normal: no inician el arrastre
 const _SELECTOR_CONTROLES = 'button, a, input, select, textarea';
@@ -64,7 +64,7 @@ function iniciar() {
             return encabezado;
         },
         alEmpezar: (encabezado) => {
-            permitidas = posicionesPermitidas(_consultaEscritorio.matches);
+            permitidas = posicionesPermitidas(esEscritorio());
             destino = PosicionHeader.actual();
             encabezado.classList.add('reubicando');
             document.body.classList.add('header-arrastrando-activa');
@@ -87,7 +87,7 @@ function iniciar() {
             // mantener y soltar sin mover (y dentro de la ventana) = personalizar el tema
             if (confirmar && !movido && duracion <= VENTANA_PERSONALIZAR_MS) {
                 ToastManager.cerrarActual();
-                if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { /* la vibración es opcional */ } }
+                vibrar(20);
                 EventosApp.emit('tarjeta:personalizar', { tarjeta: 'tema' });
             }
         },

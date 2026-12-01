@@ -1,4 +1,4 @@
-import { $ } from '../core/dom.js';
+import { $, esPWAInstalada } from '../core/dom.js';
 import { urlScriptConfiable } from '../core/html.js';
 import { Movimiento } from '../core/movimiento.js';
 import { AvisoActualizacion } from './aviso-actualizacion.js';
@@ -43,8 +43,7 @@ function _iniciarLlamado() {
 
 function init() {
     const btnInstall = $('btn-install');
-    if (window.matchMedia('(display-mode: standalone)').matches ||
-        /** @type {any} */ (window.navigator).standalone === true) {
+    if (esPWAInstalada()) {
         if (btnInstall) btnInstall.style.display = 'none';
         return;
     }

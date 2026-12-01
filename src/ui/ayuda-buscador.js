@@ -1,7 +1,7 @@
 import { terminosDeBusqueda, textoCoincide, rangosCoincidencia, teclaIniciaBusqueda } from '../core/busqueda-texto.js';
 import { Motion } from '../core/movimiento.js';
 import { debounce } from '../core/debounce.js';
-import { $ } from '../core/dom.js';
+import { $, esPunteroFino } from '../core/dom.js';
 
 // ====================================================================
 // BUSCADOR DE LA AYUDA — filtra las secciones del modal y resalta las coincidencias
@@ -132,9 +132,8 @@ function bindEventos() {
     });
 
     // En PC, con la ayuda abierta, escribir una letra empieza la búsqueda: el foco pasa al campo y la tecla se escribe ahí
-    const hayPuntero = window.matchMedia('(hover: hover) and (pointer: fine)');
     document.addEventListener('keydown', (e) => {
-        if (!hayPuntero.matches || !($('modal-ayuda')?.classList.contains('show') || $('modal-ayuda')?.classList.contains('active'))) return;
+        if (!esPunteroFino() || !($('modal-ayuda')?.classList.contains('show') || $('modal-ayuda')?.classList.contains('active'))) return;
         const activo = document.activeElement;
         const focoEnCampo = !!activo && (activo.matches('input, textarea, select') || /** @type {HTMLElement} */ (activo).isContentEditable);
         if (teclaIniciaBusqueda(e, focoEnCampo)) input.focus();

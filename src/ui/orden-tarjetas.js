@@ -1,4 +1,4 @@
-import { $, delegado } from '../core/dom.js';
+import { $, delegado, esEscritorio } from '../core/dom.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS, CARDS, CORTES_LAYOUT } from '../core/constantes.js';
 import { EventosApp } from '../core/eventos.js';
@@ -7,6 +7,7 @@ import {
 } from '../services/orden-cards.js';
 import { uiAnimarReubicacion, uiArrastreLargo, REUBICACION_MS } from './arrastre.js';
 import { VistaPrevia, VENTANA_PERSONALIZAR_MS, AVISO_PERSONALIZAR_MS } from './vista-previa.js';
+import { vibrar } from './gestos.js';
 
 // ============================================================
 // DISPOSICIÓN DE TARJETAS — visibilidad, columnas orgánicas en PC y orden propio en el celular
@@ -14,7 +15,6 @@ import { VistaPrevia, VENTANA_PERSONALIZAR_MS, AVISO_PERSONALIZAR_MS } from './v
 
 const consultaEscritorio = window.matchMedia(CORTES_LAYOUT.ESCRITORIO);
 const consultaAncho = window.matchMedia(CORTES_LAYOUT.ANCHO);
-const esEscritorio = () => consultaEscritorio.matches;
 const modoColumnas = () => (!esEscritorio() ? 1 : consultaAncho.matches ? 3 : 2);
 const maxColumnas = modoColumnas;
 
@@ -198,7 +198,7 @@ export class OrdenTarjetas {
             });
             document.body.appendChild(dragClone);
             draggingEl.classList.add('arrastrando');
-            if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) { } }
+            vibrar(30);
         };
 
         const moveDrag = (clientY) => {
@@ -377,7 +377,7 @@ export class OrdenTarjetas {
                 columnasEnCurso = null;
                 if (confirmar && !movido && duracion <= VENTANA_PERSONALIZAR_MS && card.id in PERSONALIZABLES) {
                     this.app.ui.cerrarToastActual?.();
-                    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) { } }
+                    vibrar(20);
                     EventosApp.emit('tarjeta:personalizar', { tarjeta: PERSONALIZABLES[card.id] });
                 }
             },

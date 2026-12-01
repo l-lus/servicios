@@ -1,3 +1,5 @@
+import { CORTES_LAYOUT } from './constantes.js';
+
 // ====================================================================
 // DOM & COLLAPSIBLES — helpers compartidos
 // ====================================================================
@@ -35,6 +37,18 @@ export const valorDe = (evento) => /** @type {HTMLInputElement} */ (evento.targe
  * @returns {ElementoApp | null}
  */
 export const delegado = (evento, selector) => (evento.target instanceof Element ? /** @type {ElementoApp | null} */ (evento.target.closest(selector)) : null);
+
+// ====================================================================
+// CONSULTAS DE PANTALLA — una sola definición de cada matchMedia
+// ====================================================================
+/** PC con mouse (hover y puntero preciso): mismo criterio que el CSS de los popups y atajos de teclado. */
+export const CONSULTA_PUNTERO_FINO = '(hover: hover) and (pointer: fine)';
+const _coincide = (/** @type {string} */ consulta) => typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches;
+export const esPunteroFino = () => _coincide(CONSULTA_PUNTERO_FINO);
+/** ¿Pantalla de escritorio? (el mismo corte que el CSS y el orden de las tarjetas, CORTES_LAYOUT.ESCRITORIO) */
+export const esEscritorio = () => _coincide(CORTES_LAYOUT.ESCRITORIO);
+/** ¿La app corre instalada (PWA en su propia ventana)? */
+export const esPWAInstalada = () => _coincide('(display-mode: standalone)') || /** @type {any} */ (globalThis.navigator)?.standalone === true;
 
 // ====================================================================
 // COLAPSABLES — helper compartido

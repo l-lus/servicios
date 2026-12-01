@@ -35,3 +35,21 @@ test('delegado: el elemento que contiene el objetivo o null (también si el obje
 test('valorDe: el valor del campo que originó el evento', () => {
     assert.equal(valorDe({ target: { value: 'hola' } }), 'hola');
 });
+
+test('Consultas de pantalla: esEscritorio, esPunteroFino y esPWAInstalada leen matchMedia, y sin window dan false', async () => {
+    const { esEscritorio, esPunteroFino, esPWAInstalada, CONSULTA_PUNTERO_FINO } = await import('../src/core/dom.js');
+    const { CORTES_LAYOUT } = await import('../src/core/constantes.js');
+    assert.equal(esEscritorio(), false);
+    assert.equal(esPWAInstalada(), false);
+    const activas = new Set([CORTES_LAYOUT.ESCRITORIO, CONSULTA_PUNTERO_FINO]);
+    globalThis.window = { matchMedia: (q) => ({ matches: activas.has(q) }) };
+    try {
+        assert.equal(esEscritorio(), true);
+        assert.equal(esPunteroFino(), true);
+        assert.equal(esPWAInstalada(), false);
+        activas.add('(display-mode: standalone)');
+        assert.equal(esPWAInstalada(), true);
+    } finally {
+        delete globalThis.window;
+    }
+});

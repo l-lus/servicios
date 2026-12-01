@@ -1,4 +1,4 @@
-import { $, delegado } from '../core/dom.js';
+import { $, delegado, esPunteroFino } from '../core/dom.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { EventosApp } from '../core/eventos.js';
@@ -315,7 +315,7 @@ export class CalendarioVista {
             this.navegar(e.deltaY > 0 ? 1 : -1);
         }, { passive: false });
         grilla.addEventListener('pointerover', (e) => {
-            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            if (!esPunteroFino()) return;
             if (!Preferencias.HOVER_POPUP.get()) return;
             const dia = delegado(e, '.calendario-dia[data-n]');
             if (!dia) return;

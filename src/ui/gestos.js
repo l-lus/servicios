@@ -46,3 +46,13 @@ export function registrarSwipe(el, callback, { minX = 50, maxY = 80, ignoreInput
         callback(dx < 0 ? 1 : -1);
     }, { passive: true });
 }
+
+/**
+ * Vibración corta de confirmación (opcional: sin soporte, o antes de que la persona toque la página, no hace nada y no avisa).
+ * @param {number | number[]} patron
+ */
+export function vibrar(patron) {
+    if (typeof navigator === 'undefined' || !('vibrate' in navigator)) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // el navegador la bloquearía con un aviso en la consola
+    try { navigator.vibrate(patron); } catch (_) { /* algunos navegadores la bloquean */ }
+}

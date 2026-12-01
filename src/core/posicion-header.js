@@ -2,6 +2,7 @@ import { STORAGE_KEYS, CORTES_LAYOUT } from './constantes.js';
 import { StorageHelper } from './almacenamiento.js';
 import { EventosApp } from './eventos.js';
 import { catalogoCiclico } from './catalogo.js';
+import { esEscritorio } from './dom.js';
 
 // ====================================================================
 // POSICIÓN DEL ENCABEZADO
@@ -22,7 +23,6 @@ const _IDS_MOVIL = Object.freeze(['top', 'bottom']);
 
 /** Mismo corte que el CSS y que el orden de las tarjetas. */
 const _consulta = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(CORTES_LAYOUT.ESCRITORIO) : null;
-const _esEscritorio = () => !!_consulta && _consulta.matches;
 
 /** Ids de posición que valen en PC (todas) o en móvil (arriba y abajo). */
 export function posicionesPermitidas(escritorio) {
@@ -48,8 +48,8 @@ let _previa = null;
 
 /** La posición que se ve ahora: la que se está arrastrando o, si no, la guardada para la pantalla de ahora. */
 function actual() {
-    if (_previa && !posicionesPermitidas(_esEscritorio()).includes(_previa)) _previa = null;   // se cruzó el corte arrastrando
-    return _previa ?? guardada(_esEscritorio());
+    if (_previa && !posicionesPermitidas(esEscritorio()).includes(_previa)) _previa = null;   // se cruzó el corte arrastrando
+    return _previa ?? guardada(esEscritorio());
 }
 
 function _aplicar() {
@@ -62,17 +62,17 @@ function _aplicar() {
 function fijar(escritorio, id) {
     if (!posicionesPermitidas(escritorio).includes(id)) return;
     StorageHelper.setItem(_clave(escritorio), id);
-    if (escritorio === _esEscritorio()) _aplicar();
+    if (escritorio === esEscritorio()) _aplicar();
 }
 
 function setPosicion(id) {
     _previa = null;
-    fijar(_esEscritorio(), id);
+    fijar(esEscritorio(), id);
 }
 
 /** Muestra el encabezado en esa posición sin guardarla (arrastre en vivo). Un id que no vale en este modo se ignora. */
 function previsualizar(id) {
-    if (!posicionesPermitidas(_esEscritorio()).includes(id)) return;
+    if (!posicionesPermitidas(esEscritorio()).includes(id)) return;
     _previa = id;
     _aplicar();
 }

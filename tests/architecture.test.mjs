@@ -521,3 +521,14 @@ test('Ids: todo id que el código busca existe en index.html o lo crea el propio
     const faltantes = [...new Set(buscados.filter(b => !conocidos.has(b.id)).map(b => `${b.archivo}: ${b.id}`))];
     assert.deepEqual(faltantes, [], `Ids que no existen:\n${faltantes.join('\n')}`);
 });
+
+test('Helpers: la vibración solo pasa por vibrar() (ui/gestos.js) y las consultas de puntero fino e instalación solo por core/dom.js', () => {
+    const reglas = [
+        { re: /navigator\.vibrate\(/, permitidos: ['src/ui/gestos.js'], que: 'navigator.vibrate (usar vibrar de ui/gestos.js)' },
+        { re: /matchMedia\(\s*['"]\(hover: hover\)|display-mode: standalone/, permitidos: ['src/core/dom.js'], que: 'consulta de puntero o de PWA (usar esPunteroFino / esPWAInstalada de core/dom.js)' }
+    ];
+    const errores = reglas.flatMap(({ re, permitidos, que }) => srcFiles
+        .filter(f => !permitidos.includes(f) && re.test(fs.readFileSync(f, 'utf8')))
+        .map(f => `${f}: ${que}`));
+    assert.deepEqual(errores, []);
+});
