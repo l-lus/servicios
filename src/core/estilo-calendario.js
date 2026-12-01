@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from './constantes.js';
-import { StorageHelper } from './almacenamiento.js';
+import { catalogoCiclico, opcionGuardada } from './catalogo.js';
 
 // ====================================================================
 // ESTILO DE LOS DÍAS DEL CALENDARIO
@@ -18,47 +18,29 @@ export const ESTILOS_CALENDARIO = Object.freeze([
     { id: 'punto', label: 'Punto' }
 ]);
 
-const ID_POR_DEFECTO = 'legacy';
-const _esValido = id => ESTILOS_CALENDARIO.some(e => e.id === id);
+const _estilos = catalogoCiclico(ESTILOS_CALENDARIO, { desconocidoEsPorDefecto: true });
+const _guardado = opcionGuardada(STORAGE_KEYS.ESTILO_CALENDARIO, _estilos);
 
 /** Estilo que sigue al `id` en el ciclo (vuelve al primero al terminar; un id desconocido cuenta como el estilo por defecto). */
-export function siguienteEstilo(id) {
-    const idx = ESTILOS_CALENDARIO.findIndex(e => e.id === id);
-    return ESTILOS_CALENDARIO[(Math.max(idx, 0) + 1) % ESTILOS_CALENDARIO.length].id;
-}
+export const siguienteEstilo = _estilos.siguiente;
+export const etiquetaEstilo = _estilos.etiqueta;
+export const esEstiloValido = _estilos.esValido;
 
-export function etiquetaEstilo(id) {
-    return (ESTILOS_CALENDARIO.find(e => e.id === id) ?? ESTILOS_CALENDARIO[0]).label;
-}
-
-let _estilo = null;
-
-function actual() {
-    if (_estilo === null) {
-        const guardado = StorageHelper.getItem(STORAGE_KEYS.ESTILO_CALENDARIO, ID_POR_DEFECTO);
-        _estilo = _esValido(guardado) ? guardado : ID_POR_DEFECTO;
-    }
-    return _estilo;
-}
+const actual = () => _guardado.get();
 
 function _aplicar() {
     if (typeof document === 'undefined') return;
     document.documentElement.setAttribute('data-estilo-calendario', actual());
 }
 
-function init() {
-    _aplicar();
-}
-
 function setEstilo(id) {
-    if (!_esValido(id)) return;
-    _estilo = id;
-    StorageHelper.setItem(STORAGE_KEYS.ESTILO_CALENDARIO, id);
-    _aplicar();   // el CSS lo anima solo (transiciones en .calendario-dia): sin bloquear ni esperar, cada toque cuenta
+    if (_guardado.set(id)) _aplicar();   // el CSS lo anima solo (transiciones en .calendario-dia): sin bloquear ni esperar, cada toque cuenta
 }
 
-function siguiente() {
-    setEstilo(siguienteEstilo(actual()));
-}
-
-export const EstiloCalendario = { init, siguiente, actual, setEstilo, etiqueta: () => etiquetaEstilo(actual()) };
+export const EstiloCalendario = {
+    init: _aplicar,
+    siguiente: () => setEstilo(siguienteEstilo(actual())),
+    actual,
+    setEstilo,
+    etiqueta: () => etiquetaEstilo(actual())
+};

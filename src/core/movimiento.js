@@ -1,5 +1,10 @@
 import { StorageHelper } from './almacenamiento.js';
 import { STORAGE_KEYS } from './constantes.js';
+import { siguienteEnCiclo } from './catalogo.js';
+
+const MODOS = Object.freeze(['auto', 'on', 'off']);
+/** ¿Es un modo de animación conocido? (para validar lo que llega de un respaldo) @param {any} v */
+export const esModoMovimientoValido = v => MODOS.includes(v);
 
 // ============================================================
 // MOTION (preferencia de animaciones: auto | on | off)
@@ -10,7 +15,6 @@ import { STORAGE_KEYS } from './constantes.js';
 export const Motion = (function () {
     'use strict';
 
-    const MODOS = ['auto', 'on', 'off'];
     const ETIQUETAS = { auto: 'Auto', on: 'SI', off: 'NO' };
     const mq = typeof window !== 'undefined' && window.matchMedia
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -46,7 +50,7 @@ export const Motion = (function () {
         _aplicar();
     }
     function siguienteModo() {
-        setModo(MODOS[(MODOS.indexOf(_modo()) + 1) % MODOS.length]);
+        setModo(siguienteEnCiclo(MODOS, _modo()));
     }
     return {
         init, reducido, setModo, siguienteModo, modo: _modo,

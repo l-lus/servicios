@@ -2,7 +2,7 @@ import { EventosApp } from '../core/eventos.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { html, montar } from '../core/html.js';
-import { TEMAS, etiquetaTema, normalizarTema } from '../core/temas.js';
+import { TEMAS, etiquetaTema, normalizarTema, siguienteTema as temaSiguiente } from '../core/temas.js';
 import { $, $$ } from '../core/dom.js';
 
 // ============================================================
@@ -50,9 +50,7 @@ function elegirTema(tema) {
 
 /** Pasa al siguiente tema de la lista y lo guarda. */
 function siguienteTema() {
-    const idx = TEMAS.findIndex(t => t.id === _actual);
-    const sig = TEMAS[(idx + 1) % TEMAS.length].id;
-    elegirTema(sig);
+    elegirTema(temaSiguiente(_actual));
 }
 
 /** Dibuja las muestras del selector (una por tema). */

@@ -2,6 +2,7 @@ import { STORAGE_KEYS, FONDO_CARD_POR_DEFECTO } from '../core/constantes.js';
 import { $ } from '../core/dom.js';
 import { EventosApp } from '../core/eventos.js';
 import { FONDOS_SVG } from '../data/fondos.js';
+import { siguienteEnCiclo } from '../core/catalogo.js';
 import { Almacenamiento } from '../core/almacenamiento.js';
 import { aHtmlConfiable, crudo, montar } from '../core/html.js';
 
@@ -50,8 +51,7 @@ EventosApp.on('config:fondo-card', () => {
 
 function toggleFondoCard() {
     const ids = [...FONDOS_SVG.map(f => f.id), 'ninguno'];
-    const idx = ids.indexOf(_fondoCard);
-    _fondoCard = ids[(idx + 1) % ids.length];
+    _fondoCard = siguienteEnCiclo(ids, _fondoCard);
     Almacenamiento.setItem(STORAGE_KEYS.FONDO_CARD, _fondoCard, true);
     const bg = asegurarContenedorFondo();
     if (bg) actualizarFondoCard(bg.dataset.estado || 'blue');

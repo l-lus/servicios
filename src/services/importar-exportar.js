@@ -4,10 +4,10 @@ import { esFechaISO, esInstanteISO } from '../core/fechas.js';
 import { STORAGE_KEYS, CARDS, FONDO_CARD_POR_DEFECTO } from '../core/constantes.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { Preferencias } from '../core/preferencias.js';
-import { Motion } from '../core/movimiento.js';
-import { EstiloCalendario, ESTILOS_CALENDARIO } from '../core/estilo-calendario.js';
+import { Motion, esModoMovimientoValido } from '../core/movimiento.js';
+import { EstiloCalendario, esEstiloValido as esEstiloCalendarioValido } from '../core/estilo-calendario.js';
 import { PosicionHeader, posicionesPermitidas } from '../core/posicion-header.js';
-import { EstiloTarjeta, ESTILOS_TARJETA } from '../core/estilo-tarjeta.js';
+import { EstiloTarjeta, esEstiloValido as esEstiloTarjetaValido } from '../core/estilo-tarjeta.js';
 import { FONDOS_SVG } from '../data/fondos.js';
 import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos } from './orden-cards.js';
@@ -68,21 +68,21 @@ export const CONFIG_RESPALDO = [
     {
         clave: STORAGE_KEYS.REDUCIR_ANIMACIONES,
         etiqueta: 'animaciones',
-        esValido: (v) => ['auto', 'on', 'off'].includes(v),
+        esValido: esModoMovimientoValido,
         actual: () => Motion.modo(),
         aplicar: (v) => Motion.setModo(v),
     },
     {
         clave: STORAGE_KEYS.ESTILO_TARJETA,
         etiqueta: 'estilo de la tarjeta de resumen',
-        esValido: (v) => ESTILOS_TARJETA.some(e => e.id === v),
+        esValido: esEstiloTarjetaValido,
         actual: EstiloTarjeta.actual,
         aplicar: (v) => EstiloTarjeta.setEstilo(v),
     },
     {
         clave: STORAGE_KEYS.ESTILO_CALENDARIO,
         etiqueta: 'estilo del calendario',
-        esValido: (v) => ESTILOS_CALENDARIO.some(e => e.id === v),
+        esValido: esEstiloCalendarioValido,
         actual: EstiloCalendario.actual,
         aplicar: (v) => EstiloCalendario.setEstilo(v),
     },

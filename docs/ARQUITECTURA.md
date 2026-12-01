@@ -15,7 +15,7 @@ index.html  sw.js  package.json  tsconfig.json  scripts/{release.mjs,servidor.py
 assets/{manifest.json, icons/, fonts/, styles/{tokens,base,vistas,menus-modales,utilidades-responsivo}.css}
 src/main.js
 src/data/   fondos (catálogo de ilustraciones SVG para la tarjeta de resumen)
-src/core/   secretos (la frase de cifrado: solo en la sesión o, con «recordar», en el navegador), cifrado (sobre AES-GCM con frase: PBKDF2-SHA-256 y sal propia de cada destino; sin DOM, `crypto` inyectable), dom ($, $$, formulario, selectPorId, delegado, valorDe, alClic), temas, estilo-calendario, estilo-tarjeta, posicion-header (PosicionHeader: arriba/abajo/izquierda/derecha), preferencias, recarga,
+src/core/   secretos (la frase de cifrado: solo en la sesión o, con «recordar», en el navegador), cifrado (sobre AES-GCM con frase: PBKDF2-SHA-256 y sal propia de cada destino; sin DOM, `crypto` inyectable), dom ($, $$, formulario, selectPorId, delegado, valorDe, alClic), catalogo (`siguienteEnCiclo`, `catalogoCiclico` y `opcionGuardada`: el ciclo, la etiqueta, la validación y la lectura cacheada de toda opción que se recorre con un botón —estilos, temas, posición, modo de animación, fondos—), temas, estilo-calendario, estilo-tarjeta, posicion-header (PosicionHeader: arriba/abajo/izquierda/derecha), preferencias, recarga,
             busqueda-texto, fechas (`esFechaISO` valida las fechas que vienen de afuera), formato, html, constantes, eventos (EventosApp),
             seguridad (SecurityAndUtils: límites, `limpiarTexto` para texto de afuera —sin lista negra de símbolos: el escape lo hace `html`—, ids y hash), almacenamiento (StorageHelper), movimiento (Movimiento),
             debounce, tema-inicial (script clásico anti-parpadeo y pantalla de carga)

@@ -1,3 +1,5 @@
+import { catalogoCiclico } from './catalogo.js';
+
 // ====================================================================
 // TEMAS — catálogo de temas de color (sin DOM)
 // ====================================================================
@@ -17,11 +19,10 @@ export const TEMAS = Object.freeze([
 
 export const TEMA_POR_DEFECTO = 'dark';
 
-/** Id válido (o el tema por defecto si el valor guardado no existe o está corrupto). */
-export function normalizarTema(valor) {
-    return TEMAS.some(t => t.id === valor) ? valor : TEMA_POR_DEFECTO;
-}
+const _temas = catalogoCiclico(TEMAS.map(t => ({ id: t.id, label: t.etiqueta })), { porDefecto: TEMA_POR_DEFECTO, desconocidoEsPorDefecto: true });
 
-export function etiquetaTema(id) {
-    return (TEMAS.find(t => t.id === id) || TEMAS[1]).etiqueta;
-}
+/** Id válido (o el tema por defecto si el valor guardado no existe o está corrupto). */
+export const normalizarTema = _temas.normalizar;
+export const etiquetaTema = _temas.etiqueta;
+/** El tema que sigue en el ciclo (uno desconocido cuenta como el tema por defecto). */
+export const siguienteTema = _temas.siguiente;
