@@ -1145,6 +1145,10 @@
 .calendario-grid {
     position: relative;
     isolation: isolate;
+    /* Contenedor para medir las celdas (unidades cqi): en Cápsula, cada lado del día se angosta un 16 % del ancho de su celda */
+    container-type: inline-size;
+    --cal-celda: calc((100cqi - 6 * var(--space-xs)) / 7);
+    --cal-capsula-margen: calc(var(--cal-celda) * 0.16);
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: var(--space-xs);
@@ -1169,6 +1173,8 @@
     align-items: center;
     justify-content: center;
     aspect-ratio: 1;
+    /* sin ancho salvo en Cápsula (ver abajo): el relleno y los aros se dibujan por dentro del borde */
+    border: 0 solid transparent;
     border-radius: 50%;
     font-size: var(--cal-dia-tam);
     font-weight: var(--fw-medium);
@@ -1194,55 +1200,98 @@
     color: var(--text-main);
 }
 
-/* Un día con facturas (por defecto: relleno-aro): disco algo más oscuro que el color del día y, separado por un hueco, un aro fino del mismo color */
+/* ─── ESTILOS DE LOS DÍAS (estilo y variante, ver core/estilo-calendario.js) ───────────────────────────────
+   En <html> están el estilo (forma), la familia y la variante (data-estilo/familia/variante-calendario). Redondeado, Cuadrado y Cápsula son la
+   familia "aro" y comparten sus variantes (solo cambia la forma); Mínimo marca con una barra o un punto. Todo parte del color del día (--cal-color)
+   y el fondo se recorta al área de contenido: el hueco entre un aro y su relleno es el relleno interno (padding).
+   Relleno (id 'legacy', la primera variante) es el círculo relleno original: la regla base. */
 .calendario-dia[data-n] {
-    padding: var(--space-xs);
-    background-clip: content-box;
-    color: var(--text-main);
-    background-color: color-mix(in srgb, var(--cal-color) 80%, var(--bg-card));
-    box-shadow: inset 0 0 0 1.5px var(--cal-color);
-}
-
-:root[data-estilo-calendario="legacy"] .calendario-dia[data-n] {
     padding: 0;
-    background-clip: border-box;
+    background-clip: content-box;
     background-color: var(--cal-color);
     color: var(--c-white);
     box-shadow: var(--shadow-chip);
 }
 
-:root[data-estilo-calendario="contorno-brillo"] .calendario-dia[data-n] {
-    padding: 0;
-    background-clip: border-box;
-    background: radial-gradient(circle, color-mix(in srgb, var(--cal-color) 42%, transparent) 0%, transparent 72%);
-    box-shadow: inset 0 0 0 2px var(--cal-color), 0 0 8px color-mix(in srgb, var(--cal-color) 45%, transparent);
+/* Cuadrado: la misma variante en un cuadrado de esquinas redondeadas */
+:root[data-estilo-calendario="cuadrado"] .calendario-dia[data-n] {
+    border-radius: var(--radius-cal-cuadrado);
 }
 
-:root[data-estilo-calendario="aro-grueso"] .calendario-dia[data-n] {
-    padding: 0;
-    background-clip: border-box;
+/* Cápsula: la misma variante en una píldora vertical. El día sigue ocupando toda su celda (el calendario no cambia de alto): un borde
+   transparente a cada lado angosta lo que se ve, porque el relleno y los aros (sombra interna) se dibujan por dentro del borde */
+:root[data-estilo-calendario="capsula"] .calendario-dia {
+    border-inline-width: var(--cal-capsula-margen);
+    /* el radio vertical es la mitad del ancho que se ve: por dentro del borde queda una píldora de lados rectos (no una elipse) */
+    border-radius: calc(var(--cal-celda) / 2) / calc(var(--cal-celda) / 2 - var(--cal-capsula-margen));
+}
+
+/* La sombra exterior del relleno sigue la caja del día, que en Cápsula es más ancha que la píldora: ahí va sin sombra */
+:root[data-estilo-calendario="capsula"][data-variante-calendario="legacy"] .calendario-dia[data-n] {
+    box-shadow: none;
+}
+
+/* Relleno con aro: relleno más chico (algo más oscuro que el color) y, separado por un hueco, un aro fino del color del día */
+:root[data-familia-calendario="aro"][data-variante-calendario="relleno-aro"] .calendario-dia[data-n] {
+    padding: var(--space-xs);
+    color: var(--text-main);
+    background-color: color-mix(in srgb, var(--cal-color) 80%, var(--bg-card));
+    box-shadow: inset 0 0 0 1.5px var(--cal-color);
+}
+
+/* Aro con tinte: forma entera con un relleno teñido del color del día y un aro del mismo color; el número queda con su color normal */
+:root[data-familia-calendario="aro"][data-variante-calendario="aro-tinte"] .calendario-dia[data-n] {
+    color: var(--text-main);
+    background-color: color-mix(in srgb, var(--cal-color) 20%, transparent);
+    box-shadow: inset 0 0 0 2.5px var(--cal-color);
+}
+
+/* Aro grueso: aro ancho del color del día sobre un tinte apenas visible */
+:root[data-familia-calendario="aro"][data-variante-calendario="aro-grueso"] .calendario-dia[data-n] {
+    color: var(--text-main);
     background-color: color-mix(in srgb, var(--cal-color) 18%, var(--bg-card));
     box-shadow: inset 0 0 0 3px var(--cal-color);
 }
 
-:root[data-estilo-calendario="cuadrado-aro"] .calendario-dia[data-n] {
-    border-radius: var(--radius-cal-cuadrado);
+/* Contorno con brillo: aro fino del color del día con un resplandor suave */
+:root[data-familia-calendario="aro"][data-variante-calendario="contorno-brillo"] .calendario-dia[data-n] {
+    color: var(--text-main);
+    background: radial-gradient(circle, color-mix(in srgb, var(--cal-color) 42%, transparent) 0%, transparent 72%);
+    background-clip: content-box;
+    box-shadow: inset 0 0 0 2px var(--cal-color), 0 0 8px color-mix(in srgb, var(--cal-color) 45%, transparent);
 }
 
-:root[data-estilo-calendario="subrayado"] .calendario-dia[data-n] {
-    padding: 0;
-    background-clip: border-box;
+/* En Cápsula la caja del día es más ancha que la píldora: una sombra exterior se vería cuadrada. El brillo va en ::before, que ocupa
+   justo la píldora (por dentro del borde transparente), y el día conserva solo el aro */
+:root[data-estilo-calendario="capsula"][data-variante-calendario="contorno-brillo"] .calendario-dia[data-n] {
+    box-shadow: inset 0 0 0 2px var(--cal-color);
+}
+
+:root[data-estilo-calendario="capsula"][data-variante-calendario="contorno-brillo"] .calendario-dia[data-n]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--cal-celda) / 2 - var(--cal-capsula-margen));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--cal-color) 45%, transparent);
+    pointer-events: none;
+}
+
+/* Mínimo: sin forma, el número con una marca del color del día debajo */
+:root[data-familia-calendario="minimo"] .calendario-dia[data-n] {
+    color: var(--text-main);
+    box-shadow: none;
+}
+
+/* Subrayado: una barrita con un tinte que sube */
+:root[data-familia-calendario="minimo"][data-variante-calendario="subrayado"] .calendario-dia[data-n] {
     border-radius: var(--radius-xs);
     background: linear-gradient(to top, var(--cal-color) 0 3px, color-mix(in srgb, var(--cal-color) 28%, transparent) 3px 38%, transparent 38%);
-    box-shadow: none;
 }
 
-:root[data-estilo-calendario="punto"] .calendario-dia[data-n] {
-    padding: 0;
-    background-clip: border-box;
+/* Punto: un puntito con un halo */
+:root[data-familia-calendario="minimo"][data-variante-calendario="punto"] .calendario-dia[data-n] {
     background: radial-gradient(circle at 50% 82%, var(--cal-color) 0 3px, transparent 3.6px),
         radial-gradient(circle at 50% 82%, color-mix(in srgb, var(--cal-color) 55%, transparent) 0 6px, transparent 7px);
-    box-shadow: none;
 }
 
 .dia-vencido { --cal-color: var(--c-red); }

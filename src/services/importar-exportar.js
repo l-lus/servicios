@@ -5,7 +5,7 @@ import { STORAGE_KEYS, CARDS, FONDO_CARD_POR_DEFECTO } from '../core/constantes.
 import { StorageHelper } from '../core/almacenamiento.js';
 import { Preferencias } from '../core/preferencias.js';
 import { Motion, esModoMovimientoValido } from '../core/movimiento.js';
-import { EstiloCalendario, esEstiloValido as esEstiloCalendarioValido } from '../core/estilo-calendario.js';
+import { EstiloCalendario, esEstiloValido as esEstiloCalendarioValido, esVarianteValida, ESTILOS_CALENDARIO_ANTERIORES } from '../core/estilo-calendario.js';
 import { PosicionHeader, posicionesPermitidas } from '../core/posicion-header.js';
 import { EstiloTarjeta, esEstiloValido as esEstiloTarjetaValido } from '../core/estilo-tarjeta.js';
 import { FONDOS_SVG } from '../data/fondos.js';
@@ -83,10 +83,21 @@ export const CONFIG_RESPALDO = [
     {
         clave: STORAGE_KEYS.ESTILO_CALENDARIO,
         etiqueta: 'estilo del calendario',
+        // un respaldo de antes trae uno de los estilos de una sola pieza (ej. 'cuadrado-aro'): se convierte a estilo + variante
         esValido: esEstiloCalendarioValido,
         actual: EstiloCalendario.actual,
+        distinto: (v) => (ESTILOS_CALENDARIO_ANTERIORES[v]?.[0] ?? v) !== EstiloCalendario.actual(),
         aplicar: (v) => EstiloCalendario.setEstilo(v),
     },
+    // la variante de cada familia de estilos (Redondeado/Cuadrado/Cápsula y Mínimo)
+    ...[['aro', STORAGE_KEYS.ESTILO_CALENDARIO_VARIANTE_ARO, 'variante del calendario (Redondeado, Cuadrado y Cápsula)'],
+        ['minimo', STORAGE_KEYS.ESTILO_CALENDARIO_VARIANTE_MINIMO, 'variante del calendario (Mínimo)']].map(([familia, clave, etiqueta]) => ({
+        clave,
+        etiqueta,
+        esValido: (/** @type {unknown} */ v) => esVarianteValida(familia, v),
+        actual: () => EstiloCalendario.variantes()[familia],
+        aplicar: (/** @type {string} */ v) => EstiloCalendario.setVariante(familia, v),
+    })),
     {
         clave: STORAGE_KEYS.POSICION_HEADER,
         etiqueta: 'posición del encabezado (PC)',

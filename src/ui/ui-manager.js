@@ -79,7 +79,7 @@ export class UIManager {
         setToggle('menu-toggle-rueda-calendario', Preferencias.RUEDA_CALENDARIO.get());
         set('animaciones-indicator', Motion.etiqueta());
         set('resumen-estilo-indicator', TarjetaFondos._getLabelFondo(TarjetaFondos.getFondoCard()));
-        set('calendario-estilo-indicator', EstiloCalendario.etiqueta());
+        set('calendario-estilo-indicator', EstiloCalendario.resumen());
     }
 
     /** Cómo se vuelve de la vista previa: con `desdeModal` ese modal (Ajustes, Perfiles) se oculta al abrir, conservando su entrada del historial, y se reabre al cerrar. */
@@ -128,10 +128,17 @@ export class UIManager {
             titulo: 'Calendario',
             idObjetivo: 'card-calendario',
             ...this._ciclo(desdeModal),
+            // la variante arriba y el estilo al final: el panel crece hacia arriba y Estilo no cambia de lugar
             filas: [
                 {
+                    etiqueta: 'Variante',
+                    descripcion: 'Relleno, aro o marca de cada día con vencimientos',
+                    valor: () => EstiloCalendario.etiquetaVariante(),
+                    alTocar: () => { EstiloCalendario.siguienteVariante(); this.actualizarIndicadoresConfig(); }
+                },
+                {
                     etiqueta: 'Estilo de los días',
-                    descripcion: 'Cómo se marcan los vencimientos en el calendario',
+                    descripcion: 'La forma: redondeado, cuadrado, cápsula o mínimo',
                     icono: '#icon-calendar',
                     valor: () => EstiloCalendario.etiqueta(),
                     alTocar: () => { EstiloCalendario.siguiente(); this.actualizarIndicadoresConfig(); }

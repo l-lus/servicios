@@ -20,7 +20,10 @@ export const STORAGE_KEYS = Object.freeze({
     ESTADISTICAS_TIPO: 'estadisticas-tipo',
     ESTADISTICAS_COLAPSADAS: 'estadisticas-collapsed',
     CALENDARIO_ABIERTO: 'calendario-abierto',
-    ESTILO_CALENDARIO: 'estilo-calendario',
+    ESTILO_CALENDARIO: 'estilo-calendario',   // redondeado, cuadrado, capsula o minimo (ver core/estilo-calendario.js; antes guardaba un estilo de una sola pieza)
+    ESTILO_CALENDARIO_VARIANTE_ARO: 'estilo-calendario-variante-aro',         // variante de Redondeado, Cuadrado y Cápsula
+    ESTILO_CALENDARIO_VARIANTE_MINIMO: 'estilo-calendario-variante-minimo',   // variante de Mínimo
+    CALENDARIO_ATRIBUTOS: 'calendario-atributos',   // estilo, familia y variante ya resueltos, para el primer pintado (tema-inicial.js)
     POSICION_HEADER: 'posicion-header',            // dónde va el encabezado en PC: arriba, abajo, izquierda o derecha (ver core/posicion-header.js)
     POSICION_HEADER_MOVIL: 'posicion-header-movil', // ídem en móvil: solo arriba o abajo
     HOVER_POPUP: 'hover-popup-calendario',

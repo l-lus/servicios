@@ -5,13 +5,12 @@ if (window.top !== window.self) {
     try { /** @type {Window} */ (window.top).location = window.self.location.href; } catch (e) { /* sin acceso al almacenamiento o a window.top: se usan los valores por defecto */ }
 }
 
-// Listas válidas (copias de TEMAS y ENFASIS en core/temas.js, de ESTILOS_CALENDARIO en core/estilo-calendario.js y de POSICIONES_HEADER en core/posicion-header.js: este
+// Listas válidas (copias de TEMAS y ENFASIS en core/temas.js y de POSICIONES_HEADER en core/posicion-header.js: este
 // script clásico no puede importar módulos; tests/architecture.test.mjs verifica que coincidan). Un valor guardado
 // que no esté en la lista se trata como el valor por defecto, igual que hacen esos módulos.
 var TEMAS_VALIDOS = ['light', 'dark', 'medianoche', 'pink', 'green', 'blue', 'lilac', 'crema'];
 var ENFASIS_VALIDOS = ['predeterminado', 'lima', 'naranja', 'neutro', 'violeta', 'azul', 'rosa', 'turquesa'];
 var POSICIONES_HEADER_VALIDAS = ['top', 'bottom', 'left', 'right'];
-var ESTILOS_CALENDARIO_VALIDOS = ['legacy', 'relleno-aro', 'cuadrado-aro', 'aro-grueso', 'contorno-brillo', 'subrayado', 'punto'];
 
 (function () {
     var html = document.documentElement;
@@ -41,11 +40,17 @@ var ESTILOS_CALENDARIO_VALIDOS = ['legacy', 'relleno-aro', 'cuadrado-aro', 'aro-
     } catch (err) { /* sin acceso al almacenamiento: se usan los valores por defecto */ }
 }());
 
-// Estilo de los días del calendario (ver EstiloCalendario): el CSS solo mira <html data-estilo-calendario>; sin valor guardado queda el original ('legacy').
+// Estilo de los días del calendario: EstiloCalendario deja guardados los tres atributos ya resueltos ("estilo familia variante"), así este
+// script no repite sus catálogos ni sus conversiones. Sin nada guardado (o con algo que no tiene forma de ids), el de por defecto: Redondeado + Relleno
+// (ATRIBUTOS_POR_DEFECTO; un test verifica que coincidan).
 (function () {
     try {
-        var e = localStorage.getItem('estilo-calendario') || 'legacy';
-        document.documentElement.setAttribute('data-estilo-calendario', ESTILOS_CALENDARIO_VALIDOS.indexOf(e) === -1 ? 'legacy' : e);
+        var partes = (localStorage.getItem('calendario-atributos') || '').split(' ');
+        var validos = partes.length === 3 && partes.every(function (p) { return /^[a-z][a-z-]{0,29}$/.test(p); });
+        if (!validos) partes = ['redondeado', 'aro', 'legacy'];
+        document.documentElement.setAttribute('data-estilo-calendario', partes[0]);
+        document.documentElement.setAttribute('data-familia-calendario', partes[1]);
+        document.documentElement.setAttribute('data-variante-calendario', partes[2]);
     } catch (err) { /* sin acceso al almacenamiento: se usan los valores por defecto */ }
 }());
 

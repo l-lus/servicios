@@ -42,4 +42,19 @@ export default async (b) => {
     console.log('persistencia abierto:', await v(`localStorage.getItem('calendario-abierto')`));
     await b.ir(b.url); await b.sleep(1500);
     console.log('tras recargar abierto:', await v(`!document.getElementById('calendario-content').classList.contains('collapsed')`), '| días:', await v(`document.querySelectorAll('.calendario-dia:not(.vacio)').length`));
+
+    // estilo y variante: atributos en <html>, la forma de un día con facturas y que sobrevivan a la recarga (primer pintado desde tema-inicial.js)
+    const attrs = () => v(`['estilo','familia','variante'].map(a=>document.documentElement.getAttribute('data-'+a+'-calendario')).join(' ')`);
+    const forma = () => v(`(()=>{ const d=document.querySelector('.calendario-dia[data-n]'); const cs=getComputedStyle(d); return cs.borderRadius+' | bordes '+cs.borderLeftWidth+' | sombra '+(cs.boxShadow!=='none') })()`);
+    console.log('estilo por defecto:', await attrs(), '|', await forma());
+    await b.eval(`document.getElementById('calendario-content').scrollIntoView(); true`);
+    for (const estilo of ['cuadrado', 'capsula', 'minimo', 'redondeado']) {
+        await b.eval(`(async()=>{ const { EstiloCalendario } = await import('./src/core/estilo-calendario.js'); EstiloCalendario.setEstilo('${estilo}'); })(); true`); await b.sleep(500);
+        console.log(estilo, '→', await attrs(), '|', await forma());
+        if (estilo === 'capsula') await b.shot('/tmp/claude-e2e-cal-capsula.png');
+    }
+    await b.eval(`(async()=>{ const { EstiloCalendario } = await import('./src/core/estilo-calendario.js'); EstiloCalendario.setEstilo('capsula'); EstiloCalendario.setVariante('aro', 'contorno-brillo'); })(); true`); await b.sleep(500);
+    await b.shot('/tmp/claude-e2e-cal-capsula-brillo.png');
+    await b.ir(b.url); await b.sleep(1500);
+    console.log('tras recargar:', await attrs(), '| guardado:', await v(`localStorage.getItem('calendario-atributos')`));
 };

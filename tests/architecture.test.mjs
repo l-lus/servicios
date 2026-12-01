@@ -333,20 +333,26 @@ test('HTML seguro: no vuelve el saneador por lista negra (sanitizeString); el te
     assert.deepEqual(violaciones, [], 'Quitar símbolos de un texto no es seguridad y rompe datos válidos');
 });
 
-test('tema-inicial.js: sus listas (temas, énfasis, estilos del calendario y posiciones) coinciden con core/temas.js, core/estilo-calendario.js y core/posicion-header.js', async () => {
+test('tema-inicial.js: sus listas (temas, énfasis y posiciones) coinciden con core/temas.js y core/posicion-header.js', async () => {
     const codigo = fs.readFileSync('src/core/tema-inicial.js', 'utf8');
     const listaTemas = JSON.parse(/var TEMAS_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
-    const listaCal = JSON.parse(/var ESTILOS_CALENDARIO_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
     const { TEMAS } = await import('../src/core/temas.js');
-    const { ESTILOS_CALENDARIO } = await import('../src/core/estilo-calendario.js');
     const listaPos = JSON.parse(/var POSICIONES_HEADER_VALIDAS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
     const { POSICIONES_HEADER } = await import('../src/core/posicion-header.js');
     assert.deepEqual(listaPos, POSICIONES_HEADER.map(p => p.id));
     assert.deepEqual(listaTemas, TEMAS.map(t => t.id));
-    assert.deepEqual(listaCal, ESTILOS_CALENDARIO.map(e => e.id));
     const listaEnfasis = JSON.parse(/var ENFASIS_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
     const { ENFASIS } = await import('../src/core/temas.js');
     assert.deepEqual(listaEnfasis, ENFASIS.map(e => e.id));
+});
+
+test('tema-inicial.js: el estilo del calendario por defecto (sin atributos guardados) es el de EstiloCalendario, y lee la clave que EstiloCalendario escribe', async () => {
+    const codigo = fs.readFileSync('src/core/tema-inicial.js', 'utf8');
+    const { ATRIBUTOS_POR_DEFECTO } = await import('../src/core/estilo-calendario.js');
+    const { STORAGE_KEYS } = await import('../src/core/constantes.js');
+    const porDefecto = JSON.parse(/if \(!validos\) partes = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
+    assert.deepEqual(porDefecto, [ATRIBUTOS_POR_DEFECTO.estilo, ATRIBUTOS_POR_DEFECTO.familia, ATRIBUTOS_POR_DEFECTO.variante]);
+    assert.ok(codigo.includes(`localStorage.getItem('${STORAGE_KEYS.CALENDARIO_ATRIBUTOS}')`));
 });
 
 test('Énfasis: la muestra de cada uno coincide con su --c-enfasis de tokens.css, y el bloque claro define lo mismo que el oscuro', async () => {
