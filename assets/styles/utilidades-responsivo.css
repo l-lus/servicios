@@ -509,7 +509,7 @@
 .btn-activo .toggle-switch,
 .toggle-switch.on,
 .toggle-switch[aria-pressed="true"] {
-    background: var(--c-active);
+    background: var(--c-enfasis);
 }
 
 .btn-activo .toggle-switch::after,

@@ -163,6 +163,7 @@ test('config exportable en respaldos: valida, exporta y detecta cambios de prefe
     assert.equal(typeof exportable['posicion-header'], 'string');
     assert.equal(typeof exportable['posicion-header-movil'], 'string');
     assert.equal(typeof exportable['fondo-card'], 'string');
+    assert.equal(exportable['enfasis'], 'predeterminado', 'el énfasis del perfil viaja en el respaldo');
     assert.equal(typeof exportable['hover-popup-calendario'], 'boolean');
     assert.equal(typeof exportable['rueda-calendario'], 'boolean');
     assert.equal(typeof exportable['calendario-abierto'], 'boolean');
@@ -184,6 +185,7 @@ test('config exportable en respaldos: valida, exporta y detecta cambios de prefe
         'posicion-header': 'left',
         'posicion-header-movil': 'bottom',
         'fondo-card': 'obelisco',
+        'enfasis': 'turquesa',
         'hover-popup-calendario': false,
         'rueda-calendario': true,
         'calendario-abierto': true,
@@ -203,6 +205,8 @@ test('config exportable en respaldos: valida, exporta y detecta cambios de prefe
     assert.equal(IE.validarCamposConfigImport({ 'gestion_servicios_theme': 'inexistente' }), true, 'un respaldo viejo con tema se acepta y el tema se ignora');
     assert.equal(IE.calcularCambiosConfigImport({ 'gestion_servicios_theme': 'crema' }).includes('tema'), false);
     assert.equal(IE.validarCamposConfigImport({ 'estilo-calendario': 'inexistente' }), false);
+    assert.equal(IE.validarCamposConfigImport({ 'enfasis': 'fucsia' }), false, 'un énfasis desconocido rechaza el archivo');
+    assert.equal(IE.calcularCambiosConfigImport({ 'enfasis': 'lima' }).includes('énfasis de color'), true);
     assert.equal(IE.validarCamposConfigImport({ 'columnas-tarjetas': [0, 0] }), false);
     assert.equal(IE.validarCamposConfigImport({ 'posicion-header-movil': 'left' }), false, 'un costado no vale en móvil');
     assert.equal(IE.validarCamposConfigImport({ 'posicion-header': 'arriba' }), false);

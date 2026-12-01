@@ -333,7 +333,7 @@ test('HTML seguro: no vuelve el saneador por lista negra (sanitizeString); el te
     assert.deepEqual(violaciones, [], 'Quitar símbolos de un texto no es seguridad y rompe datos válidos');
 });
 
-test('tema-inicial.js: sus listas coinciden con core/temas.js, core/estilo-calendario.js y core/posicion-header.js', async () => {
+test('tema-inicial.js: sus listas (temas, énfasis, estilos del calendario y posiciones) coinciden con core/temas.js, core/estilo-calendario.js y core/posicion-header.js', async () => {
     const codigo = fs.readFileSync('src/core/tema-inicial.js', 'utf8');
     const listaTemas = JSON.parse(/var TEMAS_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
     const listaCal = JSON.parse(/var ESTILOS_CALENDARIO_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
@@ -344,6 +344,29 @@ test('tema-inicial.js: sus listas coinciden con core/temas.js, core/estilo-calen
     assert.deepEqual(listaPos, POSICIONES_HEADER.map(p => p.id));
     assert.deepEqual(listaTemas, TEMAS.map(t => t.id));
     assert.deepEqual(listaCal, ESTILOS_CALENDARIO.map(e => e.id));
+    const listaEnfasis = JSON.parse(/var ENFASIS_VALIDOS = (\[[^\]]*\]);/.exec(codigo)[1].replace(/'/g, '"'));
+    const { ENFASIS } = await import('../src/core/temas.js');
+    assert.deepEqual(listaEnfasis, ENFASIS.map(e => e.id));
+});
+
+test('Énfasis: la muestra de cada uno coincide con su --c-enfasis de tokens.css, y el bloque claro define lo mismo que el oscuro', async () => {
+    const css = fs.readFileSync('assets/styles/tokens.css', 'utf8');
+    const bloque = (selector) => {
+        const i = css.indexOf(selector);
+        assert.notEqual(i, -1, `tokens.css: no está el bloque ${selector}`);
+        return css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i));
+    };
+    const valor = (cuerpo, variable) => new RegExp(`${variable}:\\s*([^;]+);`).exec(cuerpo)?.[1].trim();
+    const { ENFASIS } = await import('../src/core/temas.js');
+    const variables = (cuerpo) => [...cuerpo.matchAll(/(--[\w-]+):/g)].map(m => m[1]).sort();
+    for (const { id, acento } of ENFASIS.filter(e => e.id !== 'predeterminado')) {
+        const oscuro = bloque(`html[data-enfasis="${id}"] body,`);
+        const claro = bloque(`html[data-enfasis="${id}"]:not(.dark-mode):not([data-theme="medianoche"]) body,`);
+        assert.equal(acento, valor(oscuro, '--c-enfasis'), `acento de ${id}`);
+        assert.deepEqual(variables(claro), variables(oscuro), `${id}: el bloque claro define las mismas variables que el oscuro`);
+    }
+    // el predeterminado sigue al acento del tema
+    assert.equal(valor(bloque('\nbody {'), '--c-enfasis'), 'var(--c-active)');
 });
 
 test('Temas: cada tema tiene su bloque de variables en tokens.css', async () => {

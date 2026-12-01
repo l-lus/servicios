@@ -9,6 +9,7 @@ import { EstiloCalendario, esEstiloValido as esEstiloCalendarioValido } from '..
 import { PosicionHeader, posicionesPermitidas } from '../core/posicion-header.js';
 import { EstiloTarjeta, esEstiloValido as esEstiloTarjetaValido } from '../core/estilo-tarjeta.js';
 import { FONDOS_SVG } from '../data/fondos.js';
+import { esEnfasisValido, normalizarEnfasis } from '../core/temas.js';
 import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos } from './orden-cards.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
@@ -111,6 +112,13 @@ export const CONFIG_RESPALDO = [
         esValido: (v) => v === 'ninguno' || FONDOS_SVG.some(f => f.id === v),
         actual: () => StorageHelper.getItem(STORAGE_KEYS.FONDO_CARD, FONDO_CARD_POR_DEFECTO, true),
         aplicar: (v) => { StorageHelper.setItem(STORAGE_KEYS.FONDO_CARD, v, true); EventosApp.emit('config:fondo-card'); },
+    },
+    {
+        clave: STORAGE_KEYS.ENFASIS,
+        etiqueta: 'énfasis de color',
+        esValido: esEnfasisValido,
+        actual: () => normalizarEnfasis(StorageHelper.getItem(STORAGE_KEYS.ENFASIS, null, true)),
+        aplicar: (v) => { StorageHelper.setItem(STORAGE_KEYS.ENFASIS, v, true); EventosApp.emit('config:enfasis'); },
     },
     _ordenDeTarjetas(STORAGE_KEYS.ORDEN_CARDS, 'orden de tarjetas', _ordenActual, (data) => {
         if (!Array.isArray(data[STORAGE_KEYS.COLUMNAS_CARDS])) StorageHelper.removeItem(STORAGE_KEYS.COLUMNAS_CARDS);

@@ -114,6 +114,7 @@ export const GestorPerfiles = {
         StorageHelper.removeItem(STORAGE_KEYS.DATOS_PERFIL(id));
         StorageHelper.removeItem(STORAGE_KEYS.DATOS_RESCATE(id));
         StorageHelper.removeItem(STORAGE_KEYS.BORRADOS(id));
+        StorageHelper.removeItem(`${STORAGE_KEYS.ENFASIS}_${id}`);
         delete perfiles[id];
         GestorPerfiles.guardar(perfiles);
         return true;

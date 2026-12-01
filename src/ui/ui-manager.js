@@ -6,7 +6,7 @@ import { EstiloTarjeta } from '../core/estilo-tarjeta.js';
 import { Preferencias } from '../core/preferencias.js';
 import { AyudaBuscador } from './ayuda-buscador.js';
 import { GestorTemas } from './gestor-temas.js';
-import { TEMAS } from '../core/temas.js';
+import { TEMAS, ENFASIS } from '../core/temas.js';
 import { Motion } from '../core/movimiento.js';
 import { ModalManager } from './gestor-modales.js';
 import { TarjetaFondos } from './tarjeta-fondos.js';
@@ -151,9 +151,15 @@ export class UIManager {
             ...this._ciclo(desdeModal),
             filas: [],
             circulos: [{
+                titulo: 'Color de fondo',
                 opciones: TEMAS,
                 actual: () => GestorTemas.actual(),
                 alElegir: (id) => { GestorTemas.elegirTema(id); this.actualizarIndicadoresConfig(); }
+            }, {
+                titulo: 'Énfasis',
+                opciones: ENFASIS,
+                actual: () => GestorTemas.enfasisGuardado(),
+                alElegir: (id) => GestorTemas.elegirEnfasis(id)
             }]
         };
     }

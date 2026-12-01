@@ -38,7 +38,7 @@ core  <  services  <  ui  <  main.js
 - Imports relativos **con extensión `.js`** y a archivos existentes.
 - Todo `.js` o `.css` nuevo queda en el precache (lo hace `npm run release`; no editar `urlsToCache` a mano).
 - CSS en 5 capas de cascada en `assets/styles/` (orden fijo en `index.html`). Colores, espacios, radios y tipografía salen de **tokens** (`tokens.css`); toda `var(--x)` usada debe estar definida. Íconos: solo `#icon-…` del sprite existente.
-- Un tema nuevo necesita su bloque de variables en `tokens.css` y su entrada en `core/temas.js` (y en `tema-inicial.js`).
+- Un tema nuevo necesita su bloque de variables en `tokens.css` y su entrada en `core/temas.js` (y en `tema-inicial.js`). Lo mismo un énfasis nuevo (`ENFASIS`, con su bloque oscuro y claro de `--c-enfasis`).
 - Nada de estilos en línea ni `<style>` en `index.html` (CSP `style-src 'self'`); lo dinámico va por `element.style` o clases.
 - Atajo, gesto o función nueva visible: actualizar la **ayuda** (`ayuda-buscador`), `README.md` y los docs.
 - Cambios de movimiento/animación respetan `prefers-reduced-motion` (`core/movimiento.js`).

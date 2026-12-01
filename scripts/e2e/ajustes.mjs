@@ -15,7 +15,15 @@ export default async (b) => {
     await click('#menu-toggle-ingresos'); console.log('ingresos:', await v(`document.getElementById('menu-toggle-ingresos').classList.contains('btn-activo')`), '|', await abiertos());
     await click('#menu-tema'); console.log('tema (vista previa):', await v(`document.getElementById('vista-previa-panel').classList.contains('show')`));
     console.log('tema: grupos de círculos:', await v(`document.querySelectorAll('#vista-previa-filas .vista-previa-circulos-seccion').length`), '| filas de círculos (celular):', await v(`(()=>{ const c=[...document.querySelectorAll('.vista-previa-circulos')][0]; const centros=new Set([...c.children].map(b=>{ const r=b.getBoundingClientRect(); return Math.round((r.top+r.bottom)/2) })); return centros.size })()`), '| sin solaparse:', await v(`(()=>{ const r=[...document.querySelectorAll('.vista-previa-circulo')].map(b=>b.getBoundingClientRect()); return r.every((a,i)=>r.every((b,j)=>i===j||a.right<=b.left+0.5||b.right<=a.left+0.5||a.bottom<=b.top+0.5||b.bottom<=a.top+0.5)) })()`));
+    // énfasis: segundo grupo de círculos; elegir uno pone <html data-enfasis>, pinta los interruptores y se guarda en el perfil
+    const enfasis = () => v(`document.documentElement.getAttribute('data-enfasis') || '-'`);
+    const colorToggle = () => v(`getComputedStyle(document.body).getPropertyValue('--c-enfasis').trim()`);
+    console.log('énfasis: títulos:', await v(`[...document.querySelectorAll('.vista-previa-circulos-titulo')].map(t=>t.textContent).join(' / ')`), '| inicial:', await enfasis(), '| --c-enfasis:', await colorToggle());
+    await click('.vista-previa-circulos-seccion:nth-child(2) .vista-previa-circulo[title="Turquesa"]');
+    console.log('elegir turquesa →', await enfasis(), '| --c-enfasis:', await colorToggle(), '| guardado:', await v(`localStorage.getItem('enfasis_default')`), '| marcado:', await v(`document.querySelector('.vista-previa-circulos-seccion:nth-child(2) .vista-previa-circulo.activo')?.title`));
+    await b.shot('/tmp/claude-e2e-enfasis.png');
     await click('#vista-previa-filas button'); await click('#vista-previa-listo'); console.log('volver de tema →', await abiertos());
+    console.log('botón principal con énfasis:', await v(`getComputedStyle(document.getElementById('btn-agregar-servicio')).backgroundColor`));
     await click('#menu-limpiar'); console.log('borrar:', await abiertos());
     await click('#menu-borrar-categorias'); await b.sleep(300); console.log('confirmar borrar categorías:', await abiertos());
     await click('#modal-confirmar-cancel'); console.log('cancelar confirmación →', await abiertos());

@@ -263,3 +263,90 @@ body[data-theme="medianoche"] {
     --c-active: rgba(8, 145, 178, 0.9);
     --shadow: 0 4px 20px rgba(2, 6, 23, 0.6), 0 0 0 1px rgba(34, 211, 238, 0.05);
 }
+
+/* ─── ÉNFASIS (se combinan con cualquier tema; sin data-enfasis queda el predeterminado: el acento del tema) ───────────────
+   Solo cambian --c-enfasis y el color del texto sobre él (--c-on-enfasis), que usan los interruptores, los botones principales de los modales
+   (.btn-edit), el botón + flotante, el botón y el badge del perfil, el botón de agregar perfil abierto y las opciones elegidas de los modales.
+   El predeterminado se define en body (ahí ya vale el --c-active del tema). Para cada énfasis, el primer bloque vale para los temas oscuros;
+   el segundo, con más especificidad, para los claros. Un test vigila que las muestras de core/temas.js coincidan. */
+body {
+    --c-enfasis: var(--c-active);
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="lima"] body,
+body[data-enfasis="lima"] {
+    --c-enfasis: #9ab85a;
+    --c-on-enfasis: #1a2e05;
+}
+html[data-enfasis="lima"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="lima"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #4d7c0f;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="naranja"] body,
+body[data-enfasis="naranja"] {
+    --c-enfasis: #d9935f;
+    --c-on-enfasis: #2a1405;
+}
+html[data-enfasis="naranja"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="naranja"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #c2410c;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="neutro"] body,
+body[data-enfasis="neutro"] {
+    --c-enfasis: #d4d4d8;
+    --c-on-enfasis: #18181b;
+}
+html[data-enfasis="neutro"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="neutro"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #3f3f46;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="violeta"] body,
+body[data-enfasis="violeta"] {
+    --c-enfasis: #8c84d4;
+    --c-on-enfasis: #1a1033;
+}
+html[data-enfasis="violeta"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="violeta"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #6d56d6;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="azul"] body,
+body[data-enfasis="azul"] {
+    --c-enfasis: #5b88cc;
+    --c-on-enfasis: #0b1b3a;
+}
+html[data-enfasis="azul"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="azul"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #2563eb;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="rosa"] body,
+body[data-enfasis="rosa"] {
+    --c-enfasis: #d4829f;
+    --c-on-enfasis: #3b0a21;
+}
+html[data-enfasis="rosa"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="rosa"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #be185d;
+    --c-on-enfasis: var(--c-white);
+}
+
+html[data-enfasis="turquesa"] body,
+body[data-enfasis="turquesa"] {
+    --c-enfasis: #5fb4c4;
+    --c-on-enfasis: #04222b;
+}
+html[data-enfasis="turquesa"]:not(.dark-mode):not([data-theme="medianoche"]) body,
+body[data-enfasis="turquesa"]:not(.dark-mode):not([data-theme="medianoche"]) {
+    --c-enfasis: #0e7490;
+    --c-on-enfasis: var(--c-white);
+}

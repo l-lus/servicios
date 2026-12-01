@@ -7,6 +7,7 @@ import { GestorPerfiles } from '../services/gestor-perfiles.js';
 import { Anim } from './animaciones.js';
 import { ModalManager } from './gestor-modales.js';
 import { TarjetaFondos } from './tarjeta-fondos.js';
+import { EventosApp } from '../core/eventos.js';
 
 // ============================================================
 // PERFIL SERVICE — gestión de perfiles de usuario
@@ -39,6 +40,7 @@ export class PerfilService {
         this.perfilActivo = perfilId;
         StorageHelper.setItem(STORAGE_KEYS.PERFIL_ACTIVO, perfilId);
         TarjetaFondos.setFondoCard(StorageHelper.getItem(STORAGE_KEYS.FONDO_CARD, FONDO_CARD_POR_DEFECTO, true));
+        EventosApp.emit('config:enfasis');   // el énfasis es de cada perfil
         this.app.storage.cargarDatosPerfilActivo();
         this.app._estadisticaCategoriaActiva = null;
         this.app.ultimoEstadoEstadisticas = null;

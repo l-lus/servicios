@@ -26,3 +26,30 @@ export const normalizarTema = _temas.normalizar;
 export const etiquetaTema = _temas.etiqueta;
 /** El tema que sigue en el ciclo (uno desconocido cuenta como el tema por defecto). */
 export const siguienteTema = _temas.siguiente;
+
+// ====================================================================
+// ÉNFASIS DE COLOR — se combinan con cualquier tema (<html data-enfasis="id">, ver el final de tokens.css); 'predeterminado' no pone nada
+// ====================================================================
+// Es de cada perfil (como el fondo de la tarjeta) y viaja en el respaldo. Solo cambia --c-enfasis (y el texto sobre él), que usan los
+// interruptores, los botones principales de los modales, el botón + flotante, el botón y el badge del perfil y las opciones elegidas de los modales.
+// Para la muestra del selector: `acento` es el --c-enfasis tal como vale en los temas oscuros (un test lo compara con tokens.css) y `fondo` sigue al
+// tema puesto. src/core/tema-inicial.js tiene una copia de los ids (un test verifica que coincidan).
+const FONDO_MUESTRA_ENFASIS = 'var(--bg-body)';
+export const ENFASIS = Object.freeze([
+    { id: 'predeterminado', etiqueta: 'Predeterminado', fondo: FONDO_MUESTRA_ENFASIS, acento: 'var(--c-active)' },
+    { id: 'lima', etiqueta: 'Lima', fondo: FONDO_MUESTRA_ENFASIS, acento: '#9ab85a' },
+    { id: 'naranja', etiqueta: 'Naranja', fondo: FONDO_MUESTRA_ENFASIS, acento: '#d9935f' },
+    { id: 'neutro', etiqueta: 'Neutro', fondo: FONDO_MUESTRA_ENFASIS, acento: '#d4d4d8' },
+    { id: 'violeta', etiqueta: 'Violeta', fondo: FONDO_MUESTRA_ENFASIS, acento: '#8c84d4' },
+    { id: 'azul', etiqueta: 'Azul', fondo: FONDO_MUESTRA_ENFASIS, acento: '#5b88cc' },
+    { id: 'rosa', etiqueta: 'Rosa', fondo: FONDO_MUESTRA_ENFASIS, acento: '#d4829f' },
+    { id: 'turquesa', etiqueta: 'Turquesa', fondo: FONDO_MUESTRA_ENFASIS, acento: '#5fb4c4' },
+]);
+
+export const ENFASIS_POR_DEFECTO = 'predeterminado';
+
+const _enfasis = catalogoCiclico(ENFASIS.map(e => ({ id: e.id, label: e.etiqueta })), { porDefecto: ENFASIS_POR_DEFECTO });
+/** ¿Es un énfasis conocido? (para lo guardado y lo que llega de un respaldo) */
+export const esEnfasisValido = _enfasis.esValido;
+/** Id válido (o el predeterminado si lo guardado no existe o está corrupto). */
+export const normalizarEnfasis = _enfasis.normalizar;

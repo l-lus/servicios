@@ -27,6 +27,7 @@ export const STORAGE_KEYS = Object.freeze({
     RUEDA_CALENDARIO: 'rueda-calendario',
     ESTILO_TARJETA: 'estilo-tarjeta',
     FONDO_CARD: 'fondo-card',
+    ENFASIS: 'enfasis',   // énfasis de color del perfil (se guarda por perfil: 'enfasis_<perfil>'; ver core/temas.js y el final de tokens.css)
     BIENVENIDA_VISTA: 'bienvenida-vista',
     ORDEN_CARDS: 'orden-tarjetas',
     ORDEN_CARDS_MOVIL: 'orden-tarjetas-movil',

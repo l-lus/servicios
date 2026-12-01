@@ -925,8 +925,8 @@ form.modal-content {
 
 .perfil-agregar-toggle[aria-expanded="true"] {
     --giro-plus: 45deg;
-    background: var(--c-active);
-    color: var(--c-white);
+    background: var(--c-enfasis);
+    color: var(--c-on-enfasis);
     border-color: transparent;
 }
 
@@ -985,8 +985,8 @@ form.modal-content {
     flex-shrink: 0;
     padding: 1px var(--space-sm);
     border-radius: var(--radius-full);
-    background: var(--c-active);
-    color: var(--c-white);
+    background: var(--c-enfasis);
+    color: var(--c-on-enfasis);
     font-size: var(--text-sm);
     font-weight: var(--fw-bold);
 }
@@ -1468,7 +1468,7 @@ body.vista-previa-activa .mutacion-saliente {
 }
 
 .destino-acciones button[aria-expanded="true"] {
-    color: var(--c-active);
+    color: var(--c-enfasis);
 }
 
 .destino-acciones button:disabled {
@@ -1545,4 +1545,23 @@ body.vista-previa-activa .mutacion-saliente {
         gap: var(--space-md) var(--space-xl);
         align-items: start;
     }
+}
+
+/* ─── ÉNFASIS DE COLOR (<html data-enfasis>, ver GestorTemas y el final de tokens.css) ───────────────
+   Sin énfasis estos elementos quedan con su color de siempre (el azul de la app); con uno elegido toman ese color */
+html[data-enfasis] .btn-edit,
+html[data-enfasis] .btn-add:not(.modo-calculadora) {
+    background: var(--c-enfasis) !important;
+    color: var(--c-on-enfasis) !important;
+}
+
+html[data-enfasis] .header-profile-btn {
+    border-color: transparent;
+    background: var(--c-enfasis);
+    color: var(--c-on-enfasis);
+}
+
+html[data-enfasis] .respaldo-tipo[aria-pressed="true"],
+html[data-enfasis] .btn-mes-calendario.activo {
+    border-color: var(--c-enfasis);
 }
