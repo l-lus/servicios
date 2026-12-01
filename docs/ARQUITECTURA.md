@@ -11,7 +11,7 @@
 
 ## Estructura actual
 ```
-index.html  sw.js  package.json  tsconfig.json  scripts/{release.mjs,servidor.py}  tests/  docs/
+index.html  sw.js  package.json  tsconfig.json  scripts/{release.mjs,servidor.py,publicar.mjs,sin-comentarios.mjs,e2e/}  tests/  docs/
 assets/{manifest.json, icons/, fonts/, styles/{tokens,base,vistas,menus-modales,utilidades-responsivo}.css}
 src/main.js
 src/data/   fondos (catálogo de ilustraciones SVG para la tarjeta de resumen)
@@ -68,6 +68,7 @@ tokens de diseño (Inter, escalas de texto/espacio/radios, colores). Pendiente: 
 - `npm run typecheck`: tipos con `tsc` (sin errores).
 - `npm test`: arquitectura (capas —services sin `document`, `matchMedia`, `getComputedStyle` ni `requestAnimationFrame`—, ciclos, imports sin usar, precache, CSP/Trusted Types, CSS, cortes de `CORTES_LAYOUT` iguales a los `@media`, `.hidden` en lugar de `style.display`, IDs del DOM), service worker (instalación, limpieza de cachés propias, modo sin conexión; `tests/service-worker.test.mjs` ejecuta `sw.js` en un contexto simulado), servidor de desarrollo y dominio sin DOM.
 - `npm run e2e`: Firefox headless por WebDriver BiDi; recorre menús, modales, altas, búsqueda, orden, calculadora y undo/redo y falla (sale con código 1) si el guion se corta o hay errores o avisos en la consola. Sirve para comparar contra otra versión (`node scripts/e2e/navegador.mjs <carpeta> scripts/e2e/flujos.mjs` y `diff`).
+- `npm run publicar [-- <carpeta>]`: copia lo commiteado al repo de producción (por defecto `../servicios-production`) sin los comentarios de JS (con el compilador de TypeScript), CSS y HTML (`scripts/sin-comentarios.mjs`, con test), sin `tsconfig.json` ni `.github/`; borra allá lo que ya no existe, corre el e2e de Firefox sobre la copia y, si pasa, commitea. No publica con cambios sin commitear (acá o allá) ni sin navegador.
 
 ## Dónde poner código nuevo
 - Catálogos estáticos sin lógica → `src/data/`.

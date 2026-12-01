@@ -4,6 +4,8 @@ Página para llevar el registro de facturas a pagar (PWA, sin build, ES Modules 
 - `./iniciar.sh` (Linux/Mac), `iniciar.ps1` o `iniciar.bat` (Windows): sirve la app en http://127.0.0.1:8002 sin caché (`./iniciar.sh 8060 0.0.0.0` para otro puerto o la red local).
 - `npm test` valida la arquitectura (capas, ciclos, precache del Service Worker, CSP/Trusted Types, tokens CSS, IDs del DOM y servidor de desarrollo) y las reglas de dominio.
 - `npm run release` sube la versión y regenera el precache.
+- `npm run e2e` recorre la app en Firefox headless y falla ante errores de consola.
+- `npm run publicar [-- <carpeta>]` copia lo commiteado, sin comentarios de JS, CSS y HTML, al repo de producción (por defecto `../servicios-production`), corre el e2e sobre la copia y, si pasa, hace el commit allá («Consolidacion dd-mm-aa (versión)»). El push queda a mano.
 - Arquitectura y plan de migración: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 - Avisos push de vencimientos (diseño pendiente): [docs/PUSH-VENCIMIENTOS.md](docs/PUSH-VENCIMIENTOS.md).
 - Pendientes de seguridad, arquitectura y escalabilidad: [docs/PENDIENTES.md](docs/PENDIENTES.md).

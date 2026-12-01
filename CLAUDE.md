@@ -10,7 +10,7 @@ La fuente de verdad de la arquitectura es `docs/ARQUITECTURA.md`: si el cambio a
 2. `npm test` — debe quedar en verde. Si se toca el flujo de la UI, correr también `npm run e2e` (Firefox headless; falla ante errores de consola).
 3. `npm run typecheck` (`tsc` + JSDoc, también en CI) debe quedar sin errores: detecta fallos de tipos que `npm test` no ve. Los tipos van como comentarios JSDoc; el navegador recibe el JS tal cual.
 
-**Regla de commits: un commit local por cada cambio / punto tocado** (nunca agrupar varios cambios o puntos independientes en un solo commit). Cada cambio termina con su propio commit local, con `release` y tests en verde. Nunca `push`: el usuario copia los archivos a mano.
+**Regla de commits: un commit local por cada cambio / punto tocado** (nunca agrupar varios cambios o puntos independientes en un solo commit). Cada cambio termina con su propio commit local, con `release` y tests en verde. Nunca `push`: el usuario copia los archivos a mano o corre `npm run publicar` (copia lo commiteado sin comentarios a la carpeta de producción, corre el e2e sobre la copia y commitea allá; el push queda a mano). No correr `publicar` sin que el usuario lo pida.
 
 ## Capas (dependencias solo hacia abajo, sin ciclos)
 ```
