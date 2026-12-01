@@ -68,4 +68,23 @@ export default async (b) => {
     await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar'); await subir();
     await b.eval(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true`); await b.sleep(500);
     console.log('Escape cierra:', !(await abierto('modal-resumen-merge')));
+
+    // ---- archivo cifrado: sin frase guardada se pide, «Recordar» viene activado y la frase queda como la de la app
+    const FRASE = 'frase de prueba para el archivo cifrado';
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-exportar');
+    await click('.respaldo-tipo[data-tipo="completo"]');
+    if (!(await v(`document.getElementById('respaldo-cifrar-toggle').classList.contains('on')`))) await click('#respaldo-cifrar-toggle');
+    await set('respaldo-frase', FRASE);
+    await click('#btn-respaldo-exportar'); await b.sleep(2500);
+    const cifrado = await v(`window.__blobs.at(-1).text()`);
+    console.log('exportado cifrado:', cifrado.includes('servicios-cifrado'), '| sin nombres a la vista:', !cifrado.includes('Luz'));
+    await b.eval(`sessionStorage.removeItem('frase_cifrado'); localStorage.removeItem('frase_cifrado'); true`);
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar');
+    await b.eval(`(()=>{ const inp=window.__inputs.at(-1); const dt=new DataTransfer(); dt.items.add(new File([${JSON.stringify(cifrado)}], 'respaldo.cifrado.json', {type:'application/json'})); inp.files=dt.files; inp.dispatchEvent(new Event('change')); return true })()`);
+    await b.sleep(900);
+    console.log('pide la frase:', await abierto('modal-frase'), '| recordar activado:', await v(`document.getElementById('btn-frase-recordar').getAttribute('aria-pressed')`), '|', await v(`document.getElementById('frase-recordar-desc').textContent`));
+    await set('frase-importar', FRASE);
+    await click('#btn-frase-aceptar'); await b.sleep(2500);
+    console.log('abre el resumen:', await abierto('modal-resumen-merge'), '| frase recordada:', (await v(`localStorage.getItem('frase_cifrado')`)) === FRASE, '| campo vacío:', (await v(`document.getElementById('frase-importar').value`)) === '');
+    await click('#btn-resumen-merge-cancelar');
 };

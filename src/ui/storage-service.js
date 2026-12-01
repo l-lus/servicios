@@ -205,20 +205,26 @@ export class StorageService {
 
     /**
      * Texto de un archivo importado → respaldo. Un archivo cifrado se abre con la frase guardada; si falta o no lo abre, se pide la frase de ese archivo.
-     * Devuelve null si la persona cancela; los errores de formato salen como Error con mensaje legible.
+     * La pedida vale solo para ese archivo, salvo que se active «Recordar en este navegador»: ahí pasa a ser la de la app (viene activado si no había
+     * ninguna, para no reemplazar sin querer la guardada). Devuelve null si la persona cancela; los errores de formato salen como Error con mensaje legible.
      * @param {string} texto
      */
     async _leerArchivo(texto) {
+        const habiaFrase = FraseCifrado.disponible();
+        const detalle = habiaFrase ? 'Reemplaza la frase guardada. Sin activar, se usa solo para este archivo.' : 'Sin activar, la frase se usa solo para este archivo.';
+        /** @type {{ frase: string, recordar: boolean } | null} */
+        let pedida = null;
         let abierto = await RespaldoCifrado.abrir(texto, FraseCifrado.actual());
         while ('error' in abierto && ['sin-frase', 'frase', 'descifrado'].includes(abierto.codigo)) {
             const motivo = abierto.codigo === 'sin-frase'
                 ? 'El archivo está cifrado. Ingresá la frase con que se exportó.'
                 : 'La frase no abre este archivo (es otra, o el archivo fue alterado). Probá con la frase correcta.';
-            const frase = await FraseModal.pedir(motivo);
-            if (!frase) return null;
-            abierto = await RespaldoCifrado.abrir(texto, frase);
+            pedida = await FraseModal.pedir(motivo, { recordar: pedida?.recordar ?? !habiaFrase, detalle });
+            if (!pedida) return null;
+            abierto = await RespaldoCifrado.abrir(texto, pedida.frase);
         }
         if ('error' in abierto) throw new Error(abierto.error);
+        if (abierto.cifrado && pedida?.recordar && !FraseCifrado.guardar(pedida.frase, true)) this.app.ui.mostrarToast('No se pudo guardar la frase en este navegador', 'warning');
         return abierto.datos;
     }
 
