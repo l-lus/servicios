@@ -23,13 +23,12 @@ export const ModalManager = (function () {
         'modal-editar-perfil': () => $('btn-cancelar-editar-perfil')?.click(),
         'modal-ayuda': () => $('modal-ayuda-close')?.click(),
         'modal-info-resumen': () => $('btn-cerrar-modal-info-resumen')?.click(),
-        'modal-gist': () => $('btn-gist-cerrar')?.click(),
         'modal-gist-novedades': () => $('gist-novedades-ignorar-btn')?.click(),
         'modal-resumen-merge': () => $('btn-resumen-merge-cancelar')?.click(),
         'modal-bienvenida': () => $('btn-bienvenida-omitir')?.click(),
         'modal-calendario-dia': () => $('modal-calendario-dia-close')?.click(),
         'modal-reporte': () => $('btn-reporte-cancelar')?.click(),
-        'modal-respaldo': () => $('btn-respaldo-cancelar')?.click(),
+        'modal-respaldo': () => $('btn-respaldo-volver')?.click(),
         'modal-frase': () => $('btn-frase-cancelar')?.click(),
         'modal-debug-estadisticas': () => $('btn-cerrar-modal-debug')?.click(),
         // 'menu-agregar' lo registra la app con registrarAccionVolver
@@ -316,10 +315,14 @@ export const ModalManager = (function () {
     }
 
     /** Abre `modalId`; si `padreId` está abierto lo reemplaza y, al cerrar el hijo, se vuelve a él (como en Horarios). */
+    /**
+     * Abre `modalId` en lugar de su padre (al cerrarlo se vuelve a él). Sin `padreId`, el padre es el modal que esté a la vista (si hay).
+     * @param {string} modalId @param {string} [padreId]
+     */
     function abrirConPadre(modalId, padreId) {
-        const padre = $(padreId);
-        const abierto = padre && (padre.classList.contains('show') || padre.classList.contains('active'));
-        if (abierto && modalId !== padreId) alternar(padreId, modalId);
+        const padre = padreId ? $(padreId) : ($$('.modal.show, .modal.active').filter(m => m.id !== modalId).pop() ?? null);
+        const abierto = !!padre && (padre.classList.contains('show') || padre.classList.contains('active'));
+        if (padre && abierto && modalId !== padre.id) alternar(padre.id, modalId);
         else abrir(modalId);
     }
 

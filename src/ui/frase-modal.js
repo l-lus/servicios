@@ -45,7 +45,7 @@ function pedir(motivo, { recordar, detalle }) {
         _marcarRecordar(recordar);
         $('frase-importar').value = '';
         $('frase-importar').type = 'password';
-        ModalManager.abrirConPadre(ID_MODAL, 'modal-config');
+        ModalManager.abrirConPadre(ID_MODAL);   // sobre el modal que esté a la vista
         setTimeout(() => $('frase-importar')?.focus(), 150);
     });
 }

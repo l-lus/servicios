@@ -1,11 +1,12 @@
 import { $ } from '../core/dom.js';
 import { FraseCifrado } from '../services/frase-cifrado.js';
+import { normalizarFrase } from '../core/cifrado.js';
 
 // ====================================================================
-// CAMPO DE FRASE — el bloque «frase de cifrado» que comparten el modal de Gist, el de Respaldar y el de pedir la frase al importar
+// CAMPO DE FRASE — el bloque «frase de cifrado» de Respaldo y sincronización y el del modal que la pide al importar
 // ====================================================================
 // Cada modal tiene su propio marcado (con sus ids); esta clase le da el comportamiento: mostrar u ocultar la frase, generar una al azar, el interruptor
-// «Recordar en este navegador» y guardarla (en la sesión o, con «Recordar», en el navegador) validando el largo mínimo.
+// «Recordar en este navegador» (un botón de .settings-list con .btn-activo) y guardarla (en la sesión o, con «Recordar», en el navegador) validando el largo mínimo.
 
 /** @typedef {{ input: string, ojo?: string, generar?: string, recordar?: string }} IdsCampoFrase */
 /** @typedef {(mensaje: string, tipo?: string, duracion?: number) => void} Avisar */
@@ -22,14 +23,34 @@ export class CampoFrase {
         const { ojo, generar, recordar } = this.ids;
         if (ojo) $(ojo)?.addEventListener('click', () => this.alternarVisible());
         if (generar) $(generar)?.addEventListener('click', () => this.generar());
-        if (recordar) $(recordar)?.addEventListener('click', () => $(recordar)?.classList.toggle('on'));
+        if (recordar) $(recordar)?.addEventListener('click', () => this.marcarRecordar(!this.recordar()));
     }
 
-    /** Lo que muestra el campo al abrir el modal: la frase guardada (oculta) y el interruptor según esté recordada. */
+    /** ¿Está activado «Recordar en este navegador»? */
+    recordar() {
+        return !!(this.ids.recordar && $(this.ids.recordar)?.classList.contains('btn-activo'));
+    }
+
+    /** @param {boolean} activo */
+    marcarRecordar(activo) {
+        const btn = this.ids.recordar ? $(this.ids.recordar) : null;
+        btn?.classList.toggle('btn-activo', activo);
+        btn?.setAttribute('aria-pressed', String(activo));
+    }
+
+    /**
+     * Lo que muestra el campo al abrir el modal: la frase guardada (oculta) y el interruptor según esté recordada. Sin frase guardada
+     * «Recordar» viene activado: la sincronización automática lo necesita para seguir funcionando después de cerrar la pestaña.
+     */
     cargar() {
         const campo = $(this.ids.input);
         if (campo) { campo.value = FraseCifrado.actual(); campo.type = 'password'; }
-        if (this.ids.recordar) $(this.ids.recordar)?.classList.toggle('on', FraseCifrado.recordada());
+        this.marcarRecordar(FraseCifrado.actual() ? FraseCifrado.recordada() : true);
+    }
+
+    /** ¿Lo escrito es distinto de la frase guardada? */
+    sinAplicar() {
+        return normalizarFrase(this.valor()) !== FraseCifrado.actual();
     }
 
     alternarVisible() {
@@ -58,7 +79,7 @@ export class CampoFrase {
      */
     confirmar({ avisar = true } = {}) {
         const frase = this.valor();
-        const recordar = !!(this.ids.recordar && $(this.ids.recordar)?.classList.contains('on'));
+        const recordar = this.recordar();
         if (!frase.trim()) { FraseCifrado.olvidar(); return true; }
         const evaluada = FraseCifrado.evaluar(frase);
         if (!evaluada.ok) {

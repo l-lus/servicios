@@ -9,10 +9,10 @@ import { esIdDeGist, tieneVinculoGist, sinVinculoGist } from '../services/gestor
 import { Sincronizacion } from '../services/sincronizacion.js';
 import { ClienteGist, nombreArchivoGist, esGistNoConfiable, evaluarSubidaAutomatica } from '../services/cliente-gist.js';
 import { FraseCifrado } from '../services/frase-cifrado.js';
-import { CampoFrase } from './campo-frase.js';
 import { ModalManager } from './gestor-modales.js';
 import { IconosAnimados } from './iconos-animados.js';
-import { $, valorDe } from '../core/dom.js';
+import { $ } from '../core/dom.js';
+import { EventosApp } from '../core/eventos.js';
 
 // ============================================================
 // GIST SERVICE — sincronización con GitHub Gist (Adaptado)
@@ -29,9 +29,6 @@ export class GistService {
         this._sales = {};
         this._avisoFraseMostrado = false;
         this._avisoNovedadesMostrado = false;
-        this.campoFrase = new CampoFrase(
-            { input: 'gist-frase', ojo: 'gist-frase-eye', generar: 'btn-gist-generar-frase', recordar: 'gist-recordar-frase-toggle' },
-            (mensaje, tipo, duracion) => this.app.ui.mostrarToast(mensaje, tipo, duracion));
     }
 
     get servicios() { return EstadoApp.servicios; }
@@ -48,6 +45,18 @@ export class GistService {
         const cambiaDeGist = 'gistId' in campos && (campos.gistId || '') !== (perfil.gistId || '') && !('gistCifrado' in campos);
         Object.assign(perfil, campos, cambiaDeGist ? { gistCifrado: false } : {});
         this.app.perfil.guardar();
+        EventosApp.emit('gist:estado');
+    }
+
+    /** ¿Hay una subida o una bajada en curso? */
+    ocupado() { return this._subiendo; }
+
+    /** Guarda la conexión: el token (de toda la app; vacío lo quita) y el Gist del perfil activo (vacío = se crea al subir). @param {{ token: string, gistId: string }} conexion */
+    guardarConexion({ token, gistId }) {
+        if (token) StorageHelper.setItem(STORAGE_KEYS.GIST_TOKEN, token);
+        else StorageHelper.removeItem(STORAGE_KEYS.GIST_TOKEN);
+        this.setPerfil({ gistId });
+        this.actualizarBotones();
     }
 
     esIdValido(id) { return esIdDeGist(id); }
@@ -70,25 +79,13 @@ export class GistService {
         this.app.perfil.guardar();
     }
 
-    // ── UI ────────────────────────────────────────────────────
-    toggleToken() {
-        const inp = $('gist-token');
-        if (!inp) return;
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    toggleAuto() {
-        const toggle = $('gist-autosync-toggle');
-        if (toggle) toggle.classList.toggle('on');
-    }
-
     /** Falta la frase: avisa una sola vez por sesión (la sincronización automática no debe insistir). */
     _avisarFraseFaltante(silencioso) {
         if (silencioso) {
             if (this._avisoFraseMostrado) return;
             this._avisoFraseMostrado = true;
         }
-        this.app.ui.mostrarToast('Falta la frase de cifrado (Ajustes → GitHub Gist). La sincronización con el Gist está en pausa', 'error', 6000);
+        this.app.ui.mostrarToast('Falta la frase de cifrado (Ajustes → Respaldo y sincronización). La sincronización con el Gist está en pausa', 'error', 6000);
     }
 
     /** La sincronización automática no pisa ni usa un Gist que no se puede dar por bueno. @param {string} codigo */
@@ -96,59 +93,6 @@ export class GistService {
         this.app.ui.mostrarToast(codigo === 'sin-cifrar'
             ? 'Sincronización automática frenada: el Gist estaba cifrado y ahora está en claro (alguien lo cambió). Para reemplazarlo con tus datos, subí a mano'
             : 'Sincronización automática frenada: la frase no abre el Gist actual. Revisá la frase o subí a mano para reemplazarlo', 'error', 8000);
-    }
-
-    abrirModal() {
-        const perfil = this.getPerfil();
-        $('gist-token').value = this.getToken();
-
-        const elId = $('gist-id');
-        elId.value = perfil.gistId || '';
-
-        const toggle = $('gist-autosync-toggle');
-        if (toggle) toggle.classList.toggle('on', !!perfil.gistAuto);
-
-        this.campoFrase.cargar();
-
-        const elSync = $('gist-sync-status');
-        if (perfil.gistLastSync) {
-            const d = new Date(perfil.gistLastSync);
-            elSync.textContent = `Última sincronización: ${d.toLocaleDateString('es-AR')} ${d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`;
-        } else {
-            elSync.textContent = '';
-        }
-
-        // Controlar estado inicial del botón de redirección externa
-        const btnIr = $('btn-gist-ir');
-        if (btnIr) btnIr.disabled = !this.esIdValido(perfil.gistId);
-
-        // Listener en vivo para el input de Gist ID
-        elId.oninput = (e) => {
-            if (btnIr) btnIr.disabled = !this.esIdValido(valorDe(e).trim());
-        };
-
-        this.app.ui.abrirModal('modal-gist');
-    }
-
-    guardarConfig() {
-        const token = $('gist-token').value.trim();
-        const gistId = $('gist-id').value.trim();
-        const auto = $('gist-autosync-toggle').classList.contains('on');
-
-        if (gistId && !this.esIdValido(gistId)) {
-            this.app.mostrarToast('El Gist ID tiene un formato inválido', 'error');
-            return;
-        }
-        if (!this.campoFrase.confirmar()) return;
-
-        if (token) StorageHelper.setItem(STORAGE_KEYS.GIST_TOKEN, token);
-        else StorageHelper.removeItem(STORAGE_KEYS.GIST_TOKEN);
-
-        this.setPerfil({ gistId, gistAuto: auto });
-
-        this.app.mostrarToast(auto ? 'Sincronización automática activada' : 'Configuración guardada', 'success');
-        this.app.ui.cerrarModal('modal-gist');
-        this.actualizarBotones();
     }
 
     actualizarBotones() {
@@ -170,14 +114,6 @@ export class GistService {
         }
     }
 
-    // Abrir el Gist actual en una pestaña nueva
-    irAlGist() {
-        const id = $('gist-id').value.trim();
-        if (this.esIdValido(id)) {
-            window.open(`https://gist.github.com/${id}`, '_blank');
-        }
-    }
-
     // ── Spinner en el botón de ajustes ──────────────────────
     _spinStart() {
         $('header-profile-btn')?.classList.add('icon-btn-spinning');
@@ -188,11 +124,8 @@ export class GistService {
 
     _setBusy(busy) {
         this._subiendo = busy;
-        const btnSubir = $('btn-gist-subir');
-        const btnBajar = $('btn-gist-bajar');
-        if (btnSubir) btnSubir.disabled = busy;
-        if (btnBajar) btnBajar.disabled = busy;
         if (busy) this._spinStart(); else this._spinStop();
+        EventosApp.emit('gist:estado');   // Respaldo y sincronización habilita o no Subir y Bajar
     }
 
     // ── Subida ────────────────────────────────────────────────
@@ -232,7 +165,7 @@ export class GistService {
             this.setPerfil({ gistId: data.id, gistLastSync: new Date().toISOString(), gistCifrado: true });
 
             const elId = $('gist-id');
-            if (elId) elId.value = data.id;
+            if (elId) elId.value = data.id;   // el campo de la conexión muestra el Gist recién creado
 
             if (!silencioso) this.app.mostrarToast('Subida exitosa ✓', 'success');
             if (avisarHistorial) {
@@ -244,25 +177,6 @@ export class GistService {
         } finally {
             this._setBusy(false);
         }
-    }
-
-    _sincronizarCredencialesDesdeModal() {
-        const modal = $('modal-gist');
-        if (!modal || (!modal.classList.contains('show') && !modal.classList.contains('active'))) return;
-        const tokenInput = $('gist-token');
-        const gistIdInput = $('gist-id');
-        const autoToggle = $('gist-autosync-toggle');
-
-        const token = tokenInput ? tokenInput.value.trim() : '';
-        const gistId = gistIdInput ? gistIdInput.value.trim() : '';
-        const auto = autoToggle ? autoToggle.classList.contains('on') : false;
-
-        if (token) StorageHelper.setItem(STORAGE_KEYS.GIST_TOKEN, token);
-        else if (tokenInput) StorageHelper.removeItem(STORAGE_KEYS.GIST_TOKEN);
-
-        this.campoFrase.confirmar({ avisar: false });
-        this.setPerfil({ gistId, gistAuto: auto });
-        this.actualizarBotones();
     }
 
     /**
@@ -289,8 +203,6 @@ export class GistService {
     }
 
     subir() {
-        this._sincronizarCredencialesDesdeModal();
-        IconosAnimados.animarFlecha($('btn-gist-subir'), 'subir');
         this._ejecutarSubida(false);
     }
 
@@ -325,8 +237,6 @@ export class GistService {
 
     // ── Descarga y Novedades ──────────────────────────────────
     async bajar() {
-        this._sincronizarCredencialesDesdeModal();
-        IconosAnimados.animarFlecha($('btn-gist-bajar'), 'bajar');
         const token = this.getToken();
         const perfil = this.getPerfil();
         if (!this.esIdValido(perfil.gistId)) { this.app.mostrarToast('Gist ID inválido', 'error'); return; }

@@ -15,8 +15,8 @@ export default async (b) => {
 
     // ---- respaldo por rango
     await b.eval(`window.__blobs=[]; const o=URL.createObjectURL.bind(URL); URL.createObjectURL=(bl)=>{window.__blobs.push(bl); return o(bl)}; HTMLAnchorElement.prototype.click=function(){}; true`);
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-exportar');
-    console.log('modal respaldo abierto:', await abierto('modal-respaldo'), '|', await v(`document.getElementById('respaldo-contenido').textContent`));
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-respaldar');
+    console.log('modal respaldo abierto:', await abierto('modal-respaldo'), '| panel del archivo:', await v(`document.getElementById('panel-local-respaldar').classList.contains('expanded')`), '|', await v(`document.getElementById('respaldo-contenido').textContent`));
     await click('.respaldo-tipo[data-tipo="mes"]'); await set('respaldo-mes', '2026-11');
     console.log('mes 2026-11:', await v(`document.getElementById('respaldo-contenido').textContent`), '| campos mes visibles:', await v(`!document.getElementById('respaldo-campos-mes').hidden`));
     await set('respaldo-mes', '2020-01');
@@ -28,7 +28,8 @@ export default async (b) => {
     await click('#btn-respaldo-exportar'); await b.sleep(500);
     const txt = await v(`window.__blobs.at(-1).text()`);
     const j = JSON.parse(txt);
-    console.log('exportado:', JSON.stringify({ rango: j.rango, servicios: j.servicios.map(s => s.id + ':' + s.facturas.map(x => x.id)), cats: j.categorias, hash: !!j.hash }), '| modal cerrado:', !(await abierto('modal-respaldo')));
+    console.log('exportado:', JSON.stringify({ rango: j.rango, servicios: j.servicios.map(s => s.id + ':' + s.facturas.map(x => x.id)), cats: j.categorias, hash: !!j.hash }), '| el modal sigue abierto:', await abierto('modal-respaldo'));
+    await click('#btn-respaldo-volver');
 
     // ---- restaurar con resumen previo
     await b.eval(`window.__inputs=[]; HTMLInputElement.prototype.click=function(){ if(this.type==='file') window.__inputs.push(this); }; true`);
@@ -42,7 +43,7 @@ export default async (b) => {
         await b.eval(`(()=>{ const inp=window.__inputs.at(-1); const dt=new DataTransfer(); dt.items.add(new File([${JSON.stringify(JSON.stringify(archivo))}], 'respaldo.json', {type:'application/json'})); inp.files=dt.files; inp.dispatchEvent(new Event('change')); return true })()`);
         await b.sleep(900);
     };
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar'); await subir();
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-restaurar'); await subir();
     console.log('resumen abierto:', await abierto('modal-resumen-merge'));
     console.log('origen:', await v(`document.getElementById('merge-origen').textContent`));
     console.log('aviso parcial:', await v(`document.getElementById('merge-aviso-parcial').hidden`), await v(`document.getElementById('merge-aviso-parcial').textContent`));
@@ -55,31 +56,36 @@ export default async (b) => {
     await click('#btn-resumen-merge-cancelar');
     console.log('cancelar → datos intactos:', await v(`JSON.parse(localStorage.getItem('gestion_servicios_datos_default')).map(s=>s.id).join()`), '| modal cerrado:', !(await abierto('modal-resumen-merge')));
     // combinar
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar'); await subir();
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-restaurar'); await subir();
     await click('#btn-resumen-merge-aplicar'); await b.sleep(400);
     console.log('tras combinar:', await v(`JSON.parse(localStorage.getItem('gestion_servicios_datos_default')).map(s=>s.id+':'+s.facturas.map(x=>x.id+'/'+x.monto)).join(' ')`));
     // reemplazar
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar'); await subir();
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-restaurar'); await subir();
     console.log('modo inicial:', await v(`document.querySelector('.merge-opcion[aria-pressed=true]').dataset.modo`));
     await click('.merge-opcion[data-modo="reemplazar"]');
     await click('#btn-resumen-merge-aplicar'); await b.sleep(400);
     console.log('tras reemplazar:', await v(`JSON.parse(localStorage.getItem('gestion_servicios_datos_default')).map(s=>s.id).join()`), '| cats:', await v(`localStorage.getItem('categorias-servicios')`));
     // Escape cancela
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar'); await subir();
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-restaurar'); await subir();
     await b.eval(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true`); await b.sleep(500);
     console.log('Escape cierra:', !(await abierto('modal-resumen-merge')));
 
     // ---- archivo cifrado: sin frase guardada se pide, «Recordar» viene activado y la frase queda como la de la app
     const FRASE = 'frase de prueba para el archivo cifrado';
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-exportar');
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-respaldar');
     await click('.respaldo-tipo[data-tipo="completo"]');
-    if (!(await v(`document.getElementById('respaldo-cifrar-toggle').classList.contains('on')`))) await click('#respaldo-cifrar-toggle');
-    await set('respaldo-frase', FRASE);
+    if ((await v(`document.getElementById('btn-respaldo-cifrar').getAttribute('aria-pressed')`)) !== 'true') await click('#btn-respaldo-cifrar');
+    // sin frase aplicada, Descargar cifrado abre el desplegable de la frase
+    await click('#btn-respaldo-exportar');
+    console.log('pide la frase:', await v(`document.getElementById('sync-panel-cifrado').classList.contains('expanded')`), '|', await v(`document.getElementById('sync-cifrado-resumen').textContent`));
+    await set('sync-frase', FRASE);
+    console.log('resumen con la frase escrita:', await v(`document.getElementById('sync-cifrado-resumen').textContent`));
     await click('#btn-respaldo-exportar'); await b.sleep(2500);
+    await click('#btn-respaldo-volver');
     const cifrado = await v(`window.__blobs.at(-1).text()`);
     console.log('exportado cifrado:', cifrado.includes('servicios-cifrado'), '| sin nombres a la vista:', !cifrado.includes('Luz'));
     await b.eval(`sessionStorage.removeItem('frase_cifrado'); localStorage.removeItem('frase_cifrado'); true`);
-    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-importar');
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-respaldo'); await click('#btn-local-restaurar');
     await b.eval(`(()=>{ const inp=window.__inputs.at(-1); const dt=new DataTransfer(); dt.items.add(new File([${JSON.stringify(cifrado)}], 'respaldo.cifrado.json', {type:'application/json'})); inp.files=dt.files; inp.dispatchEvent(new Event('change')); return true })()`);
     await b.sleep(900);
     console.log('pide la frase:', await abierto('modal-frase'), '| recordar activado:', await v(`document.getElementById('btn-frase-recordar').getAttribute('aria-pressed')`), '|', await v(`document.getElementById('frase-recordar-desc').textContent`));
@@ -98,4 +104,28 @@ export default async (b) => {
     await click('#menu-borrar-servicios');
     console.log('otro tipo sin casilla:', await v(`document.getElementById('modal-confirmar-opcion').classList.contains('hidden')`));
     await click('#modal-confirmar-cancel');
+    await click('#btn-cerrar-borrar');
+
+    // ---- Gist en Respaldo y sincronización: estado, conexión, Subir/Bajar y la automática (que necesita la frase)
+    await click('#menu-respaldo');
+    const estadoGist = () => v(`document.getElementById('destino-gist-estado').textContent`);
+    const deshabilitados = () => v(`['btn-gist-subir','btn-gist-bajar','btn-sync-auto'].filter(id => document.getElementById(id).disabled).join(',') || '-'`);
+    console.log('gist sin token:', await estadoGist(), '| deshabilitados:', await deshabilitados());
+    await click('#btn-gist-configurar');
+    console.log('conexión desplegada:', await v(`document.getElementById('panel-gist-conexion').classList.contains('expanded')`));
+    await set('gist-id', 'no-es-un-id'); await click('#btn-gist-guardar');
+    console.log('id inválido no se guarda:', await v(`!JSON.parse(localStorage.getItem('gestion_servicios_perfiles') || '{}').default?.gistId`));
+    await set('gist-id', ''); await set('gist-token', 'ghp_prueba'); await click('#btn-gist-guardar');
+    console.log('con token:', await estadoGist(), '| deshabilitados:', await deshabilitados(), '| panel cerrado:', await v(`!document.getElementById('panel-gist-conexion').classList.contains('expanded')`));
+    await click('#btn-sync-auto');
+    console.log('automática sin frase → no se activa:', await v(`document.getElementById('btn-sync-auto').getAttribute('aria-pressed')`), '| abre la frase:', await v(`document.getElementById('sync-panel-cifrado').classList.contains('expanded')`));
+    await set('sync-frase', FRASE); await click('#btn-sync-frase-aplicar');
+    await click('#btn-sync-auto');
+    console.log('automática con frase:', await v(`document.getElementById('btn-sync-auto').getAttribute('aria-pressed')`), '| guardada en el perfil:', await v(`JSON.parse(localStorage.getItem('gestion_servicios_perfiles')).default.gistAuto === true`));
+    await b.shot('/tmp/claude-e2e-respaldo-movil.png');
+    await b.setViewport(1280, 900); await b.sleep(600);
+    await b.shot('/tmp/claude-e2e-respaldo-pc.png');
+    await b.setViewport(420, 900);
+    await click('#btn-sync-auto');
+    await click('#btn-respaldo-volver');
 };

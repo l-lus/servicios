@@ -72,7 +72,7 @@ export function preguntarMerge({ origen, locales, categoriasLocales, remotos, ca
     return new Promise(resolve => {
         if (_resolver) _resolver(null);
         _resolver = resolve;
-        ModalManager.abrirConPadre(ID_MODAL, 'modal-config');
+        ModalManager.abrirConPadre(ID_MODAL);   // sobre el modal que esté a la vista (Ajustes o Respaldo y sincronización)
     });
 }
 

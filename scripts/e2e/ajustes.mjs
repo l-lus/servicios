@@ -21,9 +21,8 @@ export default async (b) => {
     await click('#btn-cerrar-borrar'); console.log('volver de borrar →', await abiertos());
     await click('#btn-toggle-card-calendario'); console.log('toggle card calendario:', await v(`document.getElementById('btn-toggle-card-calendario').classList.contains('btn-activo')`)); await click('#btn-toggle-card-calendario');
     await click('#menu-categorias'); console.log('categorías:', await abiertos()); await b.eval(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true`); await b.sleep(500); console.log('Esc en categorías →', await abiertos());
-    await click('#menu-gist'); console.log('gist:', await abiertos()); await click('#btn-gist-cerrar'); console.log('cerrar gist →', await abiertos());
+    await click('#menu-respaldo'); console.log('respaldo y sincronización:', await abiertos()); await click('#btn-respaldo-volver'); console.log('volver →', await abiertos());
     await click('#btn-ayuda-config'); console.log('ayuda desde ajustes:', await abiertos()); await click('#modal-ayuda-close'); console.log('cerrar ayuda →', await abiertos());
-    await click('#menu-exportar'); console.log('respaldar:', await abiertos()); await click('#btn-respaldo-cancelar'); console.log('cancelar →', await abiertos());
     await click('#theme-toggle-config'); console.log('toggle tema → data-theme:', await v(`document.documentElement.getAttribute('data-theme')||'-'`), 'dark:', await v(`document.documentElement.classList.contains('dark-mode')`));
     await click('#btn-cerrar-config'); console.log('cerrar ajustes → vuelve a:', await abiertos());
     // perfiles: desplegar panel con botón flotante, crear, editar, eliminar

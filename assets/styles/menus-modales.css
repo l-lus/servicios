@@ -1382,3 +1382,142 @@ body.vista-previa-activa .mutacion-saliente {
 #modal-confirmar .modal-content {
     max-width: var(--modal-w-sm);
 }
+
+/* ─── RESPALDO Y SINCRONIZACIÓN: destinos (archivo y Gist), cifrado y automática ─── */
+
+/* En el celular las dos columnas se apilan con el mismo espacio que separa las secciones; en PC es una cuadrícula */
+#modal-respaldo .respaldo-cols,
+#modal-respaldo .respaldo-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+#modal-respaldo .config-actions {
+    margin-bottom: 0;
+}
+
+.destinos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.destino {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--input-bg);
+}
+
+.destino-cabecera {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.destino-cabecera > .icon {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+    flex-shrink: 0;
+    color: var(--text-muted);
+}
+
+/* Acciones del destino: columnas iguales */
+.destino-acciones {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+}
+
+.destino-acciones button {
+    min-width: 0;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-sm);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    font-size: var(--text-sm);
+}
+
+.destino-acciones button[aria-expanded="true"] {
+    color: var(--c-active);
+}
+
+.destino-acciones button:disabled {
+    color: var(--text-muted);
+    opacity: var(--opacity-disabled);
+}
+
+/* Desplegable bajo las acciones. Cerrado igual deja el gap del contenedor: por eso el margen negativo y el relleno arriba */
+.destino-conexion {
+    margin-top: calc(-1 * var(--space-md));
+}
+
+.destino-conexion-contenido {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding-top: var(--space-md);
+}
+
+.destino-conexion .settings-list,
+.destino-conexion input,
+.gist-panel input,
+.gist-panel .icon-btn {
+    background: var(--bg-card);
+}
+
+.destino-conexion .form-group,
+.gist-panel .form-group {
+    margin: 0;
+}
+
+.gist-panel-contenido {
+    padding: var(--space-md);
+}
+
+/* Texto explicativo bajo un campo (frase de cifrado, conexión del Gist, contenido del respaldo) */
+.frase-nota {
+    margin: var(--space-sm) 0 0;
+    font-size: var(--text-sm);
+    line-height: var(--lh-normal);
+    color: var(--text-muted);
+}
+
+.destino-conexion-contenido > .frase-nota {
+    margin: 0;
+}
+
+#btn-sync-frase-aplicar,
+#btn-gist-guardar,
+#btn-respaldo-exportar {
+    width: 100%;
+}
+
+#btn-sync-frase-aplicar {
+    margin-top: var(--space-md);
+}
+
+.gist-panel-toggle .icon-indicator {
+    transition: transform var(--dur-fast);
+}
+
+.gist-panel-toggle[aria-expanded="true"] .icon-indicator {
+    transform: rotate(90deg);
+}
+
+@media (min-width: 768px) {
+    #modal-respaldo > .modal-content {
+        max-width: var(--modal-w-xl);
+    }
+
+    #modal-respaldo .respaldo-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md) var(--space-xl);
+        align-items: start;
+    }
+}

@@ -285,23 +285,6 @@
     display: block !important;
 }
 
-/* Gist */
-#gist-rango-container.visible {
-    display: flex !important;
-}
-
-#gist-ultima-sync.visible {
-    display: block !important;
-}
-
-#gist-rango-container:not(.visible) {
-    display: none !important;
-}
-
-#gist-ultima-sync:not(.visible) {
-    display: none !important;
-}
-
 /* Menú agregar recibo */
 #menu-agregar-recibo.visible {
     display: flex !important;
@@ -494,69 +477,6 @@
 
 .gist-input-row input {
     flex: 1;
-}
-
-.gist-eye-btn {
-    flex-shrink: 0;
-}
-
-.gist-actions-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-sm);
-}
-
-.btn-gist-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    padding: var(--space-md);
-    border-radius: var(--radius-lg);
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    color: var(--text-main);
-    transition: transform var(--transition-fast);
-}
-
-.btn-gist-action:active {
-    transform: scale(0.97);
-}
-
-.btn-gist-action:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.gist-autosync-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    background: var(--input-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-md);
-    cursor: pointer;
-}
-
-.gist-autosync-title {
-    font-weight: var(--fw-semibold);
-    font-size: var(--text-base);
-}
-
-.gist-privacy-note {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    line-height: var(--lh-normal);
-}
-
-.gist-sync-status {
-    font-size: var(--text-sm);
-    color: var(--text-muted);
-    text-align: right;
 }
 
 /* Toggle Switch (estilo iOS) */

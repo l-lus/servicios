@@ -2,7 +2,7 @@
 // así que solo se tocan las cachés que empiezan con CACHE_PREFIX
 // (CACHE_NAME tiene que empezar con ese prefijo).
 const CACHE_PREFIX = 'SERVICIOS-';
-const CACHE_NAME = `${CACHE_PREFIX}v261201.0106`;
+const CACHE_NAME = `${CACHE_PREFIX}v261201.0119`;
 
 const urlsToCache = [
   './',
@@ -47,6 +47,7 @@ const urlsToCache = [
   './src/services/resumen-anual.js',
   './src/services/resumen-mes.js',
   './src/services/sincronizacion.js',
+  './src/services/textos-respaldo.js',
   './src/ui/animaciones.js',
   './src/ui/arrastre.js',
   './src/ui/aviso-actualizacion.js',
@@ -56,6 +57,7 @@ const urlsToCache = [
   './src/ui/calendario-vista.js',
   './src/ui/campo-frase.js',
   './src/ui/categoria-service.js',
+  './src/ui/centro-respaldo.js',
   './src/ui/custom-select.js',
   './src/ui/estadisticas-service.js',
   './src/ui/factura-service.js',
@@ -77,8 +79,8 @@ const urlsToCache = [
   './src/ui/popups.js',
   './src/ui/recarga-gesto.js',
   './src/ui/reporte-modal.js',
-  './src/ui/respaldo-modal.js',
   './src/ui/resumen-merge.js',
+  './src/ui/scroll.js',
   './src/ui/servicio-service.js',
   './src/ui/storage-service.js',
   './src/ui/tarjeta-fondos.js',

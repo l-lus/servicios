@@ -19,7 +19,7 @@ export default async (b) => {
     await log('inicio');
     console.log('resumen', await txt('#resumen-mes'));
     // menús y modales
-    for (const [paso, sel] of [['perfiles','#header-profile-btn'],['gist','#menu-gist'],['categorias','#menu-categorias'],['ayuda','#btn-ayuda-config'],['ordenar','#btn-sort']]) {
+    for (const [paso, sel] of [['perfiles','#header-profile-btn'],['respaldo','#menu-respaldo'],['categorias','#menu-categorias'],['ayuda','#btn-ayuda-config'],['ordenar','#btn-sort']]) {
         if (sel !== '#header-profile-btn') { await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); if (sel==='#btn-sort') { await esc(); await esc(); } }
         await click(sel); await log('abrir ' + paso); await esc(); await esc(); await esc(); await log('cerrar ' + paso);
     }

@@ -2,7 +2,7 @@ import { OrdenTarjetas } from './orden-tarjetas.js';
 import { BienvenidaModal } from './bienvenida-modal.js';
 import { CalendarioVista } from './calendario-vista.js';
 import { ReporteModal } from './reporte-modal.js';
-import { RespaldoModal } from './respaldo-modal.js';
+import { CentroRespaldo } from './centro-respaldo.js';
 import { normalizarBusqueda } from '../core/busqueda-texto.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { GestorPerfiles } from '../services/gestor-perfiles.js';
@@ -55,7 +55,7 @@ export class GestionServicios {
 
         // Eventos del gestor de modales (el gestor ya no conoce a la app)
         EventosApp.on('modal:cerrado', ({ modalId }) => {
-            if (modalId === 'modal-gist') this.gist?.actualizarBotones();
+            if (modalId === 'modal-respaldo') this.gist?.actualizarBotones();
         });
         EventosApp.on('modales:cerrados-todos', () => {
             this._anoExpandidoFacturas = {};
@@ -138,8 +138,6 @@ export class GestionServicios {
         this._modalServicioOrigen  = null;
         this._calcTotalARS         = 0;
         this._calcTotalUSD         = 0;
-        this._gistAutoSyncTemp     = null;
-        this._gistMergeBehaviorTemp = null;
 
         // Servicios auxiliares
         this.factura = new FacturaService(this);
@@ -153,7 +151,12 @@ export class GestionServicios {
         this.gist = new GistService(this);
         this.historial_mgr = new HistorialManager(this);
         this.storage = new StorageService(this);
-        this.respaldo = new RespaldoModal(this);
+        this.respaldo = new CentroRespaldo({
+            gist: this.gist,
+            storage: this.storage,
+            categorias: () => this.categoria.getCategorias(),
+            mostrarToast: (mensaje, tipo, duracion) => this.ui.mostrarToast(mensaje, tipo, duracion),
+        });
         this.reporte = new ReporteModal(this);
         this.calendario = new CalendarioVista(this);
         this.bienvenida = new BienvenidaModal(this);

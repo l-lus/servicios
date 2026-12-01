@@ -666,107 +666,6 @@
         </div>
     </div>
 
-    <!-- Modal Gist Sync -->
-    <div class="modal" id="modal-gist">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>
-                    <svg class="icon">
-                        <use href="#icon-cloud-sync" />
-                    </svg>
-                    GitHub Gist
-                </h3>
-            </div>
-            <div class="modal-body modal-body-pb">
-
-                <div class="form-group">
-                    <label>Personal Access Token</label>
-                    <div class="gist-input-row">
-                        <input type="password" id="gist-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
-                        <button class="icon-btn" id="gist-token-eye" title="Mostrar/ocultar" type="button">
-                            <svg class="icon"><use href="#icon-eye" id="gist-eye-icon" /></svg>
-                        </button>
-                        <button class="icon-btn" id="btn-gist-crear-token" title="Crear token en GitHub" type="button">
-                            <svg class="icon"><use href="#icon-add" /></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Gist ID</label>
-                    <div class="gist-input-row">
-                        <input type="text" id="gist-id" placeholder="Dejar vacío para crear uno nuevo" autocomplete="off" spellcheck="false">
-                        <button class="icon-btn" id="btn-gist-ir" title="Abrir Gist en GitHub" type="button" disabled>
-                            <svg class="icon"><use href="#icon-external-link" /></svg>
-                        </button>
-                    </div>
-                    <span class="text-muted small d-block mt-1 px-1">ID único del repositorio privado</span>
-                </div>
-
-                <div class="form-group">
-                    <label for="gist-frase">Frase de cifrado</label>
-                    <div class="gist-input-row">
-                        <input type="password" id="gist-frase" placeholder="Mínimo 20 caracteres" autocomplete="off" spellcheck="false">
-                        <button class="icon-btn" id="gist-frase-eye" title="Mostrar/ocultar" type="button">
-                            <svg class="icon"><use href="#icon-eye" /></svg>
-                        </button>
-                        <button class="icon-btn" id="btn-gist-generar-frase" title="Generar una frase" type="button">
-                            <svg class="icon"><use href="#icon-sparkle" /></svg>
-                        </button>
-                    </div>
-                    <span class="text-muted small d-block mt-1 px-1">El Gist se sube cifrado con esta frase: GitHub no ve montos ni ingresos. Si la perdés no se puede recuperar.</span>
-                    <label class="gist-autosync-row mt-2" id="gist-recordar-frase-label">
-                        <span class="gist-autosync-text">
-                            <span class="gist-autosync-title">Recordar en este navegador</span>
-                            <span class="gist-privacy-note d-block mt-1">Sin marcar, la frase vale hasta cerrar la pestaña. Marcada, quien use este navegador puede leer los datos.</span>
-                        </span>
-                        <div class="toggle-switch" id="gist-recordar-frase-toggle"></div>
-                    </label>
-                </div>
-
-                <p class="ajustes-section-label mt-3">Acciones</p>
-                <div class="gist-actions-row">
-                    <button class="btn-gist-action" id="btn-gist-subir">
-                        <svg class="icon">
-                            <use href="#icon-nube" />
-                            <use class="icon-flecha" href="#icon-flecha-nube-subir" />
-                        </svg> Subir
-                    </button>
-                    <button class="btn-gist-action" id="btn-gist-bajar">
-                        <svg class="icon">
-                            <use href="#icon-nube" />
-                            <use class="icon-flecha" href="#icon-flecha-nube-bajar" />
-                        </svg> Bajar
-                    </button>
-                </div>
-
-                <label class="gist-autosync-row mt-3" id="gist-autosync-label">
-                    <span class="gist-autosync-text">
-                        <span class="gist-autosync-title">Sincronización Inteligente</span>
-                        <span class="gist-privacy-note d-block mt-1">Sube automáticamente al guardar y comprueba cambios
-                            al iniciar.</span>
-                    </span>
-                    <div class="toggle-switch" id="gist-autosync-toggle"></div>
-                </label>
-
-                <p id="gist-sync-status" class="gist-sync-status mt-2"></p>
-
-            </div>
-            <div class="modal-footer d-grid grid-cols-2 gap-2 mt-3">
-                <button type="button" id="btn-gist-guardar">
-                    <svg class="icon">
-                        <use href="#icon-save" />
-                    </svg> Guardar
-                </button>
-                <button type="button" class="btn-secondary" id="btn-gist-cerrar">
-                    <svg class="icon">
-                        <use href="#icon-cancel" />
-                    </svg> Cerrar
-                </button>
-            </div>
-        </div>
-    </div>
-
     <div class="modal" id="modal-gist-novedades">
         <div class="modal-content modal-content-md">
             <div class="modal-header">
@@ -906,67 +805,197 @@
         </div>
     </div>
 
-    <div class="modal" id="modal-respaldo" role="dialog" aria-modal="true" aria-labelledby="modal-respaldo-titulo">
+    <!-- Respaldo y sincronización: destinos (archivo y Gist), frase de cifrado y automática (ver ui/centro-respaldo.js) -->
+    <div class="modal modal-scrollable" id="modal-respaldo" role="dialog" aria-modal="true" aria-labelledby="modal-respaldo-titulo">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modal-respaldo-titulo"><svg class="icon"><use href="#icon-download" /></svg> Respaldar</h3>
+            <div class="modal-panel-header">
+                <h3 id="modal-respaldo-titulo">
+                    <span class="modal-title-block"><svg class="icon"><use href="#icon-cloud-sync" /></svg> Respaldo y sincronización</span>
+                </h3>
             </div>
-            <div class="modal-body d-flex flex-column gap-3">
-                <div class="respaldo-tipos" role="group" aria-label="Qué respaldar">
-                    <button type="button" class="respaldo-tipo" data-tipo="completo" aria-pressed="true">Todo</button>
-                    <button type="button" class="respaldo-tipo" data-tipo="mes" aria-pressed="false">Un mes</button>
-                    <button type="button" class="respaldo-tipo" data-tipo="rango" aria-pressed="false">Rango</button>
-                </div>
-                <div class="calculador-campo" id="respaldo-campos-mes" hidden>
-                    <label class="calculador-label" for="respaldo-mes">Mes</label>
-                    <input type="month" id="respaldo-mes" class="calculador-input">
-                </div>
-                <div class="d-flex gap-2" id="respaldo-campos-rango" hidden>
-                    <div class="calculador-campo flex-1">
-                        <label class="calculador-label" for="respaldo-desde">Desde</label>
-                        <input type="date" id="respaldo-desde" class="calculador-input">
+            <div class="modal-panel-body custom-scroll">
+                <div class="respaldo-cols">
+                    <div class="respaldo-col">
+                        <div class="config-actions">
+                            <label>Destinos</label>
+                            <div class="destinos">
+                                <div class="destino" id="destino-local">
+                                    <div class="destino-cabecera">
+                                        <svg class="icon"><use href="#icon-save" /></svg>
+                                        <span class="settings-list-text">
+                                            <span>Archivo</span>
+                                            <span class="settings-list-desc">Un archivo .json en este dispositivo</span>
+                                        </span>
+                                    </div>
+                                    <div class="destino-acciones">
+                                        <button type="button" id="btn-local-respaldar" class="gist-panel-toggle" aria-expanded="false" aria-controls="panel-local-respaldar">
+                                            <svg class="icon"><use href="#icon-bandeja" /><use class="icon-flecha" href="#icon-flecha-bandeja-subir" /></svg>
+                                            <span>Respaldar</span>
+                                        </button>
+                                        <button type="button" id="btn-local-restaurar">
+                                            <svg class="icon"><use href="#icon-bandeja" /><use class="icon-flecha" href="#icon-flecha-bandeja-bajar" /></svg>
+                                            <span>Restaurar</span>
+                                        </button>
+                                    </div>
+                                    <div class="collapsible destino-conexion" id="panel-local-respaldar">
+                                        <div class="collapsible-inner">
+                                            <div class="destino-conexion-contenido">
+                                                <div class="respaldo-tipos" role="group" aria-label="Qué respaldar">
+                                                    <button type="button" class="respaldo-tipo" data-tipo="completo" aria-pressed="true">Todo</button>
+                                                    <button type="button" class="respaldo-tipo" data-tipo="mes" aria-pressed="false">Un mes</button>
+                                                    <button type="button" class="respaldo-tipo" data-tipo="rango" aria-pressed="false">Rango</button>
+                                                </div>
+                                                <div class="calculador-campo" id="respaldo-campos-mes" hidden>
+                                                    <label class="calculador-label" for="respaldo-mes">Mes</label>
+                                                    <input type="month" id="respaldo-mes" class="calculador-input">
+                                                </div>
+                                                <div class="d-flex gap-2" id="respaldo-campos-rango" hidden>
+                                                    <div class="calculador-campo flex-1">
+                                                        <label class="calculador-label" for="respaldo-desde">Desde</label>
+                                                        <input type="date" id="respaldo-desde" class="calculador-input">
+                                                    </div>
+                                                    <div class="calculador-campo flex-1">
+                                                        <label class="calculador-label" for="respaldo-hasta">Hasta</label>
+                                                        <input type="date" id="respaldo-hasta" class="calculador-input">
+                                                    </div>
+                                                </div>
+                                                <div class="settings-list">
+                                                    <button type="button" id="btn-respaldo-cifrar" aria-pressed="false">
+                                                        <span class="settings-list-text">
+                                                            <span>Cifrar con la frase</span>
+                                                            <span class="settings-list-desc">El archivo no muestra montos ni nombres. Para restaurarlo hace falta la frase.</span>
+                                                        </span>
+                                                        <span class="toggle-switch" aria-hidden="true"></span>
+                                                    </button>
+                                                </div>
+                                                <p class="frase-nota" id="respaldo-contenido" role="status" aria-live="polite"></p>
+                                                <button type="button" class="btn-edit" id="btn-respaldo-exportar">
+                                                    <svg class="icon"><use href="#icon-download" /></svg> Descargar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="destino" id="destino-gist">
+                                    <div class="destino-cabecera">
+                                        <svg class="icon"><use href="#icon-nube" /></svg>
+                                        <span class="settings-list-text">
+                                            <span>GitHub Gist</span>
+                                            <span class="settings-list-desc" id="destino-gist-estado">Sin configurar</span>
+                                        </span>
+                                    </div>
+                                    <div class="destino-acciones">
+                                        <button type="button" id="btn-gist-subir">
+                                            <svg class="icon"><use href="#icon-nube" /><use class="icon-flecha" href="#icon-flecha-nube-subir" /></svg>
+                                            <span>Subir</span>
+                                        </button>
+                                        <button type="button" id="btn-gist-bajar">
+                                            <svg class="icon"><use href="#icon-nube" /><use class="icon-flecha" href="#icon-flecha-nube-bajar" /></svg>
+                                            <span>Bajar</span>
+                                        </button>
+                                        <button type="button" id="btn-gist-configurar" class="gist-panel-toggle" aria-expanded="false" aria-controls="panel-gist-conexion">
+                                            <svg class="icon"><use href="#icon-settings" /></svg>
+                                            <span>Conexión</span>
+                                        </button>
+                                    </div>
+                                    <div class="collapsible destino-conexion" id="panel-gist-conexion">
+                                        <div class="collapsible-inner">
+                                            <div class="destino-conexion-contenido">
+                                                <p class="frase-nota">Un Gist secreto es oculto, no privado: cualquiera con el link puede abrirlo. Por eso se sube siempre cifrado con tu frase.</p>
+                                                <div class="form-group">
+                                                    <label for="gist-token">Personal Access Token</label>
+                                                    <div class="gist-input-row">
+                                                        <input type="password" id="gist-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" maxlength="256" autocomplete="off" spellcheck="false">
+                                                        <button class="icon-btn" id="gist-token-eye" title="Mostrar/ocultar" type="button">
+                                                            <svg class="icon"><use href="#icon-eye" /></svg>
+                                                        </button>
+                                                        <button class="icon-btn" id="btn-gist-crear-token" title="Crear token en GitHub" type="button">
+                                                            <svg class="icon"><use href="#icon-external-link" /></svg>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="gist-id">Gist ID</label>
+                                                    <div class="gist-input-row">
+                                                        <input type="text" id="gist-id" placeholder="Dejar vacío para crear uno nuevo" maxlength="40" autocomplete="off" spellcheck="false">
+                                                        <button class="icon-btn" id="btn-gist-ir" title="Abrir Gist en GitHub" type="button" disabled>
+                                                            <svg class="icon"><use href="#icon-external-link" /></svg>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="btn-edit" id="btn-gist-guardar">
+                                                    <svg class="icon"><use href="#icon-save" /></svg> Guardar conexión
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="calculador-campo flex-1">
-                        <label class="calculador-label" for="respaldo-hasta">Hasta</label>
-                        <input type="date" id="respaldo-hasta" class="calculador-input">
+                    <div class="respaldo-col">
+                        <div class="config-actions">
+                            <label>Cifrado</label>
+                            <div class="settings-list">
+                                <button type="button" id="btn-sync-panel-cifrado" class="gist-panel-toggle" aria-expanded="false" aria-controls="sync-panel-cifrado">
+                                    <svg class="icon"><use href="#icon-lock" /></svg>
+                                    <span class="settings-list-text">
+                                        <span>Frase de cifrado</span>
+                                        <span class="settings-list-desc" id="sync-cifrado-resumen">Sin frase</span>
+                                    </span>
+                                    <svg class="icon icon-indicator"><use href="#icon-chevron-right" /></svg>
+                                </button>
+                                <div class="gist-panel collapsible" id="sync-panel-cifrado">
+                                    <div class="collapsible-inner">
+                                        <div class="gist-panel-contenido">
+                                            <div class="form-group">
+                                                <label for="sync-frase">Frase (mínimo 20 caracteres)</label>
+                                                <div class="gist-input-row">
+                                                    <input type="password" id="sync-frase" placeholder="Mínimo 20 caracteres" maxlength="200" autocomplete="off" spellcheck="false">
+                                                    <button class="icon-btn" id="btn-sync-frase-ver" title="Mostrar/ocultar" type="button">
+                                                        <svg class="icon"><use href="#icon-eye" /></svg>
+                                                    </button>
+                                                    <button class="icon-btn" id="btn-sync-frase-generar" title="Generar una frase" type="button">
+                                                        <svg class="icon"><use href="#icon-sparkle" /></svg>
+                                                    </button>
+                                                </div>
+                                                <p class="frase-nota">El Gist se sube cifrado con esta frase (GitHub no ve montos ni ingresos) y, si lo elegís, también el archivo. Si la perdés, lo cifrado no se puede recuperar.</p>
+                                                <button type="button" class="btn-edit" id="btn-sync-frase-aplicar">
+                                                    <svg class="icon"><use href="#icon-check" /></svg> Aplicar
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-sync-recordar" aria-pressed="false">
+                                    <span class="settings-list-text">
+                                        <span>Recordar en este navegador</span>
+                                        <span class="settings-list-desc">La sincronización automática lo necesita. Sin activar, la frase vale hasta cerrar la pestaña; activado, quien use este navegador puede leer los datos.</span>
+                                    </span>
+                                    <span class="toggle-switch" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="config-actions">
+                            <label>Automatización</label>
+                            <div class="settings-list">
+                                <button type="button" id="btn-sync-auto" aria-pressed="false">
+                                    <svg class="icon"><use href="#icon-cloud-sync" /></svg>
+                                    <span class="settings-list-text">
+                                        <span>Sincronización automática</span>
+                                        <span class="settings-list-desc" id="sync-auto-desc">Sube al Gist al guardar y avisa de novedades al abrir la app.</span>
+                                    </span>
+                                    <span class="toggle-switch" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <label class="gist-autosync-row" id="respaldo-cifrar-label">
-                    <span class="gist-autosync-text">
-                        <span class="gist-autosync-title">Cifrar con la frase</span>
-                        <span class="gist-privacy-note d-block mt-1">El archivo no muestra montos ni nombres. Para importarlo hace falta la frase.</span>
-                    </span>
-                    <div class="toggle-switch" id="respaldo-cifrar-toggle"></div>
-                </label>
-                <div class="form-group" id="respaldo-frase-bloque" hidden>
-                    <label for="respaldo-frase">Frase de cifrado</label>
-                    <div class="gist-input-row">
-                        <input type="password" id="respaldo-frase" placeholder="Mínimo 20 caracteres" autocomplete="off" spellcheck="false">
-                        <button class="icon-btn" id="respaldo-frase-eye" title="Mostrar/ocultar" type="button">
-                            <svg class="icon"><use href="#icon-eye" /></svg>
-                        </button>
-                        <button class="icon-btn" id="btn-respaldo-generar-frase" title="Generar una frase" type="button">
-                            <svg class="icon"><use href="#icon-sparkle" /></svg>
-                        </button>
-                    </div>
-                    <span class="text-muted small d-block mt-1 px-1">Es la misma frase del Gist. Si la perdés, el archivo no se puede abrir.</span>
-                    <label class="gist-autosync-row mt-2">
-                        <span class="gist-autosync-text">
-                            <span class="gist-autosync-title">Recordar en este navegador</span>
-                            <span class="gist-privacy-note d-block mt-1">Sin marcar, vale hasta cerrar la pestaña.</span>
-                        </span>
-                        <div class="toggle-switch" id="respaldo-recordar-frase-toggle"></div>
-                    </label>
-                </div>
-                <p class="text-muted" id="respaldo-contenido" role="status" aria-live="polite"></p>
             </div>
-            <div class="form-actions">
-                <button type="button" id="btn-respaldo-exportar">
-                    <svg class="icon"><use href="#icon-bandeja" /><use class="icon-flecha" href="#icon-flecha-bandeja-bajar" /></svg> Exportar
-                </button>
-                <button type="button" class="btn-secondary" id="btn-respaldo-cancelar">
-                    <svg class="icon"><use href="#icon-cancel" /></svg> Cancelar
-                </button>
+            <div class="modal-panel-footer">
+                <div class="btn-group">
+                    <button type="button" class="btn-cancel flex-1" id="btn-respaldo-volver"><svg class="icon"><use href="#icon-back" /></svg> Volver</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1705,19 +1734,9 @@
                         <div class="config-actions form-group">
                             <label>Respaldo y sincronización</label>
                             <div class="settings-list">
-                            <button type="button" id="menu-gist">
+                            <button type="button" id="menu-respaldo">
                                 <svg class="icon"><use href="#icon-cloud-sync" /></svg>
-                                <span class="settings-list-text"><span>Sincronización</span><span class="settings-list-desc">Respaldo en un Gist de GitHub</span></span>
-                                <svg class="icon icon-indicator"><use href="#icon-chevron-right" /></svg>
-                            </button>
-                            <button type="button" id="menu-exportar">
-                                <svg class="icon"><use href="#icon-bandeja" /><use class="icon-flecha" href="#icon-flecha-bandeja-bajar" /></svg>
-                                <span class="settings-list-text"><span>Respaldar</span><span class="settings-list-desc">Todo, un mes o un rango de fechas</span></span>
-                                <svg class="icon icon-indicator"><use href="#icon-chevron-right" /></svg>
-                            </button>
-                            <button type="button" id="menu-importar">
-                                <svg class="icon"><use href="#icon-bandeja" /><use class="icon-flecha" href="#icon-flecha-bandeja-subir" /></svg>
-                                <span class="settings-list-text"><span>Restaurar</span><span class="settings-list-desc">Desde un archivo, con resumen previo</span></span>
+                                <span class="settings-list-text"><span>Respaldo y sincronización</span><span class="settings-list-desc">Archivo, GitHub Gist, cifrado y automática</span></span>
                                 <svg class="icon icon-indicator"><use href="#icon-chevron-right" /></svg>
                             </button>
                             <button type="button" id="menu-limpiar" class="btn-delete">
@@ -1903,8 +1922,9 @@
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-respaldo">
                             <h4>Respaldo y sincronización</h4>
-                            <p><strong>Respaldar</strong> descarga un archivo con hash de integridad: de <strong>todo</strong>, de <strong>un mes</strong> o de un <strong>rango de fechas</strong> (un respaldo parcial solo incluye las facturas de ese período). Con <strong>Cifrar con la frase</strong> el archivo (<code>.cifrado.json</code>) no muestra montos ni nombres y se abre con la misma frase del Gist: al restaurarlo la app usa la frase guardada o te la pide: vale solo para ese archivo, salvo que actives <em>Recordar en este navegador</em>, que la deja como la frase de la app. <strong>Restaurar</strong> muestra primero un <strong>resumen</strong> de lo que haría <strong>Combinar</strong> (agrega lo nuevo, actualiza las facturas que cambiaron —gana la modificación más reciente— y <strong>elimina lo que borraste en otro dispositivo</strong>) y de lo que haría <strong>Reemplazar</strong>, con aviso de lo que se perdería. Lo mismo ocurre al bajar del Gist. Si hay cambios en el Gist sin combinar, la subida automática espera hasta que los combines. Los borrados se recuerdan 90 días: un dispositivo que estuvo más tiempo sin sincronizar puede volver a traer lo que se borró.</p>
-<p><strong>Sincronización</strong> guarda el respaldo en un Gist de GitHub, siempre <strong>cifrado</strong> con tu <strong>frase de cifrado</strong> (mínimo 20 caracteres; el botón de la chispa genera una): GitHub no ve montos ni ingresos. La frase vale hasta cerrar la pestaña, salvo que marques <em>Recordar en este navegador</em>. Si la perdés, el Gist no se puede recuperar (tus datos locales siguen). Un Gist de antes de cifrar se lee igual y se cifra la próxima vez que subas; sus versiones viejas quedan en el historial de GitHub, así que conviene crear un Gist nuevo y borrar el anterior. Con la sincronización automática la app avisa si hay novedades al abrirla.</p>
+                            <p>Todo está en <strong>Ajustes → Respaldo y sincronización</strong>: los destinos (<strong>Archivo</strong> y <strong>GitHub Gist</strong>), la <strong>frase de cifrado</strong> (un solo campo para los dos, que se confirma con <em>Aplicar</em>) y la <strong>sincronización automática</strong>. En PC se ve en dos columnas.</p>
+<p><strong>Respaldar</strong> (en Archivo) despliega las opciones y descarga un archivo con hash de integridad: de <strong>todo</strong>, de <strong>un mes</strong> o de un <strong>rango de fechas</strong> (un respaldo parcial solo incluye las facturas de ese período). Con <strong>Cifrar con la frase</strong> el archivo (<code>.cifrado.json</code>) no muestra montos ni nombres y se abre con la misma frase del Gist: al restaurarlo la app usa la frase guardada o te la pide: vale solo para ese archivo, salvo que actives <em>Recordar en este navegador</em>, que la deja como la frase de la app. <strong>Restaurar</strong> muestra primero un <strong>resumen</strong> de lo que haría <strong>Combinar</strong> (agrega lo nuevo, actualiza las facturas que cambiaron —gana la modificación más reciente— y <strong>elimina lo que borraste en otro dispositivo</strong>) y de lo que haría <strong>Reemplazar</strong>, con aviso de lo que se perdería. Lo mismo ocurre al bajar del Gist. Si hay cambios en el Gist sin combinar, la subida automática espera hasta que los combines. Los borrados se recuerdan 90 días: un dispositivo que estuvo más tiempo sin sincronizar puede volver a traer lo que se borró.</p>
+<p><strong>GitHub Gist</strong> guarda el respaldo en un Gist, siempre <strong>cifrado</strong> con tu <strong>frase de cifrado</strong> (mínimo 20 caracteres; el botón de la chispa genera una): GitHub no ve montos ni ingresos. El token y el Gist ID se cargan en <em>Conexión</em>, debajo de Subir y Bajar; debajo del nombre se ve el estado y la última sincronización. La frase vale hasta cerrar la pestaña, salvo con <em>Recordar en este navegador</em> (viene activado al cargar una frase nueva: la sincronización automática lo necesita). Subir, Bajar y Descargar cifrado aplican antes la frase que hayas escrito. Si la perdés, el Gist no se puede recuperar (tus datos locales siguen). Un Gist de antes de cifrar se lee igual y se cifra la próxima vez que subas; sus versiones viejas quedan en el historial de GitHub, así que conviene crear un Gist nuevo y borrar el anterior. Con la sincronización automática la app avisa si hay novedades al abrirla.</p>
 <p>Deshacer y rehacer (botones de la barra) guardan hasta 20 cambios durante 24 horas.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-privacidad">

@@ -6,7 +6,6 @@ import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { EventosApp } from '../core/eventos.js';
 import { ModalManager } from './gestor-modales.js';
-import { IconosAnimados } from './iconos-animados.js';
 import { $, delegado, valorDe } from '../core/dom.js';
 // ============================================================
 // LISTENERSAPP
@@ -46,14 +45,9 @@ export class ListenersApp {
         $('menu-tema').addEventListener('click', () => {
             this.app.ui.abrirVistaPreviaTema({ desdeModal: 'modal-config' });
         });
-        const btnExportar = $('menu-exportar');
-        const btnImportar = $('menu-importar');
-        IconosAnimados.ponerIconoFlecha(btnExportar, 'bandeja', 'subir');
-        IconosAnimados.ponerIconoFlecha(btnImportar, 'bandeja', 'bajar');
-        btnExportar.addEventListener('click', () => { IconosAnimados.animarFlecha(btnExportar, 'subir'); this.app.respaldo.abrir(); });
+        $('menu-respaldo').addEventListener('click', () => this.app.respaldo.abrir());
         this.app.respaldo.bindEventos();
         ResumenMerge.bindEventos();
-        btnImportar.addEventListener('click', () => { IconosAnimados.animarFlecha(btnImportar, 'bajar'); this.app.storage.importarDatos('combinar'); });
         $('menu-limpiar').addEventListener('click', () => this.app.ui.abrirModal('modal-borrar'));
         $('menu-dolar').addEventListener('click', () => this.app.ui.cargarCotizacionDolar());
         $('menu-borrar-todo').addEventListener('click', () => this.app.storage.limpiarDatos('todo'));
@@ -141,11 +135,6 @@ export class ListenersApp {
             if (this.app.origenModalFactura === 'servicio') {
                 this.app.factura.abrirModalLista(this.app.servicioActual);
             }
-        });
-
-        // Menú de perfiles
-        $('menu-gist').addEventListener('click', () => {
-            this.app.gist.abrirModal();
         });
 
         // Event listener para el botón volver del grid (modo agregar)
@@ -329,25 +318,7 @@ export class ListenersApp {
             }
         });
 
-        //gist
-        const btnGistSubir = $('btn-gist-subir');
-        const btnGistBajar = $('btn-gist-bajar');
-        IconosAnimados.ponerIconoFlecha(btnGistSubir, 'nube', 'subir');
-        IconosAnimados.ponerIconoFlecha(btnGistBajar, 'nube', 'bajar');
-        $('btn-gist-ir')?.addEventListener('click', () => this.app.gist.irAlGist());
-        $('gist-token-eye')?.addEventListener('click', () => this.app.gist.toggleToken());
-        $('gist-autosync-toggle')?.addEventListener('click', () => this.app.gist.toggleAuto());
-        this.app.gist.campoFrase.vincular();
         FraseModal.bindEventos();
-        btnGistSubir?.addEventListener('click', () => this.app.gist.subir());
-        btnGistBajar?.addEventListener('click', () => this.app.gist.bajar());
-        $('btn-gist-guardar')?.addEventListener('click', () => this.app.gist.guardarConfig());
-        $('btn-gist-cerrar')?.addEventListener('click', () => {
-            this.app.ui.cerrarModal('modal-gist');
-        });
-        $('btn-gist-crear-token')?.addEventListener('click', () => {
-            window.open('https://github.com/settings/tokens/new?description=Servicios+sync&scopes=gist', '_blank');
-        });
         $('gist-novedades-ok')?.addEventListener('click', () => this.app.gist.aplicarNovedades());
         $('gist-novedades-ignorar-btn')?.addEventListener('click', () => this.app.ui.cerrarModal('modal-gist-novedades'));
         $('btn-agregar-cat-servicio').addEventListener('click', () => {

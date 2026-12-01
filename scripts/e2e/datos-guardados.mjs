@@ -31,8 +31,8 @@ export default async (b) => {
     await b.eval(`document.querySelector('#header-profile-btn').click(); true`); await b.sleep(500);
     console.log('perfiles → lista:', await lista(), '| perfiles:', await v(`[...document.querySelectorAll('#perfiles-lista .btn-perfil-nombre')].map(e => e.textContent).join(' / ')`));
     await b.eval(`document.querySelector('#btn-perfiles-ajustes').click(); true`); await b.sleep(500);
-    await b.eval(`document.querySelector('#menu-gist').click(); true`); await b.sleep(500);
-    await b.eval(`document.querySelector('#gist-autosync-toggle').click(); document.querySelector('#btn-gist-guardar')?.click(); true`); await b.sleep(500);
+    await b.eval(`document.querySelector('#menu-respaldo').click(); true`); await b.sleep(500);
+    await b.eval(`document.getElementById('gist-token').value = 'ghp_prueba'; document.querySelector('#btn-gist-guardar').click(); document.querySelector('#btn-sync-auto').click(); true`); await b.sleep(500);
     console.log('perfiles → Object.prototype limpio:', await v(`!('gistAuto' in {}) && !('gistId' in {})`), '| guardado en:', await v(`Object.keys(JSON.parse(localStorage.getItem('gestion_servicios_perfiles'))).join(',')`));
 
     // categorías guardadas con basura y una categoría llamada «constructor» (clave heredada en un objeto común): se listan solo las válidas y el grupo se puede colapsar y expandir
