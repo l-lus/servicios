@@ -1083,6 +1083,12 @@ form.modal-content {
     opacity: 1;
 }
 
+/* Pie con «Volver» solo (sin otros botones al lado): a medio ancho y centrado, en móvil y en escritorio */
+.modal-panel-footer > .btn-group > .btn-cancel:only-child {
+    flex: 0 1 50%;
+    margin: 0 auto;
+}
+
 @media (min-width: 768px) {
     #modal-config > .modal-content {
         max-width: var(--modal-w-xl);
