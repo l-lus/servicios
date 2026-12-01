@@ -1,5 +1,5 @@
 import { $ } from '../core/dom.js';
-import { FraseCifrado } from './frase-cifrado.js';
+import { FraseCifrado } from '../services/frase-cifrado.js';
 
 // ====================================================================
 // CAMPO DE FRASE — el bloque «frase de cifrado» que comparten el modal de Gist, el de Respaldar y el de pedir la frase al importar

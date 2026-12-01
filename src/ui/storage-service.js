@@ -7,7 +7,7 @@ import { ImportarExportar } from '../services/importar-exportar.js';
 import { Sincronizacion } from '../services/sincronizacion.js';
 import { ModalManager } from './gestor-modales.js';
 import { RespaldoCifrado } from '../services/respaldo-cifrado.js';
-import { FraseCifrado } from './frase-cifrado.js';
+import { FraseCifrado } from '../services/frase-cifrado.js';
 import { FraseModal } from './frase-modal.js';
 
 // ============================================================

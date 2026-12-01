@@ -1,7 +1,7 @@
 import { $, $$ } from '../core/dom.js';
 import { ImportarExportar } from '../services/importar-exportar.js';
 import { EstadoApp } from '../services/estado-app.js';
-import { FraseCifrado } from './frase-cifrado.js';
+import { FraseCifrado } from '../services/frase-cifrado.js';
 import { CampoFrase } from './campo-frase.js';
 
 // ============================================================

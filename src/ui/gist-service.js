@@ -8,7 +8,7 @@ import { RespaldoCifrado } from '../services/respaldo-cifrado.js';
 import { esIdDeGist } from '../services/gestor-perfiles.js';
 import { Sincronizacion } from '../services/sincronizacion.js';
 import { ClienteGist, nombreArchivoGist, esGistNoConfiable, evaluarSubidaAutomatica } from '../services/cliente-gist.js';
-import { FraseCifrado } from './frase-cifrado.js';
+import { FraseCifrado } from '../services/frase-cifrado.js';
 import { CampoFrase } from './campo-frase.js';
 import { ModalManager } from './gestor-modales.js';
 import { IconosAnimados } from './iconos-animados.js';
