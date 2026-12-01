@@ -9,6 +9,7 @@ import { ModalManager } from './gestor-modales.js';
 import { IconosAnimados } from './iconos-animados.js';
 import { Anim } from './animaciones.js';
 import { _revelarDesplegado } from './scroll.js';
+import { alMantener } from './gestos.js';
 
 // ====================================================================
 // RESPALDO Y SINCRONIZACIÓN — el modal único de los respaldos (Ajustes → Respaldo y sincronización)
@@ -52,7 +53,8 @@ export class CentroRespaldo {
     }
 
     // ── Abrir y cerrar ────────────────────────────────────────
-    abrir() {
+    /** @param {{ desplegar?: 'btn-local-respaldar' | 'btn-gist-configurar' | 'btn-sync-panel-cifrado' }} [opciones] un desplegable que ya se muestra abierto */
+    abrir({ desplegar } = {}) {
         const hoy = new Date();
         $('respaldo-mes').value = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
         $('respaldo-desde').value = '';
@@ -62,7 +64,7 @@ export class CentroRespaldo {
         this._fijarCifrado(FraseCifrado.disponible());
         this.campoFrase.cargar();
         this._cargarConexion();
-        ['btn-local-respaldar', 'btn-gist-configurar', 'btn-sync-panel-cifrado'].forEach(id => this._setPanel(id, false, false));
+        ['btn-local-respaldar', 'btn-gist-configurar', 'btn-sync-panel-cifrado'].forEach(id => this._setPanel(id, id === desplegar, false));
         this.actualizar();
         ModalManager.abrirConPadre(MODAL, 'modal-config');
     }
@@ -327,6 +329,10 @@ export class CentroRespaldo {
         $('sync-frase').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.aplicarFrase(); });
         $('btn-sync-recordar').addEventListener('click', () => this._alCambiarRecordar());
         $('btn-sync-auto').addEventListener('click', () => this._alternarAuto());
+
+        // Atajo: mantener presionado Respaldar o Restaurar de la barra de la lista abre este modal (el clic al soltar no sincroniza)
+        alMantener($('btn-hist-respaldar'), () => this.abrir());
+        alMantener($('btn-hist-restaurar'), () => this.abrir());
 
         // El Gist cambió (subida, bajada, ocupado): si el modal está a la vista, se repinta
         EventosApp.on('gist:estado', () => { if (this.abierto()) this.actualizar(); });

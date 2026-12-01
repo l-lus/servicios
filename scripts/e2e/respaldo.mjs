@@ -128,4 +128,17 @@ export default async (b) => {
     await b.setViewport(420, 900);
     await click('#btn-sync-auto');
     await click('#btn-respaldo-volver');
+    await click('#btn-cerrar-config');
+
+    // ---- mantener presionado Restaurar de la barra abre el modal; el clic al soltar no restaura
+    const inputsAntes = await v(`window.__inputs.length`);
+    await b.eval(`(()=>{ const btn=document.getElementById('btn-hist-restaurar'); btn.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse',button:0,clientX:5,clientY:5})); return true })()`);
+    await b.sleep(800);
+    await b.eval(`(()=>{ const btn=document.getElementById('btn-hist-restaurar'); btn.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'mouse'})); btn.click(); return true })()`);
+    await b.sleep(500);
+    console.log('mantener abre el modal:', await abierto('modal-respaldo'), '| el clic al soltar no restauró:', (await v(`window.__inputs.length`)) === inputsAntes, '| title:', await v(`document.getElementById('btn-hist-restaurar').title`));
+    await click('#btn-respaldo-volver');
+    await click('#btn-hist-respaldar');
+    console.log('Respaldar sin Gist abre el archivo desplegado:', await abierto('modal-respaldo') && await v(`document.getElementById('panel-local-respaldar').classList.contains('expanded')`));
+    await click('#btn-respaldo-volver');
 };

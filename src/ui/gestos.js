@@ -56,3 +56,43 @@ export function vibrar(patron) {
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // el navegador la bloquearía con un aviso en la consola
     try { navigator.vibrate(patron); } catch (_) { /* algunos navegadores la bloquean */ }
 }
+
+const MANTENER_MS = 500;
+const MANTENER_TOLERANCIA_PX = 10;
+
+/**
+ * Mantener presionado (clic o dedo) un botón dispara `accion`; el clic que sigue al soltar se descarta, así el botón no hace además lo suyo.
+ * Moverse más que la tolerancia cancela. Se registra una sola vez por botón (el clic normal puede cambiar después, ej. con `onclick`).
+ * @param {HTMLElement | null} btn @param {() => void} accion
+ */
+export function alMantener(btn, accion) {
+    if (!btn) return;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let timer = null;
+    let x0 = 0, y0 = 0, disparado = false;
+    const cancelar = () => { if (timer) clearTimeout(timer); timer = null; };
+    btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        disparado = false;
+        x0 = e.clientX; y0 = e.clientY;
+        cancelar();
+        timer = setTimeout(() => {
+            timer = null;
+            disparado = true;
+            vibrar(15);
+            accion();
+        }, MANTENER_MS);
+    }, { passive: true });
+    btn.addEventListener('pointermove', (e) => {
+        if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > MANTENER_TOLERANCIA_PX) cancelar();
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => btn.addEventListener(t, cancelar, { passive: true }));
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());   // el menú del mantener en el celular
+    // En captura, antes que el clic normal: si ya se disparó la acción, ese clic no hace nada más
+    btn.addEventListener('click', (e) => {
+        if (!disparado) return;
+        disparado = false;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+    }, true);
+}

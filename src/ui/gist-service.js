@@ -105,11 +105,14 @@ export class GistService {
         const base = tieneGist ? 'nube' : 'bandeja';
         IconosAnimados.ponerIconoFlecha(btnRespaldar, base, 'subir');
         IconosAnimados.ponerIconoFlecha(btnRestaurar, base, 'bajar');
+        const atajo = ' · mantené presionado para Respaldo y sincronización';
+        btnRespaldar.title = (tieneGist ? 'Subir al Gist' : 'Respaldar') + atajo;
+        btnRestaurar.title = (tieneGist ? 'Bajar del Gist' : 'Restaurar de un archivo') + atajo;
         if (tieneGist) {
             btnRespaldar.onclick = () => { IconosAnimados.animarFlecha(btnRespaldar, 'subir'); this.subir(); };
             btnRestaurar.onclick = () => { IconosAnimados.animarFlecha(btnRestaurar, 'bajar'); this.bajar(); };
         } else {
-            btnRespaldar.onclick = () => { IconosAnimados.animarFlecha(btnRespaldar, 'subir'); this.app.respaldo.abrir(); };
+            btnRespaldar.onclick = () => { IconosAnimados.animarFlecha(btnRespaldar, 'subir'); this.app.respaldo.abrir({ desplegar: 'btn-local-respaldar' }); };
             btnRestaurar.onclick = () => { IconosAnimados.animarFlecha(btnRestaurar, 'bajar'); this.app.storage.importarDatos('combinar'); };
         }
     }
