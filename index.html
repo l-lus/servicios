@@ -335,8 +335,9 @@
         <h1> <span>Servicios</span>
         </h1>
         <div class="header-actions">
-            <button type="button" class="icon-btn hidden" id="btn-install" title="Instalar aplicación" aria-label="Instalar aplicación">
+            <button type="button" class="icon-btn hidden" id="btn-install" aria-label="Instalar aplicación">
                 <svg class="icon"><use href="#icon-pantalla" /><use class="icon-flecha" href="#icon-flecha-pantalla-bajar" /></svg>
+                <span class="install-etiqueta" aria-hidden="true"><span class="install-etiqueta-texto">Instalar</span></span>
             </button>
             <button type="button" class="header-profile-btn" id="header-profile-btn" aria-label="Perfiles y ajustes">
                 <span id="nombre-perfil-header">…</span>
@@ -1922,7 +1923,7 @@
                             <h4>Privacidad y ajustes</h4>
                             <p><strong>Privacidad</strong> desenfoca los montos del resumen hasta que los tocás. <strong>Reducir animaciones</strong> puede seguir al sistema (Auto) o forzarse. <strong>Dólar</strong> muestra la cotización del día.</p>
 <p><strong>Borrar datos</strong> elimina todo o solo un tipo (servicios, facturas, ingresos o categorías) y se puede deshacer. Al borrar <strong>todo</strong>, si hay frase de cifrado o conexión con el Gist, una casilla (desmarcada) permite olvidarlas también: la frase, el token de GitHub y el vínculo del perfil con su Gist (el Gist no se borra). Eso no se deshace.</p>
-<p>La app funciona sin conexión y avisa cuando hay una versión nueva para actualizar.</p>
+<p>La app funciona sin conexión y avisa cuando hay una versión nueva para actualizar. Si el navegador permite instalarla, en el encabezado aparece el botón <strong>Instalar</strong>: al cargar muestra la etiqueta unos segundos y después queda el ícono (la etiqueta vuelve al pasar el cursor).</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-temas">
                             <h4>Temas</h4>

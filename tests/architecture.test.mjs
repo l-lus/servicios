@@ -602,7 +602,7 @@ test('Cortes de ancho: los de CORTES_LAYOUT que no son solo del JS aparecen tal 
 // Lo anterior a la regla queda anotado acá abajo: el test falla si aparece algo nuevo, y también si una excepción deja de hacer falta
 // (así la lista solo se achica). La excepción de la regla, el alto de los contenedores, se anima desde JS (Animaciones._animarAlturaCambio)
 // o con grid-template-rows en los desplegables (.collapsible, --transition-collapse).
-const KEYFRAMES_HEREDADOS = ['calendario-hoy-flash', 'calendario-hoy-pulso', 'campo-flash-anim', 'campo-flash-color-anim', 'instalar-pulso', 'toastBarraIndeterminada'];
+const KEYFRAMES_HEREDADOS = ['calendario-hoy-flash', 'calendario-hoy-pulso', 'campo-flash-anim', 'campo-flash-color-anim', 'toastBarraIndeterminada'];
 const TRANSICIONES_HEREDADAS = [
     'base.css .card-header-collapsible+.collapsible-content: padding',
     'base.css .header h1: margin-left',

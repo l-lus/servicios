@@ -518,13 +518,71 @@ select:disabled {
     background: none;
 }
 
-#btn-install.llamando {
-    color: var(--c-active);
-    animation: instalar-pulso var(--dur-pulso) ease-in-out 2;
+/* Etiqueta del botón de instalar (ver instalador-pwa.js): al cargar, y mientras se pasa el cursor o se enfoca, el botón se prolonga hacia un costado
+   con la etiqueta «Instalar», como una sola píldora (la etiqueta queda detrás del ícono y su fondo llega hasta el borde del botón), y a los pocos
+   segundos se repliega. No ocupa lugar (el encabezado no se mueve) y solo anima transform y opacity: el fondo (::before) crece desde el ícono con
+   scaleX y el texto se funde */
+#btn-install {
+    position: relative;
+    isolation: isolate;
 }
 
-#btn-install.llamando .icon {
-    animation: llamarAtencion var(--dur-pulso) ease-in-out 2;
+#btn-install .install-etiqueta {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: var(--z-fondo);
+    display: flex;
+    align-items: center;
+    writing-mode: horizontal-tb;
+    white-space: nowrap;
+    padding: 0 var(--touch-target) 0 var(--space-md);
+    color: var(--text-main);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    pointer-events: none;
+}
+
+#btn-install .install-etiqueta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-fondo);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    transform: scaleX(0.2);
+    transform-origin: right center;
+    opacity: 0;
+    transition: transform var(--dur-anim) var(--ease-pop), opacity var(--dur-fast);
+}
+
+#btn-install .install-etiqueta-texto {
+    opacity: 0;
+    transition: opacity var(--dur-fast);
+}
+
+#btn-install:is(.con-etiqueta, :hover, :focus-visible) .install-etiqueta::before {
+    transform: none;
+    opacity: 1;
+}
+
+#btn-install:is(.con-etiqueta, :hover, :focus-visible) .install-etiqueta-texto {
+    opacity: 1;
+    transition-delay: 90ms;
+}
+
+/* Encabezado a la izquierda: la columna queda contra el borde izquierdo y la píldora se prolonga hacia las tarjetas */
+html[data-header-pos="left"] #btn-install .install-etiqueta {
+    right: auto;
+    left: 0;
+    flex-direction: row-reverse;
+    padding: 0 var(--space-md) 0 var(--touch-target);
+}
+
+html[data-header-pos="left"] #btn-install .install-etiqueta::before {
+    transform-origin: left center;
 }
 
 /* ── Spinner en botón ajustes (Gist sync) ── */

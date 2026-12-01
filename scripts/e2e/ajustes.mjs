@@ -46,4 +46,12 @@ export default async (b) => {
     await click('.btn-perfil-select.activo'); console.log('tocar el activo (no cambia) →', await abiertos());
     await click('#btn-cerrar-modal-perfiles');
     await b.setViewport(420, 900); await b.sleep(400); await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await b.shot('/tmp/aj_config_movil.png'); console.log('móvil:', await abiertos());
+
+    // botón Instalar: cuando el navegador ofrece instalar aparece con la etiqueta «Instalar» (una píldora) y a los 2 s queda el ícono
+    await b.eval(`(()=>{ const e=new Event('beforeinstallprompt'); e.prompt=()=>{}; e.userChoice=Promise.resolve({}); window.dispatchEvent(e); return true })()`); await b.sleep(400);
+    const etiqueta = () => v(`(()=>{ const btn=document.getElementById('btn-install'); return !btn.classList.contains('hidden') + ' | etiqueta ' + btn.classList.contains('con-etiqueta') + ' | texto visible ' + (getComputedStyle(btn.querySelector('.install-etiqueta-texto')).opacity === '1') + ' | ancho de la píldora ' + Math.round(btn.querySelector('.install-etiqueta').getBoundingClientRect().width) })()`);
+    console.log('instalar visible:', await etiqueta());
+    await b.shot('/tmp/claude-e2e-instalar.png');
+    await b.sleep(2300);
+    console.log('a los 2 s:', await etiqueta());
 };

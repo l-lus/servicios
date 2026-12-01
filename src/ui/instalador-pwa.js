@@ -1,6 +1,5 @@
 import { $, esPWAInstalada } from '../core/dom.js';
 import { urlScriptConfiable } from '../core/html.js';
-import { Movimiento } from '../core/movimiento.js';
 import { AvisoActualizacion } from './aviso-actualizacion.js';
 import { IconosAnimados } from './iconos-animados.js';
 import { ToastManager } from './toast.js';
@@ -10,35 +9,26 @@ import { ToastManager } from './toast.js';
 // ====================================================================
 let deferredPrompt = null;
 
-const RONDAS_LLAMADO_MS = [1500, 15000];
-const CICLOS_POR_RONDA = 3;
-const PAUSA_ENTRE_CICLOS_MS = 2200;
-/** @type {ReturnType<typeof setTimeout>[]} */
-let _timersLlamado = [];
+// Llamado de atención (solo cuando el navegador permite instalar): al cargar el botón se prolonga con la etiqueta «Instalar» (con un rebote de
+// la flecha) y a los pocos segundos se repliega y queda el ícono. Se corta si la persona se acerca al botón o lo toca; al pasar el cursor
+// o enfocarlo la etiqueta vuelve a aparecer (CSS). Portado de ../horarios.
+const ETIQUETA_VISIBLE_MS = 2000;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let _timerEtiqueta = null;
 
-function _detenerLlamado() {
-    _timersLlamado.forEach(clearTimeout);
-    _timersLlamado = [];
-    $('btn-install')?.classList.remove('llamando');
+function _ocultarEtiqueta() {
+    if (_timerEtiqueta !== null) clearTimeout(_timerEtiqueta);
+    _timerEtiqueta = null;
+    $('btn-install')?.classList.remove('con-etiqueta');
 }
 
-function _cicloLlamado() {
-    const btnInstall = $('btn-install');
-    if (!btnInstall) return;
-    btnInstall.classList.remove('llamando');
-    void btnInstall.offsetWidth;
-    btnInstall.classList.add('llamando');
-    IconosAnimados.rebotarFlecha(btnInstall);
-}
-
-function _iniciarLlamado() {
-    _detenerLlamado();
-    if (Movimiento.reducido()) return;
-    RONDAS_LLAMADO_MS.forEach(inicio => {
-        for (let i = 0; i < CICLOS_POR_RONDA; i++) {
-            _timersLlamado.push(setTimeout(_cicloLlamado, inicio + i * PAUSA_ENTRE_CICLOS_MS));
-        }
-    });
+function _mostrarEtiqueta() {
+    const btn = $('btn-install');
+    if (!btn) return;
+    _ocultarEtiqueta();
+    btn.classList.add('con-etiqueta');
+    IconosAnimados.rebotarFlecha(btn);
+    _timerEtiqueta = setTimeout(_ocultarEtiqueta, ETIQUETA_VISIBLE_MS);
 }
 
 function init() {
@@ -50,14 +40,13 @@ function init() {
         const btn = $('btn-install');
         if (btn) {
             btn.classList.remove('hidden');
-            _iniciarLlamado();
+            _mostrarEtiqueta();
         }
     });
 
     window.addEventListener('appinstalled', () => {
-        _detenerLlamado();
-        const btn = $('btn-install');
-        btn?.classList.add('hidden');
+        _ocultarEtiqueta();
+        $('btn-install')?.classList.add('hidden');
         deferredPrompt = null;
         ToastManager.mostrarToast('¡App instalada con éxito!', 'success');
     });
@@ -71,8 +60,8 @@ async function instalarApp() {
 }
 
 function bindEventos() {
-    $('btn-install')?.addEventListener('click', () => { _detenerLlamado(); instalarApp(); });
-    ['pointerenter', 'focus'].forEach(ev => $('btn-install')?.addEventListener(ev, _detenerLlamado));
+    $('btn-install')?.addEventListener('click', () => { _ocultarEtiqueta(); instalarApp(); });
+    ['pointerenter', 'focus'].forEach(ev => $('btn-install')?.addEventListener(ev, _ocultarEtiqueta));
 }
 
 // Mínimo entre búsquedas de versión nueva al volver a la app (el navegador por sí solo revisa poco si la PWA queda abierta en segundo plano)
