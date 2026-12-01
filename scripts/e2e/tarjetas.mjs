@@ -19,8 +19,9 @@ export default async (b) => {
     await b.eval(`(()=>{ const el=document.getElementById('resumen-toggle')||document.getElementById('card-resumen'); const r=el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:9,button:0,clientX:r.left+20,clientY:r.top+10,pointerType:'mouse'})); return true})()`);
     await b.sleep(450);
     await b.eval(`window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:9})); true`); await b.sleep(500);
-    console.log('pulsación larga en resumen abre vista previa:', await v(`document.getElementById('vista-previa-panel').classList.contains('show')`));
-    await click('#vista-previa-listo');
+    console.log('pulsación larga en resumen abre vista previa:', await v(`document.getElementById('vista-previa-panel').classList.contains('show')`), '| restauración de scroll mientras está abierta:', await v(`history.scrollRestoration`));
+    await click('#vista-previa-listo'); await b.sleep(600);
+    console.log('al cerrar vuelve la restauración:', await v(`history.scrollRestoration`));
     // teclado en PC (Alt + flechas)
     await b.eval(`document.getElementById('calendario-header').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',altKey:true,bubbles:true})); true`); await b.sleep(500);
     console.log('Alt+→ en calendario (pasa a col 2):', await dist());
