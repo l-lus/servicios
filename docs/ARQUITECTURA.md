@@ -67,7 +67,7 @@ tokens de diseño (Inter, escalas de texto/espacio/radios, colores). Pendiente: 
 ## Verificación
 - `npm run typecheck`: tipos con `tsc` (sin errores).
 - `npm test`: arquitectura (capas —services sin `document`, `matchMedia`, `getComputedStyle` ni `requestAnimationFrame`—, ciclos, imports sin usar, precache, CSP/Trusted Types, CSS, cortes de `CORTES_LAYOUT` iguales a los `@media`, `.hidden` en lugar de `style.display`, IDs del DOM), service worker (instalación, limpieza de cachés propias, modo sin conexión; `tests/service-worker.test.mjs` ejecuta `sw.js` en un contexto simulado), servidor de desarrollo y dominio sin DOM.
-- `npm run e2e`: Firefox headless por WebDriver BiDi; recorre menús, modales, altas, búsqueda, orden, calculadora y undo/redo y falla si hay errores en consola. Sirve para comparar contra otra versión (`node scripts/e2e/navegador.mjs <carpeta> scripts/e2e/flujos.mjs` y `diff`).
+- `npm run e2e`: Firefox headless por WebDriver BiDi; recorre menús, modales, altas, búsqueda, orden, calculadora y undo/redo y falla (sale con código 1) si el guion se corta o hay errores o avisos en la consola. Sirve para comparar contra otra versión (`node scripts/e2e/navegador.mjs <carpeta> scripts/e2e/flujos.mjs` y `diff`).
 
 ## Dónde poner código nuevo
 - Catálogos estáticos sin lógica → `src/data/`.

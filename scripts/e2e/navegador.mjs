@@ -45,13 +45,15 @@ const api = {
     shot: async (file) => { const r = await send('browsingContext.captureScreenshot', { context: ctx }); fs.writeFileSync(file, Buffer.from(r.data, 'base64')); },
     setViewport: (w, h) => send('browsingContext.setViewport', { context: ctx, viewport: { width: w, height: h } }),
 };
+let fallo = false;
 try {
     await api.setViewport(420, 900);
     api.url = base; await api.ir(base);
     await sleep(1500);
     await guion(api);
-} catch (e) { console.log('ERROR del guion:', e.message); }
+} catch (e) { console.log('ERROR del guion:', e.message); fallo = true; }
 console.log('--- consola (errores/avisos):'); console.log(logs.length ? logs.join('\n') : '(vacía)');
 try { await send('browser.close'); } catch {}
 ff.kill(); srv.close(); fs.rmSync(profile, { recursive: true, force: true });
-process.exit(0);
+// Falla (código 1) si el guion se cortó o si hubo errores o avisos en la consola: así lo puede usar quien necesita un sí o un no (npm run publicar)
+process.exit(fallo || logs.length ? 1 : 0);
