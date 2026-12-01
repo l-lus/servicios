@@ -150,11 +150,11 @@ export class UIManager {
             sinVelo: true,
             ...this._ciclo(desdeModal),
             filas: [],
-            circulos: {
+            circulos: [{
                 opciones: TEMAS,
                 actual: () => GestorTemas.actual(),
                 alElegir: (id) => { GestorTemas.elegirTema(id); this.actualizarIndicadoresConfig(); }
-            }
+            }]
         };
     }
 
