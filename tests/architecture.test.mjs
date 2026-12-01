@@ -175,8 +175,9 @@ test('CSP: index.html no usa estilos en línea (style-src \'self\' los bloquea)'
     assert.deepEqual(atributos, [], 'hay atributos style="..." en index.html');
 });
 
-test('Capas: src/services no accede al DOM (document / $())', () => {
-    const reDom = /\bdocument\.(getElementById|querySelector|querySelectorAll|body|createElement|documentElement|activeElement)\b|(?<![\w.])\$\(/g;
+test('Capas: src/services no accede al DOM (document / $() / matchMedia / getComputedStyle / requestAnimationFrame)', () => {
+    // Cualquier uso de document (también visibilityState, cookie, title…), las consultas de medios y esperar a un pintado son de la UI
+    const reDom = /\bdocument\b|\bmatchMedia\b|getComputedStyle|requestAnimationFrame|(?<![\w.])\$\(/g;
     const violaciones = [];
     for (const file of srcFiles.filter(f => f.startsWith('src/services/'))) {
         const codigo = fs.readFileSync(file, 'utf8')
@@ -538,4 +539,32 @@ test('UI: mostrar u ocultar se hace con .hidden, no con style.display (salvo los
     const usos = srcFiles.filter(f => !permitidos.has(f)).flatMap(f => fs.readFileSync(f, 'utf8').split('\n')
         .map((l, i) => (/\.style\.display\s*=(?!=)/.test(l) ? `${f}:${i + 1}` : null)).filter(Boolean));
     assert.deepEqual(usos, []);
+});
+
+test('Imports: todo nombre importado se usa en el módulo (tsc no aplica noUnusedLocals a los imports de los .js)', () => {
+    const errores = [];
+    for (const file of srcFiles) {
+        const content = fs.readFileSync(file, 'utf8');
+        const cuerpo = content.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?/gm, '');
+        for (const m of content.matchAll(/^import\s*\{([^}]*)\}\s*from/gm)) {
+            for (const parte of m[1].split(',')) {
+                const nombre = parte.trim().split(/\s+as\s+/).pop()?.trim();
+                if (!nombre) continue;
+                // cuenta el nombre suelto o tras un spread (...X), no como propiedad de otro objeto (a.X)
+                const uso = new RegExp(`(?<![\\w$])(?<![^.]\\.)${nombre.replace(/\$/g, '\\$')}(?![\\w$])`);
+                if (!uso.test(cuerpo)) errores.push(`${file}: ${nombre}`);
+            }
+        }
+    }
+    assert.deepEqual(errores, [], `Imports sin usar:\n${errores.join('\n')}`);
+});
+
+test('Cortes de ancho: los de CORTES_LAYOUT que no son solo del JS aparecen tal cual en algún @media de las hojas', async () => {
+    const { CORTES_LAYOUT } = await import('../src/core/constantes.js');
+    const css = fs.readdirSync('assets/styles').filter(f => f.endsWith('.css'))
+        .map(f => fs.readFileSync(`assets/styles/${f}`, 'utf8')).join('\n');
+    const consultas = new Set([...css.matchAll(/@media[^{]*?(\([^)]*\))/g)].map(m => m[1].replace(/\s+/g, ' ')));
+    // ANCHO (3 columnas) es solo del JS: orden-tarjetas.js arma las columnas, el CSS no cambia en ese corte
+    const faltan = Object.entries(CORTES_LAYOUT).filter(([k, v]) => k !== 'ANCHO' && !consultas.has(v)).map(([k, v]) => `${k} ${v}`);
+    assert.deepEqual(faltan, [], 'Un corte del JS no coincide con el de las hojas: cambialo en los dos lados');
 });
