@@ -87,4 +87,15 @@ export default async (b) => {
     await click('#btn-frase-aceptar'); await b.sleep(2500);
     console.log('abre el resumen:', await abierto('modal-resumen-merge'), '| frase recordada:', (await v(`localStorage.getItem('frase_cifrado')`)) === FRASE, '| campo vacío:', (await v(`document.getElementById('frase-importar').value`)) === '');
     await click('#btn-resumen-merge-cancelar');
+
+    // ---- Borrar todo: con frase o conexión al Gist, la casilla (desmarcada) también las olvida
+    await b.eval(`localStorage.setItem('gist_token', 'ghp_prueba'); true`);
+    await click('#header-profile-btn'); await click('#btn-perfiles-ajustes'); await click('#menu-limpiar'); await click('#menu-borrar-todo');
+    console.log('casilla visible:', await v(`!document.getElementById('modal-confirmar-opcion').classList.contains('hidden')`), '| desmarcada:', await v(`document.getElementById('modal-confirmar-casilla').getAttribute('aria-pressed')`));
+    await click('#modal-confirmar-casilla');
+    await click('#modal-confirmar-ok'); await b.sleep(500);
+    console.log('borrado:', await v(`JSON.parse(localStorage.getItem('gestion_servicios_datos_default')).length`), '| frase olvidada:', await v(`localStorage.getItem('frase_cifrado') === null && sessionStorage.getItem('frase_cifrado') === null`), '| token olvidado:', await v(`localStorage.getItem('gist_token') === null`));
+    await click('#menu-borrar-servicios');
+    console.log('otro tipo sin casilla:', await v(`document.getElementById('modal-confirmar-opcion').classList.contains('hidden')`));
+    await click('#modal-confirmar-cancel');
 };

@@ -12,6 +12,19 @@ export const MAX_PERFILES = 4;
 /** ¿Tiene la forma del id de un Gist de GitHub? @param {unknown} id */
 export const esIdDeGist = (id) => typeof id === 'string' && /^[a-f0-9]{20,40}$/i.test(id);
 
+/** Los campos de un perfil que lo vinculan con su Gist (el id, la automática, la marca de cifrado y la última sincronización). */
+export const CAMPOS_GIST = Object.freeze(['gistId', 'gistAuto', 'gistCifrado', 'gistLastSync']);
+
+/** ¿El perfil está vinculado con un Gist? @param {Record<string, any> | null | undefined} perfil */
+export const tieneVinculoGist = (perfil) => !!perfil && esIdDeGist(perfil.gistId);
+
+/** Una copia del perfil sin su vínculo con el Gist (el resto queda igual). @template {Record<string, any>} T @param {T} perfil @returns {T} */
+export function sinVinculoGist(perfil) {
+    const copia = { ...perfil };
+    for (const campo of CAMPOS_GIST) delete copia[campo];
+    return copia;
+}
+
 const esFechaHora = (v) => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
 
 /** Un perfil guardado → solo sus campos conocidos y válidos, o null si no sirve. @param {string} id @param {any} p @param {Date} ahora */

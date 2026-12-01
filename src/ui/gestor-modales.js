@@ -352,7 +352,32 @@ export const ModalManager = (function () {
         EventosApp.emit('modales:cerrados-todos');
     }
 
+    /**
+     * Pregunta en el modal de confirmación. Resuelve true si se confirma.
+     * @param {string} texto @param {string} [labelOk] @param {string} [icono] @param {{ titulo?: string, labelCancel?: string, iconoCancel?: string }} [opciones]
+     * @returns {Promise<boolean>}
+     */
     function confirmar(texto, labelOk = 'Confirmar', icono = '#icon-trash', opciones = {}) {
+        return _confirmar(texto, labelOk, icono, opciones).then(r => r.confirmado);
+    }
+
+    /**
+     * Como `confirmar`, con una casilla debajo del texto (desmarcada por defecto) para sumar algo opcional a la acción.
+     * @param {string} texto @param {string} labelOk @param {string} icono
+     * @param {{ titulo?: string, labelCancel?: string, iconoCancel?: string, casilla: { titulo: string, detalle?: string } }} opciones
+     * @returns {Promise<{ confirmado: boolean, marcada: boolean }>} marcada solo vale si se confirmó
+     */
+    function confirmarConCasilla(texto, labelOk, icono, opciones) {
+        return _confirmar(texto, labelOk, icono, opciones);
+    }
+
+    /**
+     * @param {string} texto @param {string} labelOk @param {string} icono
+     * @param {{ titulo?: string, labelCancel?: string, iconoCancel?: string, casilla?: { titulo: string, detalle?: string } }} opciones
+     * @returns {Promise<{ confirmado: boolean, marcada: boolean }>}
+     */
+    function _confirmar(texto, labelOk, icono, opciones) {
+        const NO = { confirmado: false, marcada: false };
         return new Promise((resolve) => {
             const elTexto = $('modal-confirmar-texto');
             const elLabel = $('modal-confirmar-label-ok');
@@ -362,7 +387,7 @@ export const ModalManager = (function () {
             const elIconoCancel = document.querySelector('#modal-confirmar-cancel svg use');
             const btnOk = $('modal-confirmar-ok');
             const btnCancel = $('modal-confirmar-cancel');
-            if (!elTexto || !btnOk || !btnCancel) { resolve(false); return; }
+            if (!elTexto || !btnOk || !btnCancel) { resolve(NO); return; }
 
             elTexto.textContent = texto;
             if (elLabel) elLabel.textContent = labelOk;
@@ -371,20 +396,40 @@ export const ModalManager = (function () {
             if (elIcono) elIcono.setAttribute('href', icono);
             if (elIconoCancel) elIconoCancel.setAttribute('href', opciones.iconoCancel || '#icon-cancel');
 
+            // la casilla se arma antes de abrir el modal: su alto ya está incluido cuando aparece (no hay salto)
+            const contenedor = $('modal-confirmar-opcion');
+            const casilla = $('modal-confirmar-casilla');
+            const conCasilla = !!(opciones.casilla && contenedor && casilla);
+            contenedor?.classList.toggle('hidden', !conCasilla);
+            const marcada = () => !!casilla?.classList.contains('btn-activo');
+            const marcar = (/** @type {boolean} */ v) => {
+                casilla?.classList.toggle('btn-activo', v);
+                casilla?.setAttribute('aria-pressed', String(v));
+            };
+            marcar(false);
+            if (conCasilla && opciones.casilla) {
+                $('modal-confirmar-casilla-titulo').textContent = opciones.casilla.titulo;
+                const detalle = $('modal-confirmar-casilla-detalle');
+                detalle.textContent = opciones.casilla.detalle || '';
+                detalle.classList.toggle('hidden', !opciones.casilla.detalle);
+            }
+            const alternarCasilla = () => marcar(!marcada());
+
             const modalPadre = document.querySelector('.modal.show, .modal.active');
             const modalPadreId = modalPadre ? modalPadre.id : null;
 
-            function ok() { cleanup(); resolve(true); }
-            function cancel() { cleanup(); resolve(false); }
+            function ok() { const r = { confirmado: true, marcada: conCasilla && marcada() }; cleanup(); resolve(r); }
+            function cancel() { cleanup(); resolve(NO); }
 
             function onPopstate() {
                 _removeListeners();
-                resolve(false);
+                resolve(NO);
             }
 
             function _removeListeners() {
                 btnOk.removeEventListener('click', ok);
                 btnCancel.removeEventListener('click', cancel);
+                casilla?.removeEventListener('click', alternarCasilla);
                 window.removeEventListener('popstate', onPopstate);
             }
 
@@ -399,6 +444,7 @@ export const ModalManager = (function () {
 
             btnOk.addEventListener('click', ok);
             btnCancel.addEventListener('click', cancel);
+            if (conCasilla) casilla?.addEventListener('click', alternarCasilla);
             window.addEventListener('popstate', onPopstate, { once: true });
             if (modalPadreId) {
                 alternar(modalPadreId, 'modal-confirmar');
@@ -416,6 +462,7 @@ export const ModalManager = (function () {
         cerrarConRetorno,
         cerrarTodos,
         confirmar,
+        confirmarConCasilla,
         ejecutarAccionCierre: _ejecutarAccionCierre,
         getPadre: (id) => _padres[id] || null,
         setPadre: (id, padreId) => { if (id && padreId) _padres[id] = padreId; },

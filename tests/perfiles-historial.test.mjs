@@ -179,3 +179,16 @@ test('PilaHistorial.eliminarDePerfil borra la clave del perfil', () => {
     PilaHistorial.eliminarDePerfil('x');
     assert.equal(store.has(STORAGE_KEYS.HISTORIAL('x')), false);
 });
+
+test('Vínculo con el Gist: tieneVinculoGist y sinVinculoGist quitan solo los campos del Gist', async () => {
+    const { tieneVinculoGist, sinVinculoGist, CAMPOS_GIST } = await import('../src/services/gestor-perfiles.js');
+    const perfil = { id: 'p1', nombre: 'Casa', creado: '2026-01-01T00:00:00.000Z', gistId: 'a'.repeat(32), gistAuto: true, gistCifrado: true, gistLastSync: '2026-11-01T10:00:00.000Z' };
+    assert.equal(tieneVinculoGist(perfil), true);
+    const sin = sinVinculoGist(perfil);
+    assert.deepEqual(sin, { id: 'p1', nombre: 'Casa', creado: '2026-01-01T00:00:00.000Z' });
+    assert.equal(tieneVinculoGist(sin), false);
+    assert.equal(perfil.gistId, 'a'.repeat(32), 'no modifica el original');
+    assert.deepEqual([...CAMPOS_GIST].sort(), ['gistAuto', 'gistCifrado', 'gistId', 'gistLastSync']);
+    assert.equal(tieneVinculoGist(null), false);
+    assert.equal(tieneVinculoGist({ gistId: 'no-es-un-id' }), false);
+});

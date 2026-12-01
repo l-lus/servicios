@@ -22,7 +22,7 @@ src/core/   secretos (la frase de cifrado: solo en la sesión o, con «recordar�
 src/ui/     campo-frase, frase-modal (la frase de cifrado: campo común y modal al importar), calendario-vista, vista-previa, header-posicion (reubicar el encabezado arrastrándolo), transicion-layout (desliza encabezado y tarjetas al cruzar un corte de ancho), tarjeta-fondos, popups, iconos-animados, recarga-gesto,
             orden-tarjetas, arrastre, bienvenida-modal, reporte-modal, respaldo-modal,
             resumen-merge, ayuda-buscador, gestor-temas, aviso-actualizacion, animaciones (Anim), gestos (`registrarSwipe`, `vibrar`: toda vibración pasa por ahí),
-            toast, gestor-modales (ModalManager/BackNav), custom-select, instalador-pwa,
+            toast, gestor-modales (ModalManager/BackNav; `confirmar` y `confirmarConCasilla`, que suma una casilla opcional a la confirmación), custom-select, instalador-pwa,
             gestion-servicios (orquestador), vista-servicios, listeners-app, servicio-service y:
             factura-service, ingreso-service, menu-contextual, categoria-service, estadisticas-service,
             ui-manager, utils-service, perfil-service, calculador-service, gist-service,

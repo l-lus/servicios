@@ -5,7 +5,7 @@ import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { ImportarExportar } from '../services/importar-exportar.js';
 import { RespaldoCifrado } from '../services/respaldo-cifrado.js';
-import { esIdDeGist } from '../services/gestor-perfiles.js';
+import { esIdDeGist, tieneVinculoGist, sinVinculoGist } from '../services/gestor-perfiles.js';
 import { Sincronizacion } from '../services/sincronizacion.js';
 import { ClienteGist, nombreArchivoGist, esGistNoConfiable, evaluarSubidaAutomatica } from '../services/cliente-gist.js';
 import { FraseCifrado } from '../services/frase-cifrado.js';
@@ -51,6 +51,24 @@ export class GistService {
     }
 
     esIdValido(id) { return esIdDeGist(id); }
+
+    /** ¿Hay algo de la conexión con GitHub para olvidar? (el token, que es de toda la app, o el vínculo del perfil activo) */
+    hayConexion() { return !!this.getToken() || tieneVinculoGist(this.getPerfil()); }
+
+    /**
+     * Olvida el token de GitHub (de toda la app) y desvincula el perfil activo de su Gist. El Gist no se toca y los demás perfiles conservan su
+     * vínculo (sin token no sincronizan hasta que se cargue otro). Guarda el perfil: hacerlo antes de guardar los datos evita una subida automática.
+     */
+    olvidarConexion() {
+        StorageHelper.removeItem(STORAGE_KEYS.GIST_TOKEN);
+        const perfil = EstadoApp.perfiles[this.perfilActivo];
+        if (perfil) EstadoApp.perfiles[this.perfilActivo] = sinVinculoGist(perfil);
+        clearTimeout(this._debounceTimer);
+        this._sales = {};
+        this._avisoFraseMostrado = false;
+        this._avisoNovedadesMostrado = false;
+        this.app.perfil.guardar();
+    }
 
     // ── UI ────────────────────────────────────────────────────
     toggleToken() {

@@ -288,14 +288,23 @@ export class StorageService {
             categorias: 'Todas las categorías han sido eliminadas'
         };
 
-        const confirmado = await ModalManager.confirmar(
-            mensajes[tipo] || mensajes.todo,
-            'Borrar',
-            '#icon-trash',
-            { titulo: 'Eliminar datos' }
-        );
+        // Borrar todo ofrece, si hay algo que olvidar, sumar la frase de cifrado y la conexión con el Gist (desmarcado: no se pierde sin querer)
+        const hayQueOlvidar = tipo === 'todo' && (FraseCifrado.actual() !== '' || !!this.app.gist?.hayConexion());
+        const { confirmado, marcada: olvidarSecretos } = hayQueOlvidar
+            ? await ModalManager.confirmarConCasilla(mensajes.todo, 'Borrar', '#icon-trash', {
+                titulo: 'Eliminar datos',
+                casilla: {
+                    titulo: 'Olvidar también la frase y la conexión con el Gist',
+                    detalle: 'Borra de este navegador la frase de cifrado y el token de GitHub, y desvincula este perfil de su Gist. El Gist no se borra.'
+                }
+            })
+            : { confirmado: await ModalManager.confirmar(mensajes[tipo] || mensajes.todo, 'Borrar', '#icon-trash', { titulo: 'Eliminar datos' }), marcada: false };
         if (!confirmado) return;
 
+        if (olvidarSecretos) {
+            FraseCifrado.olvidar();
+            this.app.gist?.olvidarConexion();   // antes de guardar: sin vínculo, el guardado no sube los datos vacíos al Gist
+        }
         if (tipo === 'todo') {
             EstadoApp.servicios = [];
             this.app.categoria.saveCategorias([]);
@@ -323,6 +332,7 @@ export class StorageService {
         const etiquetas = { todo: 'todos los datos', servicios: 'servicios', facturas: 'facturas', ingresos: 'ingresos', categorias: 'categorías' };
         this.app._postGuardado(`borrar ${etiquetas[tipo] || etiquetas.todo}`);
         this.app.historial_mgr.actualizarBotones();
-        this.app.toastConDeshacer(toasts[tipo] || toasts.todo);
+        // Deshacer devuelve los datos, no la frase ni la conexión
+        this.app.toastConDeshacer(olvidarSecretos ? `${toasts.todo}, junto con la frase de cifrado y la conexión con el Gist` : (toasts[tipo] || toasts.todo));
     }
 }

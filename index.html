@@ -1910,6 +1910,7 @@
                         <section class="ayuda-seccion" id="ayuda-sec-privacidad">
                             <h4>Privacidad y ajustes</h4>
                             <p><strong>Privacidad</strong> desenfoca los montos del resumen hasta que los tocás. <strong>Reducir animaciones</strong> puede seguir al sistema (Auto) o forzarse. <strong>Dólar</strong> muestra la cotización del día.</p>
+<p><strong>Borrar datos</strong> elimina todo o solo un tipo (servicios, facturas, ingresos o categorías) y se puede deshacer. Al borrar <strong>todo</strong>, si hay frase de cifrado o conexión con el Gist, una casilla (desmarcada) permite olvidarlas también: la frase, el token de GitHub y el vínculo del perfil con su Gist (el Gist no se borra). Eso no se deshace.</p>
 <p>La app funciona sin conexión y avisa cuando hay una versión nueva para actualizar.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-temas">
@@ -1959,6 +1960,15 @@
             </div>
             <div class="modal-panel-body">
                 <p id="modal-confirmar-texto"></p>
+                <div class="settings-list hidden" id="modal-confirmar-opcion">
+                    <button type="button" id="modal-confirmar-casilla" aria-pressed="false">
+                        <span class="settings-list-text">
+                            <span id="modal-confirmar-casilla-titulo"></span>
+                            <span class="settings-list-desc" id="modal-confirmar-casilla-detalle"></span>
+                        </span>
+                        <span class="toggle-switch" aria-hidden="true"></span>
+                    </button>
+                </div>
             </div>
             <div class="modal-panel-footer">
                 <div class="btn-group">
