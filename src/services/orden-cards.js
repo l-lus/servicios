@@ -32,7 +32,33 @@ export function leerLayout(modo, leer) {
     const base = clavesDeLayout(2);
     const guardado = leer(propio.orden);
     const claveTamanos = modo === 3 && !guardado ? base.columnas : propio.columnas;
-    return { orden: normalizarOrdenCards(guardado ?? leer(base.orden)), tamanos: claveTamanos ? leer(claveTamanos) : null };
+    const crudo = guardado ?? leer(base.orden);
+    const orden = normalizarOrdenCards(crudo);
+    return { orden, tamanos: sumarTarjetasNuevas(crudo, orden, claveTamanos ? leer(claveTamanos) : null) };
+}
+
+/**
+ * Tamaños guardados antes de que existiera una tarjeta → tamaños para el orden con ella: cada tarjeta nueva suma uno a la columna donde
+ * normalizarOrdenCards la ubicó (la de la tarjeta anterior; la primera, si va primera). Así el diseño que ya había elegido el usuario no se
+ * corre de columna (sin esto los tamaños dejan de sumar el total y se vuelve al reparto por defecto). Si los tamaños no corresponden a las
+ * tarjetas que ya estaban, se devuelven sin tocar. Portado de ../horarios.
+ * @param {unknown} guardado el orden tal como estaba guardado
+ * @param {readonly string[]} orden el mismo orden ya normalizado
+ * @param {unknown} tamanos
+ */
+export function sumarTarjetasNuevas(guardado, orden, tamanos) {
+    if (!Array.isArray(guardado) || !Array.isArray(tamanos)) return tamanos;
+    const previas = orden.filter(c => guardado.includes(c));
+    if (previas.length === orden.length || !esTamanosColumnasValidos(tamanos, previas.length)) return tamanos;
+    let desde = 0;
+    const columnas = /** @type {number[]} */ (tamanos).map(n => { const col = previas.slice(desde, desde + n); desde += n; return col; });
+    orden.forEach((c, i) => {
+        if (previas.includes(c)) return;
+        if (i === 0) { columnas[0].unshift(c); return; }
+        const col = columnas.find(cs => cs.includes(orden[i - 1])) ?? columnas[columnas.length - 1];
+        col.splice(col.indexOf(orden[i - 1]) + 1, 0, c);
+    });
+    return columnas.map(c => c.length);
 }
 
 /**

@@ -114,3 +114,22 @@ test('clavesDeLayout: el celular no guarda tamaños y 2 y 3 columnas usan claves
     assert.notEqual(clavesDeLayout(2).orden, clavesDeLayout(3).orden);
     assert.notEqual(clavesDeLayout(2).columnas, clavesDeLayout(3).columnas);
 });
+
+test('sumarTarjetasNuevas: una tarjeta que no estaba cuando se guardó suma un lugar a la columna de la anterior, sin mover el resto', async () => {
+    const { sumarTarjetasNuevas, normalizarOrdenCards, columnasDesdeOrden } = await import('../src/services/orden-cards.js');
+    const cards = ['a', 'b', 'c', 'd', 'nueva'];
+    const viejo = ['a', 'b', 'c', 'd'];
+    const orden = normalizarOrdenCards(viejo, cards);
+    assert.deepEqual(orden, ['a', 'b', 'c', 'd', 'nueva']);
+    assert.deepEqual(sumarTarjetasNuevas(viejo, orden, [2, 2]), [2, 3]);
+    assert.deepEqual(sumarTarjetasNuevas(viejo, orden, [1, 1, 2]), [1, 1, 3]);
+    assert.deepEqual(columnasDesdeOrden(orden, sumarTarjetasNuevas(viejo, orden, [3, 1])), [['a', 'b', 'c'], ['d', 'nueva']]);
+    // con la anterior en otra columna (el usuario la movió): la nueva la sigue
+    const movido = ['d', 'a', 'b', 'c'];
+    const ordenMovido = normalizarOrdenCards(movido, cards);
+    assert.deepEqual(columnasDesdeOrden(ordenMovido, sumarTarjetasNuevas(movido, ordenMovido, [1, 3])), [['d'], ['a', 'b', 'c', 'nueva']]);
+    // ya completos, tamaños que no corresponden o sin orden guardado: sin tocar
+    assert.deepEqual(sumarTarjetasNuevas(orden, orden, [4, 1]), [4, 1]);
+    assert.deepEqual(sumarTarjetasNuevas(viejo, orden, [9]), [9]);
+    assert.equal(sumarTarjetasNuevas(null, orden, [3, 1])?.toString(), '3,1');
+});

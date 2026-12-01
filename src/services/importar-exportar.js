@@ -11,7 +11,7 @@ import { EstiloTarjeta, esEstiloValido as esEstiloTarjetaValido } from '../core/
 import { FONDOS_SVG } from '../data/fondos.js';
 import { esEnfasisValido, normalizarEnfasis } from '../core/temas.js';
 import { EventosApp } from '../core/eventos.js';
-import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos } from './orden-cards.js';
+import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos, sumarTarjetasNuevas } from './orden-cards.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
 import { Sincronizacion, claveBorrado } from './sincronizacion.js';
 
@@ -38,6 +38,8 @@ const _orden3Actual = () => leerLayout(3, _leer).orden;
 const _tamanosActuales = (modo) => { const { orden, tamanos } = leerLayout(modo, _leer); return tamanosDeColumnas(columnasDesdeOrden(orden, tamanos)); };
 const _columnasActuales = () => _tamanosActuales(2);
 const _columnas3Actuales = () => _tamanosActuales(3);
+// Un respaldo de antes de una tarjeta nueva trae tamaños sin ella: se le suma a su columna, como al leer el diseño guardado
+const _tamanosConNuevas = (ordenRespaldo, tamanos) => _esListaDeIds(ordenRespaldo) ? sumarTarjetasNuevas(ordenRespaldo, normalizarOrdenCards(ordenRespaldo), tamanos) : tamanos;
 const _visiblesActuales = () => Object.fromEntries(CARDS.map(c => [c, StorageHelper.getBoolean(STORAGE_KEYS.CARD_VISIBLE(c), true)]));
 
 /** @param {any} pref @param {string} etiqueta @param {any} [alAplicar] */
@@ -144,8 +146,8 @@ export const CONFIG_RESPALDO = [
         tarjetas: true,
         esValido: (v) => esTamanosColumnasValidos(v),
         actual: _columnasActuales,
-        distinto: (v) => v.join() !== _columnasActuales().join(),
-        aplicar: (v) => StorageHelper.setItem(STORAGE_KEYS.COLUMNAS_CARDS, v),
+        distinto: (v, data) => /** @type {number[]} */ (_tamanosConNuevas(data?.[STORAGE_KEYS.ORDEN_CARDS], v)).join() !== _columnasActuales().join(),
+        aplicar: (v, data) => StorageHelper.setItem(STORAGE_KEYS.COLUMNAS_CARDS, _tamanosConNuevas(data?.[STORAGE_KEYS.ORDEN_CARDS], v)),
     },
     {
         clave: STORAGE_KEYS.COLUMNAS_CARDS_3,
@@ -153,8 +155,8 @@ export const CONFIG_RESPALDO = [
         tarjetas: true,
         esValido: (v) => esTamanosColumnasValidos(v),
         actual: _columnas3Actuales,
-        distinto: (v) => v.join() !== _columnas3Actuales().join(),
-        aplicar: (v) => StorageHelper.setItem(STORAGE_KEYS.COLUMNAS_CARDS_3, v),
+        distinto: (v, data) => /** @type {number[]} */ (_tamanosConNuevas(data?.[STORAGE_KEYS.ORDEN_CARDS_3], v)).join() !== _columnas3Actuales().join(),
+        aplicar: (v, data) => StorageHelper.setItem(STORAGE_KEYS.COLUMNAS_CARDS_3, _tamanosConNuevas(data?.[STORAGE_KEYS.ORDEN_CARDS_3], v)),
     },
     {
         clave: CLAVE_TARJETAS_VISIBLES,
@@ -243,7 +245,7 @@ export const ImportarExportar = {
         if (!data || typeof data !== 'object') return cambios;
         CONFIG_RESPALDO.forEach(c => {
             const v = data[c.clave];
-            if (c.esValido(v) && (c.distinto ? c.distinto(v) : v !== c.actual())) cambios.push(c.etiqueta);
+            if (c.esValido(v) && (c.distinto ? c.distinto(v, data) : v !== c.actual())) cambios.push(c.etiqueta);
         });
         return cambios;
     },
