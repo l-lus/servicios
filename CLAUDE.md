@@ -42,6 +42,7 @@ core  <  services  <  ui  <  main.js
 - Nada de estilos en línea ni `<style>` en `index.html` (CSP `style-src 'self'`); lo dinámico va por `element.style` o clases.
 - Atajo, gesto o función nueva visible: actualizar la **ayuda** (`ayuda-buscador`), `README.md` y los docs.
 - Cambios de movimiento/animación respetan `prefers-reduced-motion` (`core/movimiento.js`).
+- Animaciones nuevas: solo `transform` y `opacity` (van al compositor y no repintan); un destello o brillo va en una capa temporal que se escala o se desvanece. La excepción es el alto de los desplegables (`grid-template-rows`, o `Anim` desde JS). Lo heredado está anotado en `architecture.test.mjs` y la lista solo se achica.
 - Nombres, comentarios y mensajes de usuario en español (es-AR para fechas y moneda, vía `core/formato.js`).
 
 ## Seguridad (no relajar)

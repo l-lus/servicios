@@ -568,3 +568,76 @@ test('Cortes de ancho: los de CORTES_LAYOUT que no son solo del JS aparecen tal 
     const faltan = Object.entries(CORTES_LAYOUT).filter(([k, v]) => k !== 'ANCHO' && !consultas.has(v)).map(([k, v]) => `${k} ${v}`);
     assert.deepEqual(faltan, [], 'Un corte del JS no coincide con el de las hojas: cambialo en los dos lados');
 });
+
+// Directiva de CLAUDE.md (portada de horarios): las animaciones nuevas usan solo `transform` y `opacity` (van al compositor y no repintan).
+// Lo anterior a la regla queda anotado acá abajo: el test falla si aparece algo nuevo, y también si una excepción deja de hacer falta
+// (así la lista solo se achica). La excepción de la regla, el alto de los contenedores, se anima desde JS (Animaciones._animarAlturaCambio)
+// o con grid-template-rows en los desplegables (.collapsible, --transition-collapse).
+const KEYFRAMES_HEREDADOS = ['calendario-hoy-flash', 'calendario-hoy-pulso', 'campo-flash-anim', 'campo-flash-color-anim', 'instalar-pulso', 'toastBarraIndeterminada'];
+const TRANSICIONES_HEREDADAS = [
+    'base.css .card-header-collapsible+.collapsible-content: padding',
+    'base.css .header h1: margin-left',
+    'base.css .header: width, top, padding, box-shadow',
+    'base.css body: padding-bottom',
+    'menus-modales.css .menu-ajustes: right',
+    'menus-modales.css .vista-previa-circulo: box-shadow',
+    'vistas.css #calendario-nav-botones button: filter',
+    'vistas.css .anual-barra: width',
+    'vistas.css .calendario-dia: box-shadow, padding',
+    'vistas.css .resumen-monto .resumen-valor, .resumen-monto .resumen-valor-usd: filter',
+    'vistas.css .resumen-monto.resumen-blur .resumen-valor, .resumen-monto.resumen-blur .resumen-valor-usd: filter',
+    'vistas.css .resumen-progreso-barra: width',
+    'vistas.css .search-container: padding',
+    'vistas.css .servicios-actions: margin',
+    'vistas.css .toast-progreso::-webkit-progress-value: width',
+];
+
+/** Las variables CSS de todas las hojas (nombre → valor), para resolver lo que una transición toma de ellas. */
+function _variablesCss(hojas) {
+    const vars = new Map();
+    for (const css of hojas) for (const m of css.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)) if (!vars.has(m[1])) vars.set(m[1], m[2]);
+    return vars;
+}
+/** El valor con las var(--…) reemplazadas por su contenido (varias pasadas: una variable puede usar otra). */
+function _resolverVariables(valor, vars) {
+    let r = valor;
+    for (let i = 0; i < 5 && /var\(--/.test(r); i++) r = r.replace(/var\((--[\w-]+)(?:\s*,[^)]*)?\)/g, (_, n) => vars.get(n) ?? '');
+    return r;
+}
+/** El selector de la regla donde está la declaración que empieza en `pos`. */
+function _selectorEn(css, pos) {
+    const abre = css.lastIndexOf('{', pos);
+    const antes = Math.max(css.lastIndexOf('}', abre), css.lastIndexOf('{', abre - 1), css.lastIndexOf(';', abre));
+    return css.slice(antes + 1, abre).replace(/\s+/g, ' ').trim();
+}
+
+test('Animaciones (CSS): los @keyframes nuevos animan solo transform y opacity, y no se agregan transiciones de propiedades que repintan o recalculan el diseño', () => {
+    const DIR = 'assets/styles';
+    // `scale`, `translate` y `rotate` son las formas sueltas de transform: también van al compositor
+    const PERMITIDAS_KEYFRAMES = new Set(['transform', 'opacity', 'scale', 'translate', 'rotate', 'transform-origin', 'animation-timing-function']);
+    // Repintan (posición, tamaño, filtros, sombras, contornos, fondo) o recalculan el diseño (márgenes, rellenos, bordes, tipografía).
+    // grid-template-rows no está: es el alto de los desplegables, la excepción de la regla.
+    const PROHIBIDAS = /(?<![\w-])(top|left|right|bottom|inset|width|height|filter|box-shadow|outline(?:-[a-z]+)?|background-position|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border(?:-[a-z]+)?-width|font-size|letter-spacing)(?![\w-])/g;
+
+    const hojas = fs.readdirSync(DIR).filter(f => f.endsWith('.css')).sort()
+        .map(hoja => ({ hoja, css: fs.readFileSync(`${DIR}/${hoja}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') }));
+    const vars = _variablesCss(hojas.map(h => h.css));
+
+    const conOtrasPropiedades = [];
+    const transiciones = [];
+    for (const { hoja, css } of hojas) {
+        for (const k of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)) {
+            const otras = [...new Set([...k[2].matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]))].filter(p => !PERMITIDAS_KEYFRAMES.has(p));
+            if (otras.length) conOtrasPropiedades.push(k[1]);
+        }
+        for (const t of css.matchAll(/(?<![\w-])transition(?:-property)?\s*:\s*([^;}]+)/g)) {
+            const props = [...new Set([..._resolverVariables(t[1], vars).matchAll(PROHIBIDAS)].map(m => m[1]))];
+            if (props.length) transiciones.push(`${hoja} ${_selectorEn(css, t.index ?? 0)}: ${props.join(', ')}`);
+        }
+    }
+
+    assert.deepEqual([...new Set(conOtrasPropiedades)].sort(), KEYFRAMES_HEREDADOS,
+        'Un @keyframes nuevo anima algo que no es transform/opacity (usá una capa temporal que se mueva o se escale), o uno heredado ya se corrigió: en ese caso quitalo de KEYFRAMES_HEREDADOS');
+    assert.deepEqual(transiciones.sort(), [...TRANSICIONES_HEREDADAS].sort(),
+        'Cambió la lista de transiciones que animan propiedades que repintan o recalculan el diseño: si agregaste una, usá transform/opacity; si corregiste una, quitala de TRANSICIONES_HEREDADAS');
+});
