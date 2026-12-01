@@ -2,7 +2,7 @@ import { EventosApp } from '../core/eventos.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { html, montar } from '../core/html.js';
-import { TEMAS, etiquetaTema, normalizarTema, siguienteTema as temaSiguiente, normalizarEnfasis, ENFASIS_POR_DEFECTO } from '../core/temas.js';
+import { TEMAS, normalizarTema, siguienteTema as temaSiguiente, normalizarEnfasis, ENFASIS_POR_DEFECTO } from '../core/temas.js';
 import { $, $$ } from '../core/dom.js';
 
 // ============================================================
@@ -33,8 +33,6 @@ function aplicarTema(tema) {
     raiz.classList.toggle('dark-mode', _actual === 'dark');
     if (_actual === 'light' || _actual === 'dark') raiz.removeAttribute('data-theme');
     else raiz.setAttribute('data-theme', _actual);
-    const indicador = $('tema-indicator');
-    if (indicador) indicador.textContent = etiquetaTema(_actual);
     $$('.tema-opcion').forEach(b => {
         b.setAttribute('aria-pressed', String(b.dataset.tema === _actual));
     });
@@ -102,7 +100,6 @@ export const GestorTemas = {
     siguienteTema,
     renderSelector,
     actual: () => _actual,
-    etiqueta: () => etiquetaTema(_actual),
     enfasisGuardado,
     aplicarEnfasis,
     elegirEnfasis,

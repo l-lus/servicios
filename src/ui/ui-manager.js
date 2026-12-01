@@ -1,13 +1,11 @@
 import { EstadoApp } from '../services/estado-app.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
-import { EstiloCalendario } from '../core/estilo-calendario.js';
 import { Preferencias } from '../core/preferencias.js';
 import { AyudaBuscador } from './ayuda-buscador.js';
 import { GestorTemas } from './gestor-temas.js';
 import { Motion } from '../core/movimiento.js';
 import { ModalManager } from './gestor-modales.js';
-import { TarjetaFondos } from './tarjeta-fondos.js';
 import { ToastManager } from './toast.js';
 import { $ } from '../core/dom.js';
 
@@ -75,8 +73,6 @@ export class UIManager {
         setToggle('menu-toggle-hover-popup', Preferencias.HOVER_POPUP.get());
         setToggle('menu-toggle-rueda-calendario', Preferencias.RUEDA_CALENDARIO.get());
         set('animaciones-indicator', Motion.etiqueta());
-        set('resumen-estilo-indicator', TarjetaFondos._getLabelFondo(TarjetaFondos.getFondoCard()));
-        set('calendario-estilo-indicator', EstiloCalendario.resumen());
     }
 
     // ── Ingresos ──────────────────────────────────────────────

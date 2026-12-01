@@ -43,9 +43,8 @@ export class ListenersApp {
         $('btn-redo').addEventListener('click', () => this.app.historial_mgr.rehacer());
 
         // Menú ajustes
-        $('menu-tema').addEventListener('click', () => {
-            Personalizacion.abrir('tema', { desdeModal: 'modal-config' });
-        });
+        // Personalizar paneles abre la vista de Tema; desde el panel se pasa a la tarjeta de resumen y al calendario
+        $('menu-personalizar').addEventListener('click', () => Personalizacion.abrir('tema', { desdeModal: 'modal-config' }));
         $('menu-respaldo').addEventListener('click', () => this.app.respaldo.abrir());
         this.app.respaldo.bindEventos();
         ResumenMerge.bindEventos();
@@ -59,8 +58,6 @@ export class ListenersApp {
         $('menu-toggle-ingresos').addEventListener('click', () => this.app.ui.toggleIngresos());
         $('menu-toggle-blur').addEventListener('click', () => this.app.ui.toggleBlur());
         $('menu-toggle-animaciones').addEventListener('click', () => this.app.ui.toggleAnimaciones());
-        $('menu-personalizar-resumen')?.addEventListener('click', () => Personalizacion.abrir('resumen', { desdeModal: 'modal-config' }));
-        $('menu-personalizar-calendario')?.addEventListener('click', () => Personalizacion.abrir('calendario', { desdeModal: 'modal-config' }));
         $('menu-toggle-hover-popup')?.addEventListener('click', () => this.app.ui.toggleHoverPopup());
         $('menu-toggle-rueda-calendario')?.addEventListener('click', () => this.app.ui.toggleRuedaCalendario());
         EventosApp.on('tarjeta:personalizar', ({ tarjeta }) => {

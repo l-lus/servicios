@@ -18,7 +18,7 @@ test('init: el estilo de antes (cuadrado-aro) pasa a Cuadrado + Relleno con aro 
     assert.equal(almacen.get('estilo-calendario'), 'cuadrado');
     assert.equal(almacen.get('estilo-calendario-variante-aro'), 'relleno-aro');
     assert.equal(almacen.get('calendario-atributos'), 'cuadrado aro relleno-aro');
-    assert.equal(EstiloCalendario.resumen(), 'Cuadrado · Relleno con aro');
+    assert.equal(EstiloCalendario.etiquetaVariante(), 'Relleno con aro');
 });
 
 test('cada familia guarda su variante: al pasar a Mínimo y volver sigue la que estaba', () => {

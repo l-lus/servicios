@@ -125,7 +125,5 @@ function siguienteVariante() {
 export const EstiloCalendario = {
     init, actual, setEstilo, siguiente: () => setEstilo(siguienteEstilo(actual())), etiqueta: () => etiquetaEstilo(actual()),
     familia, variante, variantes, setVariante, siguienteVariante,
-    etiquetaVariante: () => _variantes[familia()].catalogo.etiqueta(variante()),
-    /** «Redondeado · Relleno» (el indicador de Ajustes) */
-    resumen: () => `${etiquetaEstilo(actual())} · ${_variantes[familia()].catalogo.etiqueta(variante())}`
+    etiquetaVariante: () => _variantes[familia()].catalogo.etiqueta(variante())
 };

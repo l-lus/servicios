@@ -23,7 +23,6 @@ const _temas = catalogoCiclico(TEMAS.map(t => ({ id: t.id, label: t.etiqueta }))
 
 /** Id válido (o el tema por defecto si el valor guardado no existe o está corrupto). */
 export const normalizarTema = _temas.normalizar;
-export const etiquetaTema = _temas.etiqueta;
 /** El tema que sigue en el ciclo (uno desconocido cuenta como el tema por defecto). */
 export const siguienteTema = _temas.siguiente;
 
