@@ -433,7 +433,6 @@ mark.ayuda-resaltado--activa {
         position: sticky;
         top: 0;
         max-height: calc(100vh - 260px);
-        overflow-y: auto;
     }
 }
 
