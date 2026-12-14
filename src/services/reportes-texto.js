@@ -57,11 +57,11 @@ export const ReportesTexto = {
     },
 
     /** Reporte de un servicio en el rango [desde, hasta]. Devuelve { texto, nombreArchivo }. */
-    individual({ servicio, desde = '', hasta = '', hoy = new Date(), ahora = new Date() }) {
-        const { facturas, totales } = ReporteDatos.individual({ servicio, desde, hasta, hoy });
+    individual({ servicio, desde = '', hasta = '', tipoIngreso = '', hoy = new Date(), ahora = new Date() }) {
+        const { facturas, totales, etiquetaTipoIngreso } = ReporteDatos.individual({ servicio, desde, hasta, tipoIngreso, hoy });
         const { total, promedio, pagado, pendiente } = totales;
         const periodoTxt = desde || hasta ? `${desde ? fmtFecha(desde) : '—'}  →  ${hasta ? fmtFecha(hasta) : '—'}` : 'Sin filtro de fechas';
-        let txt = `${sep2}\n  REPORTE INDIVIDUAL\n  Servicio: ${servicio.nombre}\n  Período: ${periodoTxt}\n  Generado: ${ahora.toLocaleString('es-AR')}\n${sep2}\n\nDETALLE DE FACTURAS (${facturas.length})\n${sep}\n`;
+        let txt = `${sep2}\n  REPORTE INDIVIDUAL\n  Servicio: ${servicio.nombre}\n${etiquetaTipoIngreso ? `  Tipo de ingreso: ${etiquetaTipoIngreso}\n` : ''}  Período: ${periodoTxt}\n  Generado: ${ahora.toLocaleString('es-AR')}\n${sep2}\n\nDETALLE DE FACTURAS (${facturas.length})\n${sep}\n`;
         if (facturas.length === 0) { txt += `  (ninguna en el período seleccionado)\n`; }
         else {
             facturas.forEach(({ factura: f, estado }, i) => {

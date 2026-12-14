@@ -13,6 +13,7 @@ import { esEnfasisValido, normalizarEnfasis } from '../core/temas.js';
 import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos, sumarTarjetasNuevas } from './orden-cards.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { TIPOS_INGRESO } from './tipos-ingreso.js';
 import { ATAJOS_POR_DEFECTO, MAX_ATAJOS } from './atajos.js';
 import { Sincronizacion, claveBorrado } from './sincronizacion.js';
 
@@ -272,7 +273,7 @@ export const ImportarExportar = {
     normalizarDatos(servicios, categorias = [], borrados = undefined) {
         const L = SecurityAndUtils.SECURITY_LIMITS;
         const R = SecurityAndUtils.REGEX_PATTERNS;
-        const TIPOS = ['mensual', 'bimestral', 'semestral', 'anual', 'regular', 'complementario', 'transferencia'];
+        const TIPOS = ['mensual', 'bimestral', 'semestral', 'anual', ...TIPOS_INGRESO.map(t => t.id)];
         const MONEDAS = ['ars', 'usd'];
         const esObjeto = o => o !== null && typeof o === 'object' && !Array.isArray(o);
         const fallar = msg => { throw new Error(msg); };

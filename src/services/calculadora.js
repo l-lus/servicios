@@ -1,5 +1,6 @@
 import { parseDate, restaFechas } from '../core/fechas.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { esTipoIngreso, filtrarPorTipoIngreso } from './tipos-ingreso.js';
 
 // ====================================================================
 // CALCULADORA — suma de servicios seleccionados y análisis de un período (sin DOM)
@@ -61,24 +62,32 @@ export const Calculadora = {
         return promUlt > 0 ? '+∞' : '0%';
     },
 
-    /** Facturas de un servicio dentro de [desde, hasta] (ISO, ambos opcionales), ordenadas por fecha. No muta el servicio. */
-    facturasEnRango(servicio, desde, hasta) {
+    /**
+     * Facturas de un servicio dentro de [desde, hasta] (ISO, ambos opcionales), ordenadas por fecha. No muta el servicio.
+     * `tipoIngreso` ('' = todos) solo filtra en el servicio Ingresos; en cualquier otro se ignora.
+     */
+    facturasEnRango(servicio, desde, hasta, tipoIngreso = '') {
         let lista = [...servicio.facturas];
+        if (servicio.id === SERVICIO_INGRESOS_ID) lista = filtrarPorTipoIngreso(lista, tipoIngreso);
         if (desde) { const fd = parseDate(desde); lista = lista.filter(f => parseDate(f.fecha) >= fd); }
         if (hasta) { const fh = parseDate(hasta); lista = lista.filter(f => parseDate(f.fecha) <= fh); }
         return lista.sort((a, b) => restaFechas(a.fecha, b.fecha));
     },
 
-    /** Totales, cantidades y variación de un servicio en el período. */
-    analizarPeriodo(servicio, desde, hasta) {
+    /**
+     * Totales, cantidades y variación de un servicio en el período. En Ingresos, `tipoIngreso` acota a un tipo;
+     * sin tipo elegido la variación deja afuera los complementarios (son extras), y con uno elegido se calcula sobre ese tipo.
+     */
+    analizarPeriodo(servicio, desde, hasta, tipoIngreso = '') {
         const esIngresos = servicio.id === SERVICIO_INGRESOS_ID;
-        const facturas = Calculadora.facturasEnRango(servicio, desde, hasta);
+        const facturas = Calculadora.facturasEnRango(servicio, desde, hasta, tipoIngreso);
         let arsTotal = 0, usdTotal = 0, arsCount = 0, usdCount = 0;
         facturas.forEach(f => {
             if ((f.moneda || 'ars') === 'usd') { usdTotal += f.monto; usdCount++; }
             else { arsTotal += f.monto; arsCount++; }
         });
-        const paraVariacion = esIngresos ? facturas.filter(f => f.tipo !== 'complementario') : facturas;
+        const excluirExtras = esIngresos && !esTipoIngreso(tipoIngreso);
+        const paraVariacion = excluirExtras ? facturas.filter(f => f.tipo !== 'complementario') : facturas;
         const varARSLista = paraVariacion.filter(f => (f.moneda || 'ars') === 'ars');
         const varUSDLista = paraVariacion.filter(f => (f.moneda || 'ars') === 'usd');
         const varARS = Calculadora.variacion(varARSLista);
@@ -87,7 +96,7 @@ export const Calculadora = {
         let variacionTexto = '0%';
         if (varARS !== null) variacionTexto = varARS;
         else if (varARSLista.length === 0 && varUSDLista.length > 0) variacionTexto = null;
-        else if (paraVariacion.length === 0 && esIngresos && facturas.length > 0) variacionTexto = 'Solo extras';
+        else if (paraVariacion.length === 0 && excluirExtras && facturas.length > 0) variacionTexto = 'Solo extras';
         else if (varARSLista.length === 1) variacionTexto = 'N/A';
         return { totalRegistros: facturas.length, arsTotal, usdTotal, arsCount, usdCount, variacionTexto, variacionUSDTexto: varUSD };
     },

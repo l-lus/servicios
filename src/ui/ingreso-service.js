@@ -2,6 +2,7 @@ import { restaFechas } from '../core/fechas.js';
 import { html, montar } from '../core/html.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { $, formulario } from '../core/dom.js';
+import { infoTipoIngreso } from '../services/tipos-ingreso.js';
 // ============================================================
 // INGRESO SERVICE — ciclo de vida de ingresos
 // ============================================================
@@ -28,8 +29,7 @@ export class IngresoService {
             const grupos = this.app.factura.agruparPorAno(ordenados);
             montar(lista, html`${grupos.map((grupo, index) => {
                 const itemsHTML = grupo.items.map(ingreso => {
-                    const tipo   = ingreso.tipo === 'complementario' ? 'Complementario' : ingreso.tipo === 'transferencia' ? 'Transferencia' : 'Regular';
-                    const emoji  = ingreso.tipo === 'complementario' ? '💼' : ingreso.tipo === 'transferencia' ? '🔄' : '💵';
+                    const { etiqueta: tipo, emoji } = infoTipoIngreso(ingreso);
                     const moneda = ingreso.moneda === 'usd' ? 'usd' : 'ars';
                     const idAttr = ingreso.id;
                     return html`

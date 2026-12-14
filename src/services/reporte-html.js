@@ -229,16 +229,16 @@ ${usa('ingresos') ? seccionIngresos(d) : ''}`;
         };
     },
 
-    /** @param {{ servicio: any, desde?: string, hasta?: string, secciones?: Record<string, boolean>, hoy?: Date, ahora?: Date }} p */
-    individual({ servicio, desde = '', hasta = '', secciones = {}, hoy = new Date(), ahora = new Date() }) {
-        const d = ReporteDatos.individual({ servicio, desde, hasta, hoy });
+    /** @param {{ servicio: any, desde?: string, hasta?: string, tipoIngreso?: string, secciones?: Record<string, boolean>, hoy?: Date, ahora?: Date }} p */
+    individual({ servicio, desde = '', hasta = '', tipoIngreso = '', secciones = {}, hoy = new Date(), ahora = new Date() }) {
+        const d = ReporteDatos.individual({ servicio, desde, hasta, tipoIngreso, hoy });
         const usa = id => secciones[id] !== false;
         const cuerpo = html`
 ${usa('resumen') ? seccionResumenIndividual(d) : ''}
 ${usa('detalle') ? seccionDetalleIndividual(d) : ''}`;
         const periodo = desde || hasta ? `${fecha(desde)} → ${fecha(hasta)}` : 'Sin filtro de fechas';
         return {
-            documento: documento({ titulo: `Reporte de ${servicio.nombre}`, subtitulo: periodo, ahora, cuerpo }),
+            documento: documento({ titulo: `Reporte de ${servicio.nombre}`, subtitulo: d.etiquetaTipoIngreso ? `${periodo} · ${d.etiquetaTipoIngreso}` : periodo, ahora, cuerpo }),
             nombreArchivo: `reporte_${servicio.nombre.replace(/\s+/g, '_')}_${desde || 'inicio'}_${hasta || 'hoy'}.html`,
         };
     },

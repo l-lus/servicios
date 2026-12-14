@@ -93,6 +93,9 @@ export class CalculadorService {
 
         const servicioId = selectServicio.value;
         const desde = inputDesde.value, hasta = inputHasta.value;
+        const esIngresos = servicioId === this.app.SERVICIO_INGRESOS_ID;
+        $('calculador-tipo-ingreso-campo').classList.toggle('hidden', !esIngresos);
+        const tipoIngreso = esIngresos ? $('calculador-tipo-ingreso').value : '';
         /** @type {string | null} */
         let variacionTexto = '0%';
         /** @type {string | null} */
@@ -103,10 +106,10 @@ export class CalculadorService {
         const servicio = servicioId ? this.servicios.find(s => s.id === servicioId) : null;
         if (servicio) {
             ({ totalRegistros, variacionTexto, variacionUSDTexto, arsTotal: _arsTotal, usdTotal: _usdTotal, arsCount: _arsCount, usdCount: _usdCount } =
-                Calculadora.analizarPeriodo(servicio, desde, hasta));
+                Calculadora.analizarPeriodo(servicio, desde, hasta, tipoIngreso));
         }
 
-        const estadoCalculador = { servicioId, desde, hasta, totalRegistros, _arsTotal, _usdTotal, variacionTexto, variacionUSDTexto };
+        const estadoCalculador = { servicioId, desde, hasta, tipoIngreso, totalRegistros, _arsTotal, _usdTotal, variacionTexto, variacionUSDTexto };
         const calculadorCambio = this.app.utils.objetosCambiaron(this.app.ultimoEstadoCalculador, estadoCalculador);
         const _hayARS = _arsTotal !== 0, _hayUSD = _usdTotal !== 0;
         const fmt = (m, mon) => this.app.utils.formatearMoneda(m, mon);

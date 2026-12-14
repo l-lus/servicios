@@ -3,6 +3,7 @@ import { html, montar } from '../core/html.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { ReporteHTML, SECCIONES_MENSUAL, SECCIONES_INDIVIDUAL } from '../services/reporte-html.js';
 import { ReportesTexto } from '../services/reportes-texto.js';
+import { etiquetaFiltroIngreso } from '../services/tipos-ingreso.js';
 
 // ============================================================
 // REPORTE — modal para elegir formato (HTML o texto) y secciones antes de generar
@@ -22,7 +23,8 @@ export class ReporteModal {
             const servicioId = $('calculador-servicio')?.value;
             const servicio = EstadoApp.servicios.find(s => s.id === servicioId);
             if (!servicio) { this.app.ui.mostrarToast('Seleccioná un servicio primero', 'info'); return null; }
-            return { modo: 'individual', servicio, desde: $('calculador-desde')?.value || '', hasta: $('calculador-hasta')?.value || '' };
+            const tipoIngreso = servicio.id === this.app.SERVICIO_INGRESOS_ID ? ($('calculador-tipo-ingreso')?.value || '') : '';
+            return { modo: 'individual', servicio, tipoIngreso, desde: $('calculador-desde')?.value || '', hasta: $('calculador-hasta')?.value || '' };
         }
         const valor = $('select-mes-estadisticas')?.value;
         const hoy = new Date();
@@ -52,7 +54,7 @@ export class ReporteModal {
         if (!ctx) return;
         this.modo = ctx.modo;
         $('reporte-contexto').textContent = ctx.modo === 'individual'
-            ? `Servicio: ${ctx.servicio.nombre}`
+            ? `Servicio: ${ctx.servicio.nombre}${etiquetaFiltroIngreso(ctx.tipoIngreso) ? ` · ${etiquetaFiltroIngreso(ctx.tipoIngreso)}` : ''}`
             : `Mes: ${new Date(ctx.anio, ctx.mes, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}${ctx.categoria ? ` · ${ctx.categoria}` : ''}`;
         this._render();
         this.app.ui.abrirModal('modal-reporte');
@@ -72,12 +74,12 @@ export class ReporteModal {
             if (esHtml) {
                 if (!ingresosHabilitado) secciones.ingresos = false;
                 const r = ctx.modo === 'individual'
-                    ? ReporteHTML.individual({ servicio: ctx.servicio, desde: ctx.desde, hasta: ctx.hasta, secciones })
+                    ? ReporteHTML.individual({ servicio: ctx.servicio, desde: ctx.desde, hasta: ctx.hasta, tipoIngreso: ctx.tipoIngreso, secciones })
                     : ReporteHTML.mensual({ servicios: EstadoApp.servicios, mes: ctx.mes, anio: ctx.anio, categoria: ctx.categoria, secciones });
                 this.app.utils.descargarBlob(r.documento, r.nombreArchivo, 'text/html;charset=utf-8');
             } else {
                 const r = ctx.modo === 'individual'
-                    ? ReportesTexto.individual({ servicio: ctx.servicio, desde: ctx.desde, hasta: ctx.hasta })
+                    ? ReportesTexto.individual({ servicio: ctx.servicio, desde: ctx.desde, hasta: ctx.hasta, tipoIngreso: ctx.tipoIngreso })
                     : ReportesTexto.mensual({ servicios: EstadoApp.servicios, mes: ctx.mes, anio: ctx.anio, categoria: ctx.categoria, ingresosHabilitado });
                 this.app.utils.descargarBlob(r.texto, r.nombreArchivo);
             }

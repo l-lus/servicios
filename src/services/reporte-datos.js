@@ -1,6 +1,7 @@
 import { parseDate, inicioDeDia } from '../core/fechas.js';
 import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
 import { Calculadora } from './calculadora.js';
+import { etiquetaFiltroIngreso } from './tipos-ingreso.js';
 
 // ====================================================================
 // DATOS DE REPORTES — arman lo que cuentan los reportes (texto y HTML) sin dar formato (sin DOM)
@@ -76,15 +77,16 @@ export const ReporteDatos = {
         return { nombreMes, nombreMesCorto, categoria: activa, venceEsteMes, pagadasOtroMes, ingresos, totales, porCategoria };
     },
 
-    /** Un servicio en el rango [desde, hasta] (ISO, opcionales). */
-    individual({ servicio, desde = '', hasta = '', hoy = new Date() }) {
-        const facturas = Calculadora.facturasEnRango(servicio, desde, hasta);
+    /** Un servicio en el rango [desde, hasta] (ISO, opcionales); en Ingresos, `tipoIngreso` acota a un tipo ('' = todos). */
+    individual({ servicio, desde = '', hasta = '', tipoIngreso = '', hoy = new Date() }) {
+        const facturas = Calculadora.facturasEnRango(servicio, desde, hasta, tipoIngreso);
         const total = sumar(facturas);
         const pagado = sumar(facturas, f => f.pagada);
         const pendiente = sumar(facturas, f => !f.pagada);
         const cuenta = m => facturas.filter(f => moneda(f) === m).length;
         const promedio = { ars: cuenta('ars') > 0 ? total.ars / cuenta('ars') : 0, usd: cuenta('usd') > 0 ? total.usd / cuenta('usd') : 0 };
         const filas = facturas.map(f => ({ factura: f, estado: estadoFactura(f, hoy, 'mes-anio') }));
-        return { servicio, desde, hasta, facturas: filas, totales: { total, promedio, pagado, pendiente }, analisis: Calculadora.analizarPeriodo(servicio, desde, hasta) };
+        const etiquetaTipoIngreso = servicio.id === SERVICIO_INGRESOS_ID ? etiquetaFiltroIngreso(tipoIngreso) : '';
+        return { servicio, desde, hasta, etiquetaTipoIngreso, facturas: filas, totales: { total, promedio, pagado, pendiente }, analisis: Calculadora.analizarPeriodo(servicio, desde, hasta, tipoIngreso) };
     },
 };

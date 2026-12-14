@@ -1,5 +1,5 @@
 export const APP_NOMBRE = 'SERVICIOS';
-export const APP_VERSION = 'v261201';
+export const APP_VERSION = 'v261214';
 
 // ============================================================
 // STORAGE KEYS — única fuente de verdad de las claves de localStorage

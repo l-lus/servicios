@@ -9,6 +9,7 @@ import { CustomSelect } from './custom-select.js';
 import { TarjetaFondos } from './tarjeta-fondos.js';
 import { VistaPrevia } from './vista-previa.js';
 import { $, $$, selectPorId } from '../core/dom.js';
+import { TIPOS_INGRESO } from '../services/tipos-ingreso.js';
 
 const MAPA_COLOR_FONDO = {
     'borde-vencido': 'red',
@@ -403,6 +404,12 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         const csdWrapper = $('calculador-servicio-csd');
         if (csdWrapper && !csdWrapper._customSelect) {
             csdWrapper._customSelect = new CustomSelect(csdWrapper, selectServicio, () => this.app.calculador.calcularPeriodo());
+        }
+        const selectTipoIngreso = $('calculador-tipo-ingreso');
+        montar(selectTipoIngreso, html`<option value="">Todos</option>${TIPOS_INGRESO.map(t => html`<option value="${t.id}">${t.etiqueta}</option>`)}`);
+        const csdTipoIngreso = $('calculador-tipo-ingreso-csd');
+        if (csdTipoIngreso && !csdTipoIngreso._customSelect) {
+            csdTipoIngreso._customSelect = new CustomSelect(csdTipoIngreso, selectTipoIngreso, () => this.app.calculador.calcularPeriodo());
         }
         const inputDesde = $('calculador-desde');
         const inputHasta = $('calculador-hasta');
