@@ -105,7 +105,7 @@
         ============================================================ */
 .menu-agregar {
     position: fixed;
-    bottom: 7rem;
+    bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
     right: 2rem;
     z-index: var(--z-agregar);
     display: none;

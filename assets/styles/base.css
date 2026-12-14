@@ -591,10 +591,11 @@ html[data-header-pos="left"] #btn-install .install-etiqueta::before {
     transform-origin: center;
 }
 
-/* Botón flotante + */
+/* Botón flotante +. Con viewport-fit=cover la página se dibuja también bajo la barra de navegación de Android (así esa barra toma el fondo del tema):
+   lo fijo al pie suma la zona segura (env) para no quedar pegado a la barra de gestos o a los botones */
 .btn-add {
     position: fixed;
-    bottom: 3rem;
+    bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
     right: 2rem;
     z-index: var(--z-agregar);
     width: 60px;

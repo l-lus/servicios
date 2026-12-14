@@ -838,7 +838,7 @@
         ============================================================ */
 .calculadora-flotante {
     position: fixed;
-    bottom: 2rem;
+    bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
     left: 50%;
     z-index: var(--z-calc);
     display: none;
@@ -974,7 +974,7 @@
         ============================================================ */
 .toast {
     position: fixed;
-    bottom: 2rem;
+    bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
     left: 50%;
     justify-content: center;
     transform: translateX(-50%) translateY(80px);
