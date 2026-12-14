@@ -1,0 +1,227 @@
+Inversiones — documento de implementación
+
+Proyecto Servicios · 14/12/2026 · Estado: propuesta para aprobar antes de implementar
+
+1. Objetivo
+
+Registrar las inversiones (plazos fijos, plazos fijos UVA y similares) para saber cuándo vencen y decidir qué hacer con cada una, y ver en las estadísticas cuánto hay invertido y cuánto interés se cobró o se espera cobrar.
+
+Una inversión no se parece a una factura (algo que se paga) ni a un ingreso (algo que se cobra): sale un capital, hay un vencimiento y vuelve un monto que puede ser desconocido hasta el final (plazo fijo UVA).
+
+2. Decisiones tomadas
+
+- Inversiones funciona como Ingresos: un ítem en la lista de servicios que abre un modal con los registros. No hay tarjeta nueva.
+- El monto a recibir es opcional: en un plazo fijo UVA no se conoce hasta el vencimiento.
+- No hay botón Renovar por ahora: al vencer, el usuario retira una parte o suma capital, y varía cada vez. Cada inversión nueva se carga a mano. El modelo deja lugar para agregarlo después sin migrar datos.
+- Se activa desde Ajustes («Registrar inversiones»), apagado por defecto, como Ingresos. Al desactivarlo los datos se conservan.
+- Las inversiones no son gastos: no entran en los totales de facturas, ni en el borde de color del encabezado, ni en el «% del ingreso».
+
+3. Cómo se ve
+
+- Ítem «Inversiones» en el mosaico bajo la lista de servicios, junto a Ingresos. Muestra la próxima inversión a vencer: capital, fecha y estado («Vence en 12 días», «Vencida», «Cobrada»). Sin registros: «Sin inversiones».
+- Modal «Registro de Inversiones» al tocar el ítem: arriba las activas por vencimiento más próximo; debajo el historial cobrado, agrupado por año (mismo componente que Ingresos).
+- Cada fila: capital con badge de moneda, tipo y entidad, vencimiento, estado y «A recibir» (monto, o «A calcular» si no se cargó), con interés y rendimiento cuando hay dato.
+- Menú +: «Nueva inversión», visible solo con la función activa.
+- Editar: los mismos campos más un bloque Cobro (interruptor «Cobrada», fecha de cobro y monto cobrado).
+
+Flujo de un plazo fijo UVA: se carga el capital en pesos, el tipo «Plazo fijo UVA» y el vencimiento, y se deja vacío el monto a recibir. Al vencer se edita, se activa «Cobrada» y se carga lo que pagó el banco. Recién ahí aparece el interés real. Si después se retira una parte o se suma capital, se registra una inversión nueva.
+
+4. Modelo de datos
+
+Un servicio especial más, como Ingresos: SERVICIO_INVERSIONES_ID = 'servicio-inversiones-especial', nombre «Inversiones». Cada inversión es un registro dentro de servicio.facturas. Así sincronización, respaldo, importación, deshacer y borrado reutilizan lo que ya existe.
+
+| Campo | Tipo | Obligatorio | Significado |
+| id | texto | sí | como el resto de los registros |
+| monto | número > 0 | sí | capital invertido (el mismo campo que usan facturas e ingresos) |
+| moneda | ars o usd | sí (por defecto ars) | igual que hoy |
+| fecha | fecha ISO | sí | vencimiento; así listas, rangos, años y días restantes reutilizan lo existente |
+| tipo | id del catálogo | sí | plazo-fijo, plazo-fijo-uva u otro |
+| pagada | booleano | sí | false = activa, true = cobrada |
+| fechaPago | fecha ISO | si está cobrada | fecha de cobro |
+| inicio | fecha ISO | no | fecha de constitución; permite calcular plazo y TNA |
+| entidad | texto | no | banco o broker (mismo tope de largo que los nombres) |
+| montoFinal | número ≥ 0 | no | estimado a recibir al vencimiento; vacío en UVA |
+| montoCobrado | número ≥ 0 | no | lo realmente cobrado (capital + interés), se carga al marcar cobrada |
+| modificada | instante ISO | automático | lo sella la sincronización |
+
+Cálculos (funciones puras)
+
+- Interés estimado = montoFinal − monto. Interés real = montoCobrado − monto.
+- Rendimiento % = interés ÷ capital × 100.
+- Plazo = días entre inicio y fecha (solo si hay inicio). TNA equivalente = rendimiento % × 365 ÷ plazo.
+- En una cobrada se usa montoCobrado; si falta, montoFinal; si tampoco, queda sin interés conocido.
+- Sin ningún monto final: se muestra «A calcular» y la inversión no suma a ningún interés estimado; se informa aparte («N sin estimar»).
+- Importes siempre por moneda (ARS y USD separados), como en el resto de la app.
+
+Estado (derivado, nunca se guarda)
+
+| Estado | Condición | Color | Texto |
+| Activa | no cobrada, vence hoy o después | urgente (hasta 2 días), próximo (hasta 5), lejano | «Vence hoy», «Vence mañana», «Vence en N días» |
+| Vencida | no cobrada, fecha pasada | vencido | «Vencida, sin cobrar» |
+| Cobrada | marcada como cobrada | pagado | «Cobrada dd/mm/aaaa» |
+
+Los umbrales son los mismos que los de las facturas, para mantener el lenguaje de colores de la app (ver decisiones abiertas).
+
+Catálogo de tipos
+
+src/services/tipos-inversion.js, igual que tipos-ingreso.js: TIPOS_INVERSION con id, etiqueta y emoji (plazo fijo, plazo fijo UVA, otra). Es la fuente única: el importador, la lista, el filtro y los selects lo toman de ahí, y las opciones de los selects se arman por JS (no se duplican en index.html). Sumar fondos comunes, bonos, etc. es una línea.
+
+Validación
+
+- Capital mayor que 0 y dentro del tope de monto existente.
+- Vencimiento obligatorio. Si hay inicio, debe ser anterior o igual al vencimiento.
+- montoFinal y montoCobrado mayores o iguales a 0 (pueden ser menores al capital, por ejemplo un fondo).
+- Cobrada exige fecha de cobro.
+- El tope de registros por servicio ya existente alcanza.
+
+5. Capa services (puro, sin DOM)
+
+5.1 Helper de servicios especiales (primer paso, sin cambio de comportamiento)
+
+SERVICIO_INGRESOS_ID tiene unas 60 referencias en 19 archivos, casi todas para excluir a Ingresos de lo que son facturas reales. Con un segundo servicio especial habría que repetir cada una. Se agrega en estado-facturas.js:
+
+- SERVICIO_INVERSIONES_ID
+- esServicioEspecial(id)
+- serviciosReales(servicios)
+- tipoServicioEspecial(id), que devuelve 'ingresos', 'inversiones' o null
+
+Y se reemplazan todos los id !== SERVICIO_INGRESOS_ID que significan «servicio real». Archivos afectados:
+
+- services: resumen-mes, resumen-anual, calendario-vencimientos, estado-facturas (búsqueda), importar-exportar (sinIngresos), sincronizacion (líneas 110 y 126), calculadora, reporte-datos.
+- ui: vista-servicios, factura-service (140), gestion-servicios (357), calendario-vista (149), estadisticas-service, storage-service (312–317).
+
+Las referencias a Ingresos propiamente dicho (IngresoService, «% del ingreso») no cambian. Test de arquitectura: ningún archivo compara contra SERVICIO_INGRESOS_ID fuera de una lista blanca, como ya se hace con otras reglas.
+
+5.2 src/services/inversiones.js (nuevo)
+
+Lógica pura, con hoy inyectado:
+
+- estadoInversion(inv, hoy) → clase de color, texto y días.
+- proximaInversion(servicio, hoy) → la que muestra el ítem de la lista (primero la vencida más antigua, luego la próxima a vencer; si no hay activas, la última cobrada).
+- interes(inv) → estimado, real, rendimiento %, plazo y TNA.
+- resumenCartera(servicio, hoy) → capital en curso por moneda, cantidad de activas y vencidas, próximo vencimiento, cantidad sin estimar.
+- filtrar(servicio, { desde, hasta, tipo }) → registros por rango de vencimiento y tipo.
+- deMes(servicio, { mes, anio }) y deAnio(servicio, anio) para las estadísticas.
+- analizarPeriodo(servicio, desde, hasta, tipo) para las estadísticas individuales.
+
+El filtro por tipo reutiliza filtrarPorTipoIngreso, generalizado a un helper por catálogo (sin copiarlo).
+
+5.3 Importar, exportar y sincronizar
+
+- normalizarDatos: la lista TIPOS suma los ids de TIPOS_INVERSION. Los campos inicio, entidad, montoFinal y montoCobrado se validan (esFechaISO, número finito entre 0 y el tope, limpiarTexto) y se copian solo si están presentes y el servicio es el de inversiones; en cualquier otro se descartan, igual que hoy con lo desconocido.
+- Riesgo detectado: cambioFactura (importar-exportar.js:25) y firma (sincronizacion.js:25) comparan solo un conjunto fijo de campos. Sin tocarlas, editar únicamente el monto a recibir, el monto cobrado o la entidad no se sellaría como modificación ni se fusionaría entre dispositivos. Se extienden con los campos nuevos y se agrega un test que reproduce el caso.
+- Los conteos de contar, perdidasAlReemplazar y fusionarServicios tienen hoy una rama esIngresos. Se generalizan con tipoServicioEspecial para sumar inversiones, inversionesAgregadas e inversionesEliminadas, y se muestran en resumen-merge.js, en los avisos de storage-service (242–257) y en textos-respaldo.
+- Preferencia INVERSIONES_HABILITADO (clave inversiones-habilitado) en constantes.js y preferencias.js, y su _opcion en la configuración de respaldo (emite config:inversiones). Viaja en el respaldo igual que «registrar ingresos».
+- sincronizacion.js: el servicio de inversiones nunca se anota como servicio borrado (se vuelve a crear solo), como Ingresos.
+
+6. Capa UI
+
+6.1 index.html
+
+- Modales modal-inversiones-lista, modal-agregar-inversion y modal-editar-inversion, calcados de los de ingresos.
+  - Alta: capital con botón de moneda; tipo (select personalizado con opciones por JS); entidad; inicio y vencimiento (con botón «hoy»); monto a recibir con la ayuda «Dejalo vacío si no lo sabés (por ejemplo, plazo fijo UVA)».
+  - Edición: lo mismo más el bloque Cobro (interruptor «Cobrada» que muestra fecha de cobro, por defecto hoy, y monto cobrado, opcional) y el botón Eliminar con deshacer.
+- Menú +: menu-agregar-inversion («Nueva inversión»), que actualizarMenuAgregar muestra solo con la función activa. Ícono de los que ya hay en el sprite (por ejemplo #icon-stats); no se agregan símbolos nuevos.
+- Ajustes: interruptor menu-toggle-inversiones junto a «Registrar ingresos»; en «Borrar datos», el ítem menu-borrar-inversiones.
+
+6.2 src/ui/inversion-service.js (nuevo)
+
+Siguiendo la directiva de clases nuevas, no recibe app entero: recibe un objeto con lo que usa (servicios, utilidades de moneda y fecha, toasts, abrir y cerrar modal, guardar datos, estado de deshacer, render de la lista). Métodos: abrirModalLista, abrirModal, guardar, eliminar y el alta del servicio especial si no existe.
+
+Sin duplicar: antes de copiar IngresoService se extrae a un helper lo común (obtener o crear el servicio especial; lista agrupada por año con año expandido y resaltado del ítem). Hallazgo: generarGrupoAno forma el plural agregando una «s», lo que daría «inversións». Se cambia para recibir singular y plural, o para usar plural() de core/formato.js.
+
+Orden de la lista: activas arriba, por vencimiento ascendente y sin colapsar; debajo, las cobradas agrupadas por año (la más reciente abierta, el resto colapsadas, como hoy).
+
+6.3 vista-servicios.js y estado-facturas.js
+
+- serviciosNormales pasa a serviciosReales.
+- Si la función está activa y (no hay búsqueda o 'inversiones' contiene el texto buscado), se crea el servicio si falta y se agrega su ítem en el mismo mosaico que Ingresos.
+- estadoServicio ya tiene una rama para Ingresos; se agrega la de Inversiones usando proximaInversion.
+- Al tocar el ítem se abre el modal de inversiones. En modo calculadora no se puede seleccionar. Sin menú contextual.
+- El estado vacío de la lista aparece solo si no hay servicios reales y ninguna de las dos funciones está activa.
+
+6.4 Ajustes, borrado y eventos
+
+- ui-manager.js: inversionesHabilitado(), toggleInversiones(), setInversiones() e indicador del interruptor. Al desactivar, los datos se conservan y, si «Inversiones» estaba elegida en estadísticas individuales, se limpia la selección (igual que con Ingresos).
+- listeners-app.js y gestion-servicios.js: eventos de los formularios, inicialización de los selects personalizados y escucha de config:inversiones.
+- storage-service.js (limpiarDatos): «servicios» conserva ambos servicios especiales; «facturas» no toca inversiones; el tipo nuevo inversiones vacía sus registros; «todo» las incluye. Mensajes y etiquetas de confirmación y de deshacer incluidos.
+
+6.5 CSS
+
+Se reutilizan las clases de la lista de ingresos (factura-item, moneda-badge, facturas-grupo-ano). Solo se agregan las del bloque Cobro y los badges de estado, con tokens de tokens.css, sin estilos en línea y respetando prefers-reduced-motion.
+
+7. Estadísticas
+
+Principio: las inversiones se muestran aparte de los gastos y solo con la función activa. Nada se mezcla con «Monto en facturas» ni con «% del ingreso».
+
+7.1 Mensual
+
+Filas nuevas para el mes seleccionado (por fecha de vencimiento, por moneda): Inversiones que vencen (cantidad), Capital, A recibir (estimado) e Interés estimado, con «N sin estimar» cuando corresponda. Tocar una fila abre el detalle (el mismo modal de detalle que usan las demás). Con un filtro de categoría activo se ocultan, porque las inversiones no tienen categoría.
+
+7.2 Individual
+
+- «Inversiones» se agrega como opción del selector de servicio, como Ingresos.
+- El campo que se hizo para el tipo de ingreso se generaliza a «Tipo»: etiqueta y opciones según el servicio elegido (tipos de ingreso o de inversión).
+- Resultados propios, no los de facturas: Inversiones (cantidad), Capital invertido, Interés cobrado, Interés estimado por cobrar, Rendimiento promedio y Sin estimar. Desde y Hasta se aplican al vencimiento.
+- El botón Reporte se oculta con este servicio hasta la fase 3.
+
+7.3 Anual
+
+Bloque «Inversiones del año»: cantidad, capital, interés cobrado e interés estimado pendiente, por año de vencimiento. Los años disponibles del selector incluyen los de las inversiones. No toca el «% del ingreso anual».
+
+7.4 Lo que queda afuera de las inversiones
+
+Resumen del mes (pendiente y pagado), borde de color del encabezado, calendario de vencimientos, calculadora flotante y selector de servicio al crear facturas.
+
+8. Respaldo, ayuda y documentación
+
+- Respaldo y Gist: sin cambios de formato; los registros viajan dentro de servicios. Los backups viejos siguen cargando porque los campos nuevos son opcionales.
+- Ayuda (index.html, buscador incluido): sección «Inversiones» (qué es el ítem, campos, plazo fijo UVA y «A calcular», cómo cobrar) y las líneas nuevas en Estadísticas y Ajustes.
+- README: una línea en Funciones.
+- docs/ARQUITECTURA.md: helpers nuevos (serviciosReales, esServicioEspecial, tipos-inversion, inversiones), el modelo del servicio especial y la regla de la firma de sincronización.
+
+9. Tests (todos sin DOM salvo el e2e)
+
+- inversiones.test.mjs: estado y colores por días; vencida; cobrada; interés estimado, real, rendimiento y TNA; UVA sin monto final («A calcular», fuera de estimados, contado como sin estimar); proximaInversion; resumenCartera por moneda; rangos y tipo; mes y año.
+- tipos-inversion.test.mjs: catálogo y fallback.
+- importar-exportar: validación de los campos nuevos, descarte en servicios que no son de inversiones, backup viejo sin campos; conteos con inversiones.
+- sincronizacion: editar solo montoFinal, montoCobrado o entidad sella modificada y se fusiona (reproduce el riesgo del punto 5.3).
+- architecture.test.mjs: lista blanca de comparaciones con SERVICIO_INGRESOS_ID; los IDs nuevos del DOM existen; la sección de ayuda y la clave de preferencia.
+- Regresión: con inversiones cargadas, no cambian el resumen del mes, el borde del encabezado, el calendario ni las estadísticas de facturas.
+- e2e (scripts/e2e/vistas.mjs): datos de ejemplo con una inversión activa, una vencida y una UVA sin monto final; abrir el ítem, alta, edición, cobro y borrado. Requiere Firefox, así que se corre en la máquina del usuario.
+
+10. Plan en commits
+
+Un commit local por punto, cada uno con npm run release, npm test, npm run typecheck y, si toca la UI, npm run e2e:
+
+1. Helper de servicios especiales y reemplazo de las exclusiones (sin cambio de comportamiento).
+2. Modelo: catálogo tipos-inversion, inversiones.js, importar y sincronizar con los campos nuevos, y su test.
+3. Ajuste «Registrar inversiones» (clave, preferencia, interruptor, respaldo).
+4. Ítem de la lista, modal de registros, alta, edición, cobro y eliminación, y «Nueva inversión» en el menú +.
+5. Borrar datos, resumen de combinar y avisos con conteos de inversiones.
+6. Estadísticas mensuales.
+7. Estadísticas individuales (campo «Tipo» generalizado).
+8. Estadísticas anuales.
+9. Ayuda, README y ARQUITECTURA (cada commit actualiza lo suyo; este cierra lo que falte).
+
+11. Riesgos y decisiones abiertas
+
+Riesgos
+
+- Refactor de las ~60 referencias (commit 1): mecánico, pero toca 19 archivos. Por eso va primero y solo, con los tests de resumen, calendario y estadísticas como red.
+- Firma de sincronización y cambioFactura: si se omite, los cambios en campos nuevos se pierden al sincronizar (cubierto en commit 2).
+- Sin red de seguridad en el navegador: el e2e no corre en el entorno de desarrollo del asistente; hay que correrlo localmente.
+
+Decisiones abiertas
+
+- Umbrales de color: usar 2 y 5 días como las facturas, o más anticipación (por ejemplo 7 y 15) para tener tiempo de decidir qué hacer.
+- Interés cobrado como ingreso: hoy queda aparte. Se podría sumar al total de ingresos más adelante, con una opción.
+- Estimar UVA: no se calcula nada automáticamente (la app es offline y no consulta la cotización de la UVA). El monto a recibir se puede completar a mano cuando se conozca.
+
+12. Fase 2 (fuera de este alcance)
+
+- Marcador de vencimientos de inversiones en el calendario, distinto al de facturas y sin sumar a la deuda del mes.
+- Atajo «Nueva inversión» en la tarjeta de atajos.
+- Reporte (HTML y texto) del modo individual para Inversiones.
+- Botón Renovar o Duplicar, si el uso lo pide.
+- Avisos push de vencimientos, junto con el diseño pendiente de docs/PUSH-VENCIMIENTOS.md.
