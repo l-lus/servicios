@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from '../core/constantes.js';
 import { SecurityAndUtils } from '../core/seguridad.js';
 import { ImportarExportar } from '../services/importar-exportar.js';
 import { Sincronizacion } from '../services/sincronizacion.js';
+import { esServicioEspecial } from '../services/estado-facturas.js';
 import { ModalManager } from './gestor-modales.js';
 import { RespaldoCifrado } from '../services/respaldo-cifrado.js';
 import { FraseCifrado } from '../services/frase-cifrado.js';
@@ -239,7 +240,7 @@ export class StorageService {
         if (modo === 'combinar') {
             const { borrados } = this.compararConRemoto(datos);
             const cuenta = ImportarExportar.fusionarServicios(this.servicios, datos.servicios, borrados);
-            const { serviciosAgregados, facturasAgregadas, facturasActualizadas, ingresosAgregados, facturasEliminadas, ingresosEliminados, serviciosEliminados } = cuenta;
+            const { serviciosAgregados, facturasAgregadas, facturasActualizadas, ingresosAgregados, inversionesAgregadas, inversionesActualizadas, facturasEliminadas, ingresosEliminados, inversionesEliminadas, serviciosEliminados } = cuenta;
             const categoriasAgregadas = this.app.gist.mergeCategorias(datos.categorias);
             this.borrados = borrados;
             // lo fusionado ya trae sus fechas: no se vuelve a sellar como cambio propio
@@ -252,9 +253,12 @@ export class StorageService {
             if (facturasAgregadas > 0) partes.push(this.app.utils.plural(facturasAgregadas, 'factura nueva', 'facturas nuevas'));
             if (facturasActualizadas > 0) partes.push(this.app.utils.plural(facturasActualizadas, 'actualizada', 'actualizadas'));
             if (ingresosAgregados > 0) partes.push(this.app.utils.plural(ingresosAgregados, 'ingreso nuevo', 'ingresos nuevos'));
+            if (inversionesAgregadas > 0) partes.push(this.app.utils.plural(inversionesAgregadas, 'inversión nueva', 'inversiones nuevas'));
+            if (inversionesActualizadas > 0) partes.push(this.app.utils.plural(inversionesActualizadas, 'inversión actualizada', 'inversiones actualizadas'));
             if (categoriasAgregadas > 0) partes.push(this.app.utils.plural(categoriasAgregadas, 'categoría', 'categorías'));
             if (facturasEliminadas > 0) partes.push(this.app.utils.plural(facturasEliminadas, 'factura eliminada', 'facturas eliminadas'));
             if (ingresosEliminados > 0) partes.push(this.app.utils.plural(ingresosEliminados, 'ingreso eliminado', 'ingresos eliminados'));
+            if (inversionesEliminadas > 0) partes.push(this.app.utils.plural(inversionesEliminadas, 'inversión eliminada', 'inversiones eliminadas'));
             if (serviciosEliminados > 0) partes.push(this.app.utils.plural(serviciosEliminados, 'servicio eliminado', 'servicios eliminados'));
             this.app.utils.postGuardado('importar (combinar)');
             this.app.ui.mostrarToast(`Importado: ${partes.join(', ')}`, 'success');
@@ -273,10 +277,11 @@ export class StorageService {
 
     async limpiarDatos(tipo = 'todo') {
         const mensajes = {
-            todo: '¿Estás seguro de eliminar TODOS los datos? (servicios, facturas, ingresos y categorías)',
-            servicios: '¿Estás seguro de eliminar todos los servicios y sus facturas? Los ingresos y categorías se conservarán.',
+            todo: '¿Estás seguro de eliminar TODOS los datos? (servicios, facturas, ingresos, inversiones y categorías)',
+            servicios: '¿Estás seguro de eliminar todos los servicios y sus facturas? Los ingresos, las inversiones y las categorías se conservarán.',
             facturas: '¿Estás seguro de eliminar todas las facturas de todos los servicios? Los servicios se conservarán vacíos.',
             ingresos: '¿Estás seguro de eliminar todos los ingresos registrados?',
+            inversiones: '¿Estás seguro de eliminar todas las inversiones registradas?',
             categorias: '¿Estás seguro de eliminar todas las categorías?'
         };
 
@@ -285,6 +290,7 @@ export class StorageService {
             servicios: 'Todos los servicios han sido eliminados',
             facturas: 'Todas las facturas han sido eliminadas',
             ingresos: 'Todos los ingresos han sido eliminados',
+            inversiones: 'Todas las inversiones han sido eliminadas',
             categorias: 'Todas las categorías han sido eliminadas'
         };
 
@@ -309,19 +315,19 @@ export class StorageService {
             EstadoApp.servicios = [];
             this.app.categoria.saveCategorias([]);
         } else if (tipo === 'servicios') {
-            // Eliminar todos los servicios excepto el de ingresos
-            EstadoApp.servicios = EstadoApp.servicios.filter(s => s.id === this.app.SERVICIO_INGRESOS_ID);
+            // Eliminar todos los servicios excepto los especiales (ingresos, inversiones)
+            EstadoApp.servicios = EstadoApp.servicios.filter(s => esServicioEspecial(s.id));
         } else if (tipo === 'facturas') {
-            // Vaciar facturas de todos los servicios normales (no ingresos)
+            // Vaciar facturas de todos los servicios normales (no los especiales)
             EstadoApp.servicios = EstadoApp.servicios.map(s => {
-                if (s.id === this.app.SERVICIO_INGRESOS_ID) return s;
+                if (esServicioEspecial(s.id)) return s;
                 return { ...s, facturas: [] };
             });
-        } else if (tipo === 'ingresos') {
-            // Eliminar todas las facturas del servicio de ingresos
-            const servicioIngresos = EstadoApp.servicios.find(s => s.id === this.app.SERVICIO_INGRESOS_ID);
-            if (servicioIngresos) {
-                servicioIngresos.facturas = [];
+        } else if (tipo === 'ingresos' || tipo === 'inversiones') {
+            // Vaciar el servicio especial correspondiente
+            const servicioEspecial = EstadoApp.servicios.find(s => s.id === (tipo === 'ingresos' ? this.app.SERVICIO_INGRESOS_ID : this.app.SERVICIO_INVERSIONES_ID));
+            if (servicioEspecial) {
+                servicioEspecial.facturas = [];
             }
         } else if (tipo === 'categorias') {
             // Limpiar categorías y quitar la categoría asignada a los servicios
@@ -329,7 +335,7 @@ export class StorageService {
             EstadoApp.servicios = EstadoApp.servicios.map(s => ({ ...s, categoria: '' }));
         }
 
-        const etiquetas = { todo: 'todos los datos', servicios: 'servicios', facturas: 'facturas', ingresos: 'ingresos', categorias: 'categorías' };
+        const etiquetas = { todo: 'todos los datos', servicios: 'servicios', facturas: 'facturas', ingresos: 'ingresos', inversiones: 'inversiones', categorias: 'categorías' };
         this.app._postGuardado(`borrar ${etiquetas[tipo] || etiquetas.todo}`);
         this.app.historial_mgr.actualizarBotones();
         // Deshacer devuelve los datos, no la frase ni la conexión

@@ -1,6 +1,9 @@
 import { html, montar } from '../core/html.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { Calculadora } from '../services/calculadora.js';
+import { Inversiones } from '../services/inversiones.js';
+import { TIPOS_INGRESO } from '../services/tipos-ingreso.js';
+import { TIPOS_INVERSION } from '../services/tipos-inversion.js';
 import { Anim } from './animaciones.js';
 import { $ } from '../core/dom.js';
 
@@ -11,6 +14,8 @@ import { $ } from '../core/dom.js';
 export class CalculadorService {
     constructor(app) {
         this.app = app;
+        /** @type {{ titulo: string, tipos: ReadonlyArray<{ id: string, etiqueta: string }> } | null} */
+        this._catalogoTipoActual = null;   // catálogo con el que se armó el campo «Tipo» (para no rearmarlo, y perder lo elegido, en cada cálculo)
     }
 
     // ── Getters de conveniencia ───────────────────────────────
@@ -84,6 +89,34 @@ export class CalculadorService {
     }
 
     // ── Calculador de período ─────────────────────────────────
+    /**
+     * Muestra el campo «Tipo» solo en los servicios que tienen tipos (Ingresos e Inversiones), con las opciones de su catálogo.
+     * Devuelve el tipo elegido ('' = todos, y siempre '' si el servicio no tiene tipos).
+     */
+    _sincronizarCampoTipo(servicioId) {
+        const catalogos = {
+            [this.app.SERVICIO_INGRESOS_ID]: { titulo: 'Tipo de ingreso', tipos: TIPOS_INGRESO },
+            [this.app.SERVICIO_INVERSIONES_ID]: { titulo: 'Tipo de inversión', tipos: TIPOS_INVERSION },
+        };
+        const catalogo = catalogos[servicioId];
+        $('calculador-tipo-campo').classList.toggle('hidden', !catalogo);
+        const select = $('calculador-tipo');
+        if (!catalogo) return '';
+        if (this._catalogoTipoActual?.titulo !== catalogo.titulo) {   // cambió de servicio con tipos: se rearman las opciones y vuelve a «Todos»
+            this._catalogoTipoActual = catalogo;
+            $('calculador-tipo-label').textContent = catalogo.titulo;
+            montar(select, html`<option value="">Todos</option>${catalogo.tipos.map(t => html`<option value="${t.id}">${t.etiqueta}</option>`)}`);
+            select.value = '';
+            $('calculador-tipo-csd')?._customSelect?.refresh();
+        }
+        return select.value;
+    }
+
+    /** Resultados de Inversiones en el período: no son facturas (no hay «Monto Total» ni variación sino capital, interés y rendimiento). */
+    _resultadosInversionesHTML(analisis) {
+        return html`${Inversiones.filasResumen(analisis).map(f => html`<div class="calculador-resultado-item"><span class="calculador-resultado-label">${f.etiqueta}</span><span class="calculador-resultado-valor">${f.texto}</span></div>`)}`;
+    }
+
     calcularPeriodo() {
         const selectServicio = $('calculador-servicio');
         const inputDesde = $('calculador-desde');
@@ -93,9 +126,9 @@ export class CalculadorService {
 
         const servicioId = selectServicio.value;
         const desde = inputDesde.value, hasta = inputHasta.value;
-        const esIngresos = servicioId === this.app.SERVICIO_INGRESOS_ID;
-        $('calculador-tipo-ingreso-campo').classList.toggle('hidden', !esIngresos);
-        const tipoIngreso = esIngresos ? $('calculador-tipo-ingreso').value : '';
+        const esInversiones = servicioId === this.app.SERVICIO_INVERSIONES_ID;
+        const tipoIngreso = this._sincronizarCampoTipo(servicioId);   // el tipo elegido (de ingreso o de inversión)
+        $('btn-reporte-estadisticas').classList.toggle('hidden', esInversiones);   // el reporte de inversiones queda para una próxima versión
         /** @type {string | null} */
         let variacionTexto = '0%';
         /** @type {string | null} */
@@ -109,7 +142,8 @@ export class CalculadorService {
                 Calculadora.analizarPeriodo(servicio, desde, hasta, tipoIngreso));
         }
 
-        const estadoCalculador = { servicioId, desde, hasta, tipoIngreso, totalRegistros, _arsTotal, _usdTotal, variacionTexto, variacionUSDTexto };
+        const analisisInversiones = esInversiones && servicio ? Inversiones.analizarPeriodo(servicio, desde, hasta, tipoIngreso) : null;
+        const estadoCalculador = { servicioId, desde, hasta, tipoIngreso, totalRegistros, _arsTotal, _usdTotal, variacionTexto, variacionUSDTexto, inversiones: analisisInversiones ? JSON.stringify(analisisInversiones) : '' };
         const calculadorCambio = this.app.utils.objetosCambiaron(this.app.ultimoEstadoCalculador, estadoCalculador);
         const _hayARS = _arsTotal !== 0, _hayUSD = _usdTotal !== 0;
         const fmt = (m, mon) => this.app.utils.formatearMoneda(m, mon);
@@ -128,7 +162,7 @@ ${_montoUSDItem}
 ${_promUSDItem}
 ${variacion != null ? html`<div class="calculador-resultado-item"><span class="calculador-resultado-label">Variación</span><span class="calculador-resultado-valor">${variacion}</span></div>` : ''}
 ${_varUSDItem}`;
-        const resultadosHTML = generarResultadosHTML(totalRegistros, variacionTexto);
+        const resultadosHTML = analisisInversiones ? this._resultadosInversionesHTML(analisisInversiones) : generarResultadosHTML(totalRegistros, variacionTexto);
         if (calculadorCambio) {
             Anim.morph(resultadosContainer, resultadosHTML, '.calculador-resultado-valor');
             this.app.ultimoEstadoCalculador = estadoCalculador;

@@ -25,6 +25,7 @@ export class HistorialManager {
         this.actualizarBotones();
     }
 
+    /** @param {string | null} [descripcion] */
     guardarEstado(descripcion = null) {
         this._pila.guardar(this._estadoActual(), descripcion);
         this.actualizarBotones();

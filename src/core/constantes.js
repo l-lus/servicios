@@ -1,5 +1,5 @@
 export const APP_NOMBRE = 'SERVICIOS';
-export const APP_VERSION = 'v261214';
+export const APP_VERSION = 'v261216';
 
 // ============================================================
 // STORAGE KEYS — única fuente de verdad de las claves de localStorage
@@ -17,6 +17,7 @@ export const STORAGE_KEYS = Object.freeze({
     RESUMEN_MOSTRAR_PAGADO: 'resumen-mostrar-pagado',
     BLUR_MONTOS: 'blur-montos',
     INGRESOS_HABILITADO: 'ingresos-habilitado',
+    INVERSIONES_HABILITADO: 'inversiones-habilitado',
     ESTADISTICAS_TIPO: 'estadisticas-tipo',
     ESTADISTICAS_COLAPSADAS: 'estadisticas-collapsed',
     CALENDARIO_ABIERTO: 'calendario-abierto',

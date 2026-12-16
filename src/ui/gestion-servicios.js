@@ -1,3 +1,4 @@
+import { montar } from '../core/html.js';
 import { OrdenTarjetas } from './orden-tarjetas.js';
 import { BienvenidaModal } from './bienvenida-modal.js';
 import { CalendarioVista } from './calendario-vista.js';
@@ -19,7 +20,7 @@ import { debounce } from '../core/debounce.js';
 import { EstiloCalendario } from '../core/estilo-calendario.js';
 import { EstiloTarjeta } from '../core/estilo-tarjeta.js';
 import { Motion } from '../core/movimiento.js';
-import { SERVICIO_INGRESOS_ID } from '../services/estado-facturas.js';
+import { SERVICIO_INGRESOS_ID, SERVICIO_INVERSIONES_ID, serviciosReales } from '../services/estado-facturas.js';
 import { Anim } from './animaciones.js';
 import { CalculadorService } from './calculador-service.js';
 import { CategoriaService } from './categoria-service.js';
@@ -30,6 +31,7 @@ import { ModalManager } from './gestor-modales.js';
 import { GistService } from './gist-service.js';
 import { HistorialManager } from './historial-manager.js';
 import { IngresoService } from './ingreso-service.js';
+import { InversionService, opcionesTipoInversion } from './inversion-service.js';
 import { InstaladorPWA } from './instalador-pwa.js';
 import { ContextMenuService } from './menu-contextual.js';
 import { PerfilService } from './perfil-service.js';
@@ -124,6 +126,7 @@ export class GestionServicios {
         this.ultimoEstadoResumen = null;
 
         this.SERVICIO_INGRESOS_ID = SERVICIO_INGRESOS_ID;
+        this.SERVICIO_INVERSIONES_ID = SERVICIO_INVERSIONES_ID;
 
         // Tipo de estadística seleccionado
         this.tipoEstadisticaActual = StorageHelper.getItem(STORAGE_KEYS.ESTADISTICAS_TIPO) || 'mensual';
@@ -144,6 +147,26 @@ export class GestionServicios {
         // Servicios auxiliares
         this.factura = new FacturaService(this);
         this.ingreso = new IngresoService(this);
+        this.inversion = new InversionService({
+            mostrarToast: (mensaje, tipo) => this.ui.mostrarToast(mensaje, tipo),
+            toastConDeshacer: (mensaje) => this.toastConDeshacer(mensaje),
+            abrirModal: (id) => this.ui.abrirModal(id),
+            cerrarModal: (id) => this.ui.cerrarModal(id),
+            guardarDatos: () => this.storage.guardarDatos(),
+            guardarEstado: (accion) => this.guardarEstado(accion),
+            render: () => this.vista.renderServicios(),
+            generarId: () => this.utils.generarId(),
+            obtenerFechaLocal: () => this.utils.obtenerFechaLocal(),
+            setMonedaBtn: (hiddenId, btnId, moneda) => this.utils.setMonedaBtn(hiddenId, btnId, moneda),
+            toggleMoneda: (hiddenId, btnId) => this.utils.toggleMoneda(hiddenId, btnId),
+            validarMonto: (monto) => this.factura.validarMonto(monto, false),
+            validarFecha: (fecha) => this.factura.validarFecha(fecha),
+            agruparPorAno: (items) => this.factura.agruparPorAno(items),
+            generarGrupoAno: (ano, items, itemsHTML, etiqueta, index) => this.factura.generarGrupoAno(ano, items, itemsHTML, etiqueta, index),
+            restaurarAnoExpandido: (ano) => this.vista._restaurarAnoExpandido(ano),
+            resaltarItemLista: (lista, id) => this.vista._resaltarItemLista(lista, id),
+            alternarGrupoAno: (header) => this.vista.toggleGrupoAno(header),
+        });
         this.ctx = new ContextMenuService(this);
         this.categoria = new CategoriaService(this);
         this.estadisticas = new EstadisticasService(this);
@@ -203,6 +226,7 @@ export class GestionServicios {
             ocultarTarjeta: () => this.tarjetas.ocultarConAviso('atajos'),
             mostrarToast: (mensaje, tipo) => this.ui.mostrarToast(mensaje, tipo),
         });
+        this.inversion.enlazar();
         HeaderPosicion.iniciar();
         RecargaGesto.bindEventos();
         this.tarjetas.init();
@@ -236,6 +260,11 @@ export class GestionServicios {
         EventosApp.on('config:ingresos', () => {
             this.ui.actualizarIndicadoresConfig();
             this.vista.renderServicios();
+        });
+        EventosApp.on('config:inversiones', () => {
+            this.ui.actualizarIndicadoresConfig();
+            this.vista.renderServicios();
+            this.estadisticas.actualizarSelectServicios();
         });
         EventosApp.on('config:hover-popup', () => this.ui.actualizarIndicadoresConfig());
         EventosApp.on('config:rueda-calendario', () => this.ui.actualizarIndicadoresConfig());
@@ -354,7 +383,7 @@ export class GestionServicios {
 
             // Si hay búsqueda activa, expandir grupos con resultados
             if (this.terminoBusqueda) {
-                EstadoApp.servicios.filter(s => s.id !== this.SERVICIO_INGRESOS_ID).forEach(servicio => {
+                serviciosReales(EstadoApp.servicios).forEach(servicio => {
                     const coincide = normalizarBusqueda(servicio.nombre).includes(this.terminoBusqueda);
                     if (coincide) {
                         // Expandir grupo por categoría
@@ -450,6 +479,12 @@ export class GestionServicios {
 
         // Modal editar ingreso — tipo
         init('editar-ingreso-tipo-csd', 'editar-ingreso-tipo', null);
+
+        // Modales de inversión — tipo (las opciones salen del catálogo; van antes de armar el select personalizado)
+        for (const select of ['inversion-tipo', 'editar-inversion-tipo']) {
+            montar($(select), opcionesTipoInversion());
+            init(`${select}-csd`, select, null);
+        }
     }
 
     // ========================================
@@ -507,6 +542,7 @@ export class GestionServicios {
     // SISTEMA UNDO/REDO
     // ========================================
 
+    /** @param {string | null} [descripcion] */
     guardarEstado(descripcion = null) { this.historial_mgr.guardarEstado(descripcion); this._marcarRenderAnimado(); }
 
     // Toast de éxito con botón "Deshacer". Solo deshace si el historial

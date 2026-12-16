@@ -1,5 +1,5 @@
 import { fechaLocalISO } from '../core/fechas.js';
-import { EstadoFacturas, SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { EstadoFacturas, serviciosReales } from './estado-facturas.js';
 
 // ====================================================================
 // CALENDARIO DE VENCIMIENTOS — arma la grilla de un mes con las facturas de cada día (sin DOM)
@@ -33,7 +33,7 @@ export const CalendarioVencimientos = {
         let facturas = 0, pagadas = 0, pendientes = 0, vencidas = 0;
         const total = { ars: 0, usd: 0 }, pendiente = { ars: 0, usd: 0 };
 
-        servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID).forEach(servicio => {
+        serviciosReales(servicios).forEach(servicio => {
             servicio.facturas.forEach(factura => {
                 const [a, m] = factura.fecha.split('-').map(Number);
                 if (a !== anio || m - 1 !== mes) return;

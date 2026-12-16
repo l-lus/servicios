@@ -69,6 +69,7 @@ export class UIManager {
             btn.setAttribute('aria-pressed', String(Boolean(activo)));
         };
         setToggle('menu-toggle-ingresos', this.ingresosHabilitado());
+        setToggle('menu-toggle-inversiones', this.inversionesHabilitado());
         setToggle('menu-toggle-blur', this.app.blurHabilitado);
         setToggle('menu-toggle-hover-popup', Preferencias.HOVER_POPUP.get());
         setToggle('menu-toggle-rueda-calendario', Preferencias.RUEDA_CALENDARIO.get());
@@ -95,6 +96,29 @@ export class UIManager {
         this.app.estadisticas.actualizarSelectServicios();
         const selectServicio = $('calculador-servicio');
         if (!nuevoEstado && selectServicio?.value === this.app.SERVICIO_INGRESOS_ID) {
+            selectServicio.value = '';
+            this.app.calculador.calcularPeriodo();
+        }
+    }
+
+    // ── Inversiones ───────────────────────────────────────────
+    inversionesHabilitado() {
+        return Preferencias.INVERSIONES_HABILITADO.get();
+    }
+
+    toggleInversiones() {
+        this.setInversiones(!this.inversionesHabilitado());
+    }
+
+    /** Activa o desactiva el registro de inversiones; los datos se conservan al desactivarlo. */
+    setInversiones(nuevoEstado) {
+        Preferencias.INVERSIONES_HABILITADO.set(nuevoEstado);
+        this.actualizarIndicadoresConfig();
+        this.app.vista.renderServicios();
+        this.mostrarToast(`Registro de inversiones ${nuevoEstado ? 'habilitado' : 'deshabilitado'}`, 'success');
+        this.app.estadisticas.actualizarSelectServicios();
+        const selectServicio = $('calculador-servicio');
+        if (!nuevoEstado && selectServicio?.value === this.app.SERVICIO_INVERSIONES_ID) {
             selectServicio.value = '';
             this.app.calculador.calcularPeriodo();
         }
@@ -166,6 +190,8 @@ export class UIManager {
     actualizarMenuAgregar() {
         const btnRecibo = $('menu-agregar-recibo');
         if (btnRecibo) btnRecibo.classList.toggle('visible', this.ingresosHabilitado());
+        const btnInversion = $('menu-agregar-inversion');
+        if (btnInversion) btnInversion.classList.toggle('visible', this.inversionesHabilitado());
     }
 
     // ── Modal factura rápida ──────────────────────────────────

@@ -100,7 +100,7 @@ export class PilaHistorial {
         this._index = this._stack.length - 1;
     }
 
-    /** Agrega un estado (descarta lo que se podía rehacer) y persiste. */
+    /** Agrega un estado (descarta lo que se podía rehacer) y persiste. @param {any} estado @param {string | null} [descripcion] */
     guardar(estado, descripcion = null) {
         this._push(estado, descripcion);
         this.persistir();

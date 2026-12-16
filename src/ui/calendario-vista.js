@@ -1,4 +1,5 @@
 import { $, delegado, esPunteroFino } from '../core/dom.js';
+import { serviciosReales } from '../services/estado-facturas.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { EventosApp } from '../core/eventos.js';
@@ -146,7 +147,7 @@ export class CalendarioVista {
         this._cerrarHoverPopup();
         if (this._selectorAbierto) { this._cerrarSelector(); return; }
         // Meses con facturas (más el que se está viendo), del más nuevo al más viejo y agrupados por año
-        const claves = new Set(EstadoApp.servicios.flatMap(s => s.id === this.app.SERVICIO_INGRESOS_ID ? [] : s.facturas.map(f => f.fecha.slice(0, 7))));
+        const claves = new Set(serviciosReales(EstadoApp.servicios).flatMap(s => s.facturas.map(f => f.fecha.slice(0, 7))));
         claves.add(`${this.visible.anio}-${String(this.visible.mes + 1).padStart(2, '0')}`);
         const porAnio = new Map();
         [...claves].sort().reverse().forEach(c => {

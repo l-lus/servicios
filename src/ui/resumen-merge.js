@@ -32,12 +32,13 @@ function _cerrar(resultado) {
 }
 
 /** Texto de lo que se pierde al reemplazar ('' si no se pierde nada). */
-export function describirPerdidas({ servicios, facturas, ingresos }) {
+export function describirPerdidas({ servicios, facturas, ingresos, inversiones }) {
     const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
     const partes = [];
     if (servicios > 0) partes.push(plural(servicios, 'servicio', 'servicios'));
     if (facturas > 0) partes.push(plural(facturas, 'factura', 'facturas'));
     if (ingresos > 0) partes.push(plural(ingresos, 'ingreso', 'ingresos'));
+    if (inversiones > 0) partes.push(plural(inversiones, 'inversión', 'inversiones'));
     return partes.length ? `Se perderán ${partes.join(', ')} que solo están en este dispositivo.` : '';
 }
 

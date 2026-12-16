@@ -1,4 +1,4 @@
-import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { SERVICIO_INGRESOS_ID, serviciosReales, sinInversiones } from './estado-facturas.js';
 
 // ====================================================================
 // RESUMEN ANUAL — totales por mes y por categoría de un año (sin DOM)
@@ -12,7 +12,7 @@ export const ResumenAnual = {
     /** Años con facturas (de mayor a menor); si no hay ninguna, el año de `hoy`. */
     aniosDisponibles(servicios, hoy = new Date()) {
         const anios = new Set();
-        servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID).forEach(s => s.facturas.forEach(f => anios.add(anioDe(f.fecha))));
+        serviciosReales(servicios).forEach(s => s.facturas.forEach(f => anios.add(anioDe(f.fecha))));
         return anios.size ? [...anios].sort((a, b) => b - a) : [hoy.getFullYear()];
     },
 
@@ -23,7 +23,7 @@ export const ResumenAnual = {
         const total = { ars: 0, usd: 0 }, pendiente = { ars: 0, usd: 0 }, anterior = { ars: 0, usd: 0 }, ingresos = { ars: 0, usd: 0 };
         let facturas = 0, pagadas = 0;
 
-        servicios.forEach(servicio => {
+        sinInversiones(servicios).forEach(servicio => {
             const esIngresos = servicio.id === SERVICIO_INGRESOS_ID;
             servicio.facturas.forEach(f => {
                 const a = anioDe(f.fecha);

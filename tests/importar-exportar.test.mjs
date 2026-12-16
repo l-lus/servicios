@@ -85,7 +85,7 @@ test('fusionarServicios: agrega servicios y facturas nuevas, actualiza las cambi
         srv(SERVICIO_INGRESOS_ID, [fac('i1'), fac('i2')]),
     ];
     const diff = IE.fusionarServicios(locales, remotos);
-    assert.deepEqual(diff, { serviciosAgregados: 1, facturasAgregadas: 3, facturasActualizadas: 1, ingresosAgregados: 1, facturasEliminadas: 0, ingresosEliminados: 0, serviciosEliminados: 0 });
+    assert.deepEqual(diff, { serviciosAgregados: 1, facturasAgregadas: 3, facturasActualizadas: 1, ingresosAgregados: 1, inversionesAgregadas: 0, inversionesActualizadas: 0, facturasEliminadas: 0, ingresosEliminados: 0, inversionesEliminadas: 0, serviciosEliminados: 0 });
     assert.equal(locales.find(s => s.id === 'luz').facturas.length, 3);
     assert.equal(locales.find(s => s.id === 'luz').facturas[0].pagada, true);
     assert.equal(locales.length, 3);
@@ -148,9 +148,9 @@ test('armarRespaldo: el rango queda afuera del hash', async () => {
 test('contar y perdidasAlReemplazar: lo local que no está en el respaldo', () => {
     const locales = [srv('luz', [fac('a'), fac('b')]), srv('gas', [fac('c')]), srv(SERVICIO_INGRESOS_ID, [fac('i1'), fac('i2')])];
     const remotos = [srv('luz', [fac('a')]), srv(SERVICIO_INGRESOS_ID, [fac('i1')])];
-    assert.deepEqual(IE.contar(locales), { servicios: 2, facturas: 3, ingresos: 2 });
-    assert.deepEqual(IE.perdidasAlReemplazar(locales, remotos), { servicios: 1, facturas: 2, ingresos: 1 });
-    assert.deepEqual(IE.perdidasAlReemplazar(remotos, locales), { servicios: 0, facturas: 0, ingresos: 0 });
+    assert.deepEqual(IE.contar(locales), { servicios: 2, facturas: 3, ingresos: 2, inversiones: 0 });
+    assert.deepEqual(IE.perdidasAlReemplazar(locales, remotos), { servicios: 1, facturas: 2, ingresos: 1, inversiones: 0 });
+    assert.deepEqual(IE.perdidasAlReemplazar(remotos, locales), { servicios: 0, facturas: 0, ingresos: 0, inversiones: 0 });
 });
 
 test('config exportable en respaldos: valida, exporta y detecta cambios de preferencias', async () => {

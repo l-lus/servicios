@@ -253,7 +253,7 @@ export class GistService {
 
             // Un merge simulado para contar diferencias
             const { hayNovedades, perdidas } = this.app.storage.compararConRemoto(data);
-            const hayPerdidas = perdidas.servicios + perdidas.facturas + perdidas.ingresos > 0;
+            const hayPerdidas = perdidas.servicios + perdidas.facturas + perdidas.ingresos + perdidas.inversiones > 0;
             if (!hayNovedades && !hayPerdidas) {
                 this.setPerfil({ gistLastSync: new Date().toISOString() });
                 this.app.mostrarToast('Sin cambios', 'info');
@@ -312,9 +312,12 @@ export class GistService {
             if (diff.facturasAgregadas) chips.push(chip('Facturas nuevas', `+${diff.facturasAgregadas}`));
             if (diff.facturasActualizadas) chips.push(chip('Actualizadas', `${diff.facturasActualizadas}`));
             if (diff.ingresosAgregados) chips.push(chip('Ingresos', `+${diff.ingresosAgregados}`));
+            if (diff.inversionesAgregadas) chips.push(chip('Inversiones', `+${diff.inversionesAgregadas}`));
+            if (diff.inversionesActualizadas) chips.push(chip('Inversiones actualizadas', `${diff.inversionesActualizadas}`));
             if (categoriasNuevas) chips.push(chip('Categorías', `+${categoriasNuevas}`));
             if (diff.facturasEliminadas) chips.push(chip('Facturas eliminadas', `−${diff.facturasEliminadas}`));
             if (diff.ingresosEliminados) chips.push(chip('Ingresos eliminados', `−${diff.ingresosEliminados}`));
+            if (diff.inversionesEliminadas) chips.push(chip('Inversiones eliminadas', `−${diff.inversionesEliminadas}`));
             if (diff.serviciosEliminados) chips.push(chip('Servicios eliminados', `−${diff.serviciosEliminados}`));
             montar(detalle, html`${chips}`);
         }

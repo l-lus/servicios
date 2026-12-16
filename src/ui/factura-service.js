@@ -1,4 +1,5 @@
 import { restaFechas } from '../core/fechas.js';
+import { serviciosReales } from '../services/estado-facturas.js';
 import { html, montar } from '../core/html.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { ModalManager } from './gestor-modales.js';
@@ -62,10 +63,12 @@ export class FacturaService {
             .map(ano => ({ ano, items: porAno[ano], cantidad: porAno[ano].length }));
     }
 
+    /** @param {string | string[]} [tipoLabel] el sustantivo en singular (el plural agrega una «s») o `[singular, plural]` cuando no alcanza con eso */
     generarGrupoAno(ano, items, itemHTML, tipoLabel = 'factura', index = 0) {
         const collapsed = index > 0 ? 'collapsed' : '';
         const cantidad = items.length;
-        const labelPlural = cantidad !== 1 ? `${tipoLabel}s` : tipoLabel;
+        const [singular, varios] = Array.isArray(tipoLabel) ? tipoLabel : [tipoLabel, `${tipoLabel}s`];
+        const labelPlural = cantidad !== 1 ? varios : singular;
         return html`
     <div class="facturas-grupo-ano">
         <div class="facturas-grupo-header" data-action="toggle-grupo-ano">
@@ -136,8 +139,7 @@ export class FacturaService {
         const servicio = this.servicios.find(s => s.id === servicioId);
 
         // Opciones de servicio (para ambos modales)
-        const optsServicios = this.servicios
-            .filter(s => s.id !== this.app.SERVICIO_INGRESOS_ID)
+        const optsServicios = serviciosReales(this.servicios)
             .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
         const optsHTML = html`${optsServicios.map(s =>
             html`<option value="${s.id}" ${s.id === servicioId ? 'selected' : ''}>${s.nombre}</option>`

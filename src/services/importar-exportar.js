@@ -12,8 +12,10 @@ import { FONDOS_SVG } from '../data/fondos.js';
 import { esEnfasisValido, normalizarEnfasis } from '../core/temas.js';
 import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos, sumarTarjetasNuevas } from './orden-cards.js';
-import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { SERVICIO_INGRESOS_ID, SERVICIO_INVERSIONES_ID, serviciosReales, tipoServicioEspecial } from './estado-facturas.js';
 import { TIPOS_INGRESO } from './tipos-ingreso.js';
+import { TIPOS_INVERSION } from './tipos-inversion.js';
+import { CAMPOS_INVERSION } from './inversiones.js';
 import { ATAJOS_POR_DEFECTO, MAX_ATAJOS } from './atajos.js';
 import { Sincronizacion, claveBorrado } from './sincronizacion.js';
 
@@ -22,8 +24,7 @@ import { Sincronizacion, claveBorrado } from './sincronizacion.js';
 // Un solo camino para archivo local y Gist: normalizar → verificar → fusionar/reemplazar.
 // ====================================================================
 const mismaCategoria = (a, b) => a.toLowerCase() === b.toLowerCase();
-const cambioFactura = (a, b) => a.monto !== b.monto || a.fecha !== b.fecha || a.pagada !== b.pagada || a.fechaPago !== b.fechaPago;
-const sinIngresos = servicios => servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID);
+const cambioFactura = (a, b) => a.monto !== b.monto || a.fecha !== b.fecha || a.pagada !== b.pagada || a.fechaPago !== b.fechaPago || CAMPOS_INVERSION.some(k => (a[k] ?? null) !== (b[k] ?? null));
 
 const CLAVE_TARJETAS_VISIBLES = 'tarjetasVisibles';
 const MAX_ITEMS_LISTA_UI = 64;
@@ -125,6 +126,7 @@ export const CONFIG_RESPALDO = [
     _opcion(Preferencias.RUEDA_CALENDARIO, 'rueda del calendario (PC)', () => EventosApp.emit('config:rueda-calendario')),
     _opcion(Preferencias.BLUR_MONTOS, 'privacidad de montos', () => EventosApp.emit('config:blur')),
     _opcion(Preferencias.INGRESOS_HABILITADO, 'registrar ingresos', () => EventosApp.emit('config:ingresos')),
+    _opcion(Preferencias.INVERSIONES_HABILITADO, 'registrar inversiones', () => EventosApp.emit('config:inversiones')),
     _opcion(Preferencias.CALENDARIO_ABIERTO, 'calendario desplegado', () => EventosApp.emit('config:calendario-abierto')),
     {
         clave: STORAGE_KEYS.FONDO_CARD,
@@ -273,7 +275,7 @@ export const ImportarExportar = {
     normalizarDatos(servicios, categorias = [], borrados = undefined) {
         const L = SecurityAndUtils.SECURITY_LIMITS;
         const R = SecurityAndUtils.REGEX_PATTERNS;
-        const TIPOS = ['mensual', 'bimestral', 'semestral', 'anual', ...TIPOS_INGRESO.map(t => t.id)];
+        const TIPOS = ['mensual', 'bimestral', 'semestral', 'anual', ...TIPOS_INGRESO.map(t => t.id), ...TIPOS_INVERSION.map(t => t.id)];
         const MONEDAS = ['ars', 'usd'];
         const esObjeto = o => o !== null && typeof o === 'object' && !Array.isArray(o);
         const fallar = msg => { throw new Error(msg); };
@@ -321,6 +323,18 @@ export const ImportarExportar = {
                 if (f.moneda) limpia.moneda = f.moneda;
                 if (f.conCredito !== undefined) limpia.conCredito = f.conCredito;
                 if (f.modificada !== undefined) limpia.modificada = f.modificada;
+                if (s.id === SERVICIO_INVERSIONES_ID) {   // los campos de una inversión solo se aceptan en su servicio; en cualquier otro se descartan
+                    if (f.inicio != null && !esFechaISO(f.inicio)) fallar(`${dondeF}: fecha de inicio inválida`);
+                    for (const [campo, etiqueta] of [['montoFinal', 'monto a recibir'], ['montoCobrado', 'monto cobrado']]) {
+                        const v = f[campo];
+                        if (v == null) continue;
+                        if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > L.MAX_MONTO) fallar(`${dondeF}: ${etiqueta} inválido`);
+                        limpia[campo] = v;
+                    }
+                    if (f.inicio != null) limpia.inicio = f.inicio;
+                    const entidad = SecurityAndUtils.limpiarTexto(textoOpcional(f.entidad, L.MAX_NOMBRE_LENGTH, `${dondeF}: entidad`), L.MAX_NOMBRE_LENGTH);
+                    if (entidad) limpia.entidad = entidad;
+                }
                 return limpia;
             });
 
@@ -428,28 +442,31 @@ export const ImportarExportar = {
         return { servicios: incluidos, categorias: categorias.filter(c => usadas.has(c.toLowerCase())) };
     },
 
-    /** Cantidades de un conjunto de servicios: { servicios, facturas, ingresos } (los ingresos no cuentan como servicio ni como factura). */
+    /** Cantidades de un conjunto de servicios: { servicios, facturas, ingresos, inversiones } (los ingresos y las inversiones no cuentan como servicio ni como factura). */
     contar(servicios) {
-        const normales = sinIngresos(servicios);
+        const normales = serviciosReales(servicios);
         return {
             servicios: normales.length,
             facturas: normales.reduce((a, s) => a + s.facturas.length, 0),
             ingresos: servicios.find(s => s.id === SERVICIO_INGRESOS_ID)?.facturas.length || 0,
+            inversiones: servicios.find(s => s.id === SERVICIO_INVERSIONES_ID)?.facturas.length || 0,
         };
     },
 
-    /** Lo que hay en `locales` y no en `remotos`, o sea lo que se pierde al reemplazar: { servicios, facturas, ingresos }. */
+    /** Lo que hay en `locales` y no en `remotos`, o sea lo que se pierde al reemplazar: { servicios, facturas, ingresos, inversiones }. */
     perdidasAlReemplazar(locales, remotos) {
-        let servicios = 0, facturas = 0, ingresos = 0;
+        let servicios = 0, facturas = 0, ingresos = 0, inversiones = 0;
         locales.forEach(local => {
             const remoto = remotos.find(r => r.id === local.id);
-            const esIngresos = local.id === SERVICIO_INGRESOS_ID;
-            if (!remoto && !esIngresos) servicios++;
+            const especial = tipoServicioEspecial(local.id);
+            if (!remoto && !especial) servicios++;
             const idsRemotos = new Set((remoto?.facturas || []).map(f => f.id));
             const perdidas = local.facturas.filter(f => !idsRemotos.has(f.id)).length;
-            if (esIngresos) ingresos += perdidas; else facturas += perdidas;
+            if (especial === 'ingresos') ingresos += perdidas;
+            else if (especial === 'inversiones') inversiones += perdidas;
+            else facturas += perdidas;
         });
-        return { servicios, facturas, ingresos };
+        return { servicios, facturas, ingresos, inversiones };
     },
 
     /**
@@ -496,21 +513,24 @@ export const ImportarExportar = {
      *   un servicio borrado que se queda sin facturas también. Una factura modificada después del borrado se conserva.
      */
     fusionarServicios(locales, remotos, borrados = []) {
-        const cuenta = { serviciosAgregados: 0, facturasAgregadas: 0, facturasActualizadas: 0, ingresosAgregados: 0, facturasEliminadas: 0, ingresosEliminados: 0, serviciosEliminados: 0 };
+        const cuenta = { serviciosAgregados: 0, facturasAgregadas: 0, facturasActualizadas: 0, ingresosAgregados: 0, inversionesAgregadas: 0, inversionesActualizadas: 0, facturasEliminadas: 0, ingresosEliminados: 0, inversionesEliminadas: 0, serviciosEliminados: 0 };
         const idx = Sincronizacion.indice(borrados);
         Sincronizacion.sinBorrados(remotos, borrados).forEach(servicioRemoto => {
-            const esIngresos = servicioRemoto.id === SERVICIO_INGRESOS_ID;
+            const especial = tipoServicioEspecial(servicioRemoto.id);
             const servicioLocal = locales.find(s => s.id === servicioRemoto.id);
             if (!servicioLocal) {
                 locales.push(servicioRemoto);
-                if (esIngresos) cuenta.ingresosAgregados += servicioRemoto.facturas.length;
+                if (especial === 'ingresos') cuenta.ingresosAgregados += servicioRemoto.facturas.length;
+                else if (especial === 'inversiones') cuenta.inversionesAgregadas += servicioRemoto.facturas.length;
                 else { cuenta.serviciosAgregados++; cuenta.facturasAgregadas += servicioRemoto.facturas.length; }
             } else {
                 servicioRemoto.facturas.forEach(f => {
                     const idxLocal = servicioLocal.facturas.findIndex(fl => fl.id === f.id);
                     if (idxLocal === -1) {
                         servicioLocal.facturas.push(f);
-                        if (esIngresos) cuenta.ingresosAgregados++; else cuenta.facturasAgregadas++;
+                        if (especial === 'ingresos') cuenta.ingresosAgregados++;
+                        else if (especial === 'inversiones') cuenta.inversionesAgregadas++;
+                        else cuenta.facturasAgregadas++;
                         return;
                     }
                     const local = servicioLocal.facturas[idxLocal];
@@ -518,7 +538,8 @@ export const ImportarExportar = {
                     const remotaGana = (local.modificada || f.modificada) ? (f.modificada || '') > (local.modificada || '') : true;
                     if (remotaGana && cambioFactura(local, f)) {
                         servicioLocal.facturas[idxLocal] = f;
-                        if (!esIngresos) cuenta.facturasActualizadas++;
+                        if (!especial) cuenta.facturasActualizadas++;
+                        else if (especial === 'inversiones') cuenta.inversionesActualizadas++;
                     }
                 });
             }
@@ -526,14 +547,16 @@ export const ImportarExportar = {
         // lo borrado en otro dispositivo que acá sigue estando (aunque lo remoto ya no lo traiga)
         for (let i = locales.length - 1; i >= 0; i--) {
             const servicio = locales[i];
-            const esIngresos = servicio.id === SERVICIO_INGRESOS_ID;
+            const especial = tipoServicioEspecial(servicio.id);
             const vivas = servicio.facturas.filter(f => !Sincronizacion.estaMuerta(idx, servicio.id, f));
             const eliminadas = servicio.facturas.length - vivas.length;
             if (eliminadas) {
                 servicio.facturas = vivas;
-                if (esIngresos) cuenta.ingresosEliminados += eliminadas; else cuenta.facturasEliminadas += eliminadas;
+                if (especial === 'ingresos') cuenta.ingresosEliminados += eliminadas;
+                else if (especial === 'inversiones') cuenta.inversionesEliminadas += eliminadas;
+                else cuenta.facturasEliminadas += eliminadas;
             }
-            if (!esIngresos && !vivas.length && idx.has(claveBorrado(servicio.id))) {
+            if (!especial && !vivas.length && idx.has(claveBorrado(servicio.id))) {
                 locales.splice(i, 1);
                 cuenta.serviciosEliminados++;
             }
@@ -579,12 +602,13 @@ export const ImportarExportar = {
     // ── Textos ────────────────────────────────────────────────
     /** '3 servicios, 10 facturas, 2 ingresos, 1 categoría' (omite lo que es cero). */
     describirContenido(servicios, categorias) {
-        const normales = sinIngresos(servicios);
+        const normales = serviciosReales(servicios);
         const facturas = normales.reduce((a, s) => a + s.facturas.length, 0);
-        const ingresos = servicios.find(s => s.id === SERVICIO_INGRESOS_ID)?.facturas.length || 0;
+        const { ingresos, inversiones } = ImportarExportar.contar(servicios);
         const partes = [plural(normales.length, 'servicio', 'servicios')];
         if (facturas > 0) partes.push(plural(facturas, 'factura', 'facturas'));
         if (ingresos > 0) partes.push(plural(ingresos, 'ingreso', 'ingresos'));
+        if (inversiones > 0) partes.push(plural(inversiones, 'inversión', 'inversiones'));
         if (categorias.length > 0) partes.push(plural(categorias.length, 'categoría', 'categorías'));
         return partes.join(', ');
     },
@@ -594,10 +618,8 @@ export const ImportarExportar = {
         // lo que combinar agregaría no incluye lo que un borrado deja muerto
         const vivos = Sincronizacion.sinBorrados(remotos, borrados);
         const idsLocales = new Set(locales.map(s => s.id));
-        const soloEnRemoto = sinIngresos(vivos).filter(s => !idsLocales.has(s.id));
-        const enAmbos = sinIngresos(vivos).filter(s => idsLocales.has(s.id));
-        const ingRem = vivos.find(s => s.id === SERVICIO_INGRESOS_ID);
-        const ingLoc = locales.find(s => s.id === SERVICIO_INGRESOS_ID);
+        const soloEnRemoto = serviciosReales(vivos).filter(s => !idsLocales.has(s.id));
+        const enAmbos = serviciosReales(vivos).filter(s => idsLocales.has(s.id));
 
         let facturasNuevas = 0;
         enAmbos.forEach(sRem => {
@@ -607,8 +629,13 @@ export const ImportarExportar = {
                 if (!idsLoc.has(f.id)) facturasNuevas++;
             });
         });
-        const idsIngLoc = new Set((ingLoc?.facturas || []).map(f => f.id));
-        const ingresosNuevos = ingRem ? ingRem.facturas.filter(f => !idsIngLoc.has(f.id)).length : 0;
+        // registros de un servicio especial (ingresos, inversiones) que lo remoto trae y lo local no tiene
+        const nuevosDe = id => {
+            const idsLoc = new Set((locales.find(s => s.id === id)?.facturas || []).map(f => f.id));
+            return (vivos.find(s => s.id === id)?.facturas || []).filter(f => !idsLoc.has(f.id)).length;
+        };
+        const ingresosNuevos = nuevosDe(SERVICIO_INGRESOS_ID);
+        const inversionesNuevas = nuevosDe(SERVICIO_INVERSIONES_ID);
         const catsNuevas = ImportarExportar.categoriasNuevas(categoriasActuales, categoriasRemotas);
         const facturasEnNuevos = soloEnRemoto.reduce((a, s) => a + s.facturas.length, 0);
 
@@ -617,6 +644,7 @@ export const ImportarExportar = {
         if (facturasEnNuevos > 0) agregar.push(plural(facturasEnNuevos, 'factura nueva', 'facturas nuevas'));
         if (facturasNuevas > 0) agregar.push(plural(facturasNuevas, 'factura nueva en servicios existentes', 'facturas nuevas en servicios existentes'));
         if (ingresosNuevos > 0) agregar.push(plural(ingresosNuevos, 'ingreso nuevo', 'ingresos nuevos'));
+        if (inversionesNuevas > 0) agregar.push(plural(inversionesNuevas, 'inversión nueva', 'inversiones nuevas'));
         if (catsNuevas.length > 0) agregar.push(plural(catsNuevas.length, 'categoría nueva', 'categorías nuevas'));
 
         const sim = ImportarExportar.simularFusion(locales, remotos, borrados);
@@ -624,14 +652,16 @@ export const ImportarExportar = {
         if (sim.serviciosEliminados > 0) eliminar.push(plural(sim.serviciosEliminados, 'servicio', 'servicios'));
         if (sim.facturasEliminadas > 0) eliminar.push(plural(sim.facturasEliminadas, 'factura', 'facturas'));
         if (sim.ingresosEliminados > 0) eliminar.push(plural(sim.ingresosEliminados, 'ingreso', 'ingresos'));
+        if (sim.inversionesEliminadas > 0) eliminar.push(plural(sim.inversionesEliminadas, 'inversión', 'inversiones'));
 
         const partes = [];
         if (agregar.length > 0) partes.push(`Agrega ${agregar.join(', ')}`);
         if (sim.facturasActualizadas > 0) partes.push(sim.facturasActualizadas === 1 ? 'Se actualiza 1 factura' : `Se actualizan ${sim.facturasActualizadas} facturas`);
+        if (sim.inversionesActualizadas > 0) partes.push(sim.inversionesActualizadas === 1 ? 'Se actualiza 1 inversión' : `Se actualizan ${sim.inversionesActualizadas} inversiones`);
         if (eliminar.length > 0) partes.push(`Elimina ${eliminar.join(', ')} (borrados en el otro dispositivo)`);
 
         const contenido = ImportarExportar.describirContenido(remotos, categoriasRemotas);
-        const hayAlgo = sinIngresos(remotos).length > 0 || categoriasRemotas.length > 0 || !!remotos.find(s => s.id === SERVICIO_INGRESOS_ID)?.facturas.length;
+        const hayAlgo = serviciosReales(remotos).length > 0 || categoriasRemotas.length > 0 || !!remotos.find(s => s.id === SERVICIO_INGRESOS_ID)?.facturas.length;
         return {
             combinar: partes.length > 0 ? partes.join('. ') : 'No modifica nada',
             reemplazar: hayAlgo ? `Carga ${contenido}` : 'No modifica nada',

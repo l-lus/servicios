@@ -1,5 +1,5 @@
 import { parseDate, inicioDeDia } from '../core/fechas.js';
-import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { SERVICIO_INGRESOS_ID, sinInversiones } from './estado-facturas.js';
 import { Calculadora } from './calculadora.js';
 import { etiquetaFiltroIngreso } from './tipos-ingreso.js';
 
@@ -35,7 +35,7 @@ export const ReporteDatos = {
         const nombreMesCorto = new Date(anio, mes, 1).toLocaleDateString('es-AR', { month: 'long' });
         const venceEsteMes = [], pagadasOtroMes = [], ingresos = [];
 
-        servicios.forEach(servicio => {
+        sinInversiones(servicios).forEach(servicio => {
             if (activa && servicio.id !== SERVICIO_INGRESOS_ID && (servicio.categoria || '') !== activa) return;
             servicio.facturas.forEach(factura => {
                 const venc = parseDate(factura.fecha);

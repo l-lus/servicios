@@ -285,12 +285,14 @@
     display: block !important;
 }
 
-/* Menú agregar recibo */
-#menu-agregar-recibo.visible {
+/* Menú agregar: ítems que solo aparecen con su función activa (ingresos, inversiones) */
+#menu-agregar-recibo.visible,
+#menu-agregar-inversion.visible {
     display: flex !important;
 }
 
-#menu-agregar-recibo:not(.visible) {
+#menu-agregar-recibo:not(.visible),
+#menu-agregar-inversion:not(.visible) {
     display: none !important;
 }
 

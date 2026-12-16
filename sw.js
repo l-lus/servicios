@@ -2,7 +2,7 @@
 // así que solo se tocan las cachés que empiezan con CACHE_PREFIX
 // (CACHE_NAME tiene que empezar con ese prefijo).
 const CACHE_PREFIX = 'SERVICIOS-';
-const CACHE_NAME = `${CACHE_PREFIX}v261214.1929`;
+const CACHE_NAME = `${CACHE_PREFIX}v261216.2220`;
 
 const urlsToCache = [
   './',
@@ -33,12 +33,14 @@ const urlsToCache = [
   './src/services/atajos.js',
   './src/services/calculadora.js',
   './src/services/calendario-vencimientos.js',
+  './src/services/catalogo-tipos.js',
   './src/services/cliente-gist.js',
   './src/services/estado-app.js',
   './src/services/estado-facturas.js',
   './src/services/frase-cifrado.js',
   './src/services/gestor-perfiles.js',
   './src/services/importar-exportar.js',
+  './src/services/inversiones.js',
   './src/services/orden-cards.js',
   './src/services/pila-historial.js',
   './src/services/reporte-datos.js',
@@ -50,6 +52,7 @@ const urlsToCache = [
   './src/services/sincronizacion.js',
   './src/services/textos-respaldo.js',
   './src/services/tipos-ingreso.js',
+  './src/services/tipos-inversion.js',
   './src/ui/animaciones.js',
   './src/ui/arrastre.js',
   './src/ui/atajos.js',
@@ -75,6 +78,7 @@ const urlsToCache = [
   './src/ui/iconos-animados.js',
   './src/ui/ingreso-service.js',
   './src/ui/instalador-pwa.js',
+  './src/ui/inversion-service.js',
   './src/ui/listeners-app.js',
   './src/ui/menu-contextual.js',
   './src/ui/orden-tarjetas.js',

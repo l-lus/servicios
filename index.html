@@ -420,16 +420,16 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <div class="calculador-campo hidden" id="calculador-tipo-ingreso-campo">
-                                        <label class="calculador-label">Tipo de ingreso</label>
-                                        <div class="custom-select-wrapper" id="calculador-tipo-ingreso-csd">
+                                    <div class="calculador-campo hidden" id="calculador-tipo-campo">
+                                        <label class="calculador-label" id="calculador-tipo-label">Tipo</label>
+                                        <div class="custom-select-wrapper" id="calculador-tipo-csd">
                                             <div class="custom-select-trigger">
                                                 <span class="csd-label"></span>
                                                 <svg class="csd-arrow"><use href="#icon-csd-arrow"/></svg>
                                             </div>
                                             <div class="custom-select-dropdown"></div>
                                         </div>
-                                        <select id="calculador-tipo-ingreso" class="hidden"></select>
+                                        <select id="calculador-tipo" class="hidden"></select>
                                     </div>
                                     <div class="calculador-campo">
                                         <label class="calculador-label">Desde</label>
@@ -635,6 +635,12 @@
                     <use href="#icon-dollar" />
                 </svg>
                 <span>Nuevo ingreso</span>
+            </div>
+            <div class="menu-item" id="menu-agregar-inversion">
+                <svg class="icon">
+                    <use href="#icon-activity" />
+                </svg>
+                <span>Nueva inversión</span>
             </div>
             <div class="menu-item" id="menu-agregar-calcular">
                 <svg class="icon">
@@ -1605,6 +1611,184 @@
         </div>
     </div>
 
+    <!-- Modal Lista de Inversiones -->
+    <div class="modal" id="modal-inversiones-lista">
+        <div class="modal-content modal-facturas-content">
+            <div class="modal-header modal-facturas-header">
+                <h3>Registro de Inversiones</h3>
+            </div>
+            <div class="facturas-lista custom-scroll" id="lista-inversiones-modal">
+                <!-- Las inversiones se cargarán aquí -->
+            </div>
+            <div class="modal-facturas-footer d-grid grid-cols-2 gap-2">
+                <button type="button" id="btn-modal-inversiones-nuevo">
+                    <svg class="icon">
+                        <use href="#icon-plus" />
+                    </svg>
+                    Inversión
+                </button>
+                <button type="button" id="btn-cerrar-modal-inversiones-lista">
+                    <svg class="icon">
+                        <use href="#icon-cancel" />
+                    </svg>
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nueva Inversión -->
+    <div class="modal" id="modal-agregar-inversion">
+        <div class="modal-content modal-form-content">
+            <div class="modal-facturas-header">
+                <h3>Nueva Inversión</h3>
+            </div>
+            <form id="form-inversion" class="modal-form-body custom-scroll">
+                <div class="form-group">
+                    <label for="inversion-monto">Capital invertido</label>
+                    <div class="d-flex align-items-stretch gap-2">
+                        <button type="button" class="icon-btn" id="btn-inversion-moneda" title="Cambiar moneda">ARS</button>
+                        <input type="hidden" id="inversion-moneda" value="ars">
+                        <input type="number" id="inversion-monto" required placeholder="0,00" step="0.01" min="0" class="flex-1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inversion-tipo">Tipo</label>
+                    <div class="custom-select-wrapper" id="inversion-tipo-csd">
+                        <div class="custom-select-trigger">
+                            <span class="csd-label"></span>
+                            <svg class="csd-arrow"><use href="#icon-csd-arrow"/></svg>
+                        </div>
+                        <div class="custom-select-dropdown"></div>
+                    </div>
+                    <select id="inversion-tipo" class="hidden" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="inversion-entidad">Entidad (opcional)</label>
+                    <input type="text" id="inversion-entidad" placeholder="Ej: Banco, broker" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="inversion-inicio">Inicio (opcional)</label>
+                    <div class="d-flex gap-2">
+                        <input type="date" id="inversion-inicio"  class="flex-1">
+                        <button type="button" class="icon-btn" id="btn-inversion-inicio-hoy" title="Fecha de hoy / Limpiar">
+                            <svg class="icon"><use href="#icon-calendar" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inversion-fecha">Vencimiento</label>
+                    <div class="d-flex gap-2">
+                        <input type="date" id="inversion-fecha" required class="flex-1">
+                        <button type="button" class="icon-btn" id="btn-inversion-fecha-hoy" title="Fecha de hoy / Limpiar">
+                            <svg class="icon"><use href="#icon-calendar" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="inversion-monto-final">Monto a recibir (opcional)</label>
+                    <input type="number" id="inversion-monto-final" placeholder="0,00" step="0.01" min="0">
+                    <p class="frase-nota">Dejalo vacío si no lo sabés, por ejemplo en un plazo fijo UVA.</p>
+                </div>
+            </form>
+            <div class="modal-facturas-footer d-grid grid-cols-2 gap-2">
+                <button type="submit" form="form-inversion">
+                    <svg class="icon"><use href="#icon-save" /></svg> Guardar
+                </button>
+                <button type="button" class="btn-secondary" id="modal-inversion-close">
+                    <svg class="icon"><use href="#icon-cancel" /></svg> Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Inversión -->
+    <div class="modal" id="modal-editar-inversion">
+        <div class="modal-content modal-form-content">
+            <div class="modal-facturas-header">
+                <h3>Editar Inversión</h3>
+            </div>
+            <form id="form-editar-inversion" class="modal-form-body custom-scroll">
+                <div class="form-group">
+                    <label for="editar-inversion-monto">Capital invertido</label>
+                    <div class="d-flex align-items-stretch gap-2">
+                        <button type="button" class="icon-btn" id="btn-editar-inversion-moneda" title="Cambiar moneda">ARS</button>
+                        <input type="hidden" id="editar-inversion-moneda" value="ars">
+                        <input type="number" id="editar-inversion-monto" required placeholder="0,00" step="0.01" min="0" class="flex-1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-tipo">Tipo</label>
+                    <div class="custom-select-wrapper" id="editar-inversion-tipo-csd">
+                        <div class="custom-select-trigger">
+                            <span class="csd-label"></span>
+                            <svg class="csd-arrow"><use href="#icon-csd-arrow"/></svg>
+                        </div>
+                        <div class="custom-select-dropdown"></div>
+                    </div>
+                    <select id="editar-inversion-tipo" class="hidden" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-entidad">Entidad (opcional)</label>
+                    <input type="text" id="editar-inversion-entidad" placeholder="Ej: Banco, broker" maxlength="30">
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-inicio">Inicio (opcional)</label>
+                    <div class="d-flex gap-2">
+                        <input type="date" id="editar-inversion-inicio"  class="flex-1">
+                        <button type="button" class="icon-btn" id="btn-editar-inversion-inicio-hoy" title="Fecha de hoy / Limpiar">
+                            <svg class="icon"><use href="#icon-calendar" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-fecha">Vencimiento</label>
+                    <div class="d-flex gap-2">
+                        <input type="date" id="editar-inversion-fecha" required class="flex-1">
+                        <button type="button" class="icon-btn" id="btn-editar-inversion-fecha-hoy" title="Fecha de hoy / Limpiar">
+                            <svg class="icon"><use href="#icon-calendar" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-monto-final">Monto a recibir (opcional)</label>
+                    <input type="number" id="editar-inversion-monto-final" placeholder="0,00" step="0.01" min="0">
+                    <p class="frase-nota">Dejalo vacío si no lo sabés, por ejemplo en un plazo fijo UVA.</p>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-fecha-cobro">Cobrada</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="date" id="editar-inversion-fecha-cobro" disabled class="flex-1">
+                        <button type="button" class="icon-btn" id="btn-editar-inversion-fecha-cobro-hoy" title="Fecha de hoy / Limpiar">
+                            <svg class="icon"><use href="#icon-calendar" /></svg>
+                        </button>
+                        <button type="button" id="btn-editar-inversion-toggle-cobrada" class="icon-btn" title="Marcar como cobrada/sin cobrar">
+                            <svg class="icon"><use href="#icon-card" /></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editar-inversion-monto-cobrado">Monto cobrado</label>
+                    <input type="number" id="editar-inversion-monto-cobrado" disabled placeholder="Lo que pagó la entidad (opcional)" step="0.01" min="0">
+                    <p class="frase-nota">Capital más interés, tal cual lo cobraste. Con eso se calcula el interés real.</p>
+                </div>
+            </form>
+            <div class="modal-facturas-footer d-grid grid-cols-2 gap-2">
+                <button type="submit" form="form-editar-inversion">
+                    <svg class="icon"><use href="#icon-save" /></svg> Guardar
+                </button>
+                <button type="button" id="btn-eliminar-inversion">
+                    <svg class="icon"><use href="#icon-broom" /></svg> Eliminar
+                </button>
+            </div>
+            <div class="modal-facturas-footer">
+                <button type="button" class="btn-secondary w-100" id="modal-inversion-volver">
+                    <svg class="icon"><use href="#icon-undo" /></svg> Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal de Perfiles -->
     <div class="modal modal-scrollable" id="modal-selector-perfiles" role="dialog" aria-modal="true" aria-labelledby="modal-selector-perfiles-titulo">
         <div class="modal-content">
@@ -1768,6 +1952,11 @@
                                 <span class="settings-list-text"><span>Registrar ingresos</span><span class="settings-list-desc">Compara tus facturas con lo que cobrás</span></span>
                                 <span class="toggle-switch" aria-hidden="true"></span>
                             </button>
+                            <button type="button" id="menu-toggle-inversiones">
+                                <svg class="icon"><use href="#icon-stats" /></svg>
+                                <span class="settings-list-text"><span>Registrar inversiones</span><span class="settings-list-desc">Controlá los vencimientos de plazos fijos y otras inversiones</span></span>
+                                <span class="toggle-switch" aria-hidden="true"></span>
+                            </button>
                             <button type="button" id="menu-categorias">
                                 <svg class="icon"><use href="#icon-categorias" /></svg>
                                 <span class="settings-list-text"><span>Categorías</span><span class="settings-list-desc">Crear y borrar categorías</span></span>
@@ -1827,7 +2016,7 @@
                     <div class="settings-list">
                             <button type="button" id="menu-borrar-todo" class="btn-delete">
                                 <svg class="icon"><use href="#icon-trash" /></svg>
-                                <span class="settings-list-text"><span>Todo</span><span class="settings-list-desc">Servicios, facturas, ingresos y categorías</span></span>
+                                <span class="settings-list-text"><span>Todo</span><span class="settings-list-desc">Servicios, facturas, ingresos, inversiones y categorías</span></span>
                                 
                             </button>
                             <button type="button" id="menu-borrar-servicios" class="btn-delete">
@@ -1843,6 +2032,11 @@
                             <button type="button" id="menu-borrar-ingresos" class="btn-delete">
                                 <svg class="icon"><use href="#icon-trash" /></svg>
                                 <span class="settings-list-text"><span>Ingresos</span><span class="settings-list-desc">Todos los cobros registrados</span></span>
+                                
+                            </button>
+                            <button type="button" id="menu-borrar-inversiones" class="btn-delete">
+                                <svg class="icon"><use href="#icon-trash" /></svg>
+                                <span class="settings-list-text"><span>Inversiones</span><span class="settings-list-desc">Todas las inversiones registradas</span></span>
                                 
                             </button>
                             <button type="button" id="menu-borrar-categorias" class="btn-delete">
@@ -1892,6 +2086,7 @@
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-calculadora">Calculadora</button>
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-estadisticas">Estadísticas</button>
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-ingresos">Ingresos</button>
+                        <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-inversiones">Inversiones</button>
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-perfiles">Perfiles</button>
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-respaldo">Respaldo y sincronización</button>
                         <button type="button" class="ayuda-indice-item" data-target="ayuda-sec-privacidad">Privacidad y ajustes</button>
@@ -1963,11 +2158,19 @@
 <h5>¿Cómo se calcula la variación?</h5>
 <p>Con 2 o 3 registros compara el primero contra el último. Con 4 a 8 compara el promedio de la primera mitad contra el de la segunda. Con 9 o más usa el 30 % de cada extremo (mínimo 3, máximo 6). Con 1 registro muestra «N/A».</p>
 <p>Ejemplo: +15.5 % = aumentó 15.5 % en el período; −8.3 % = disminuyó; 0 % = estable.</p>
-<p>En el servicio <strong>Ingresos</strong> aparece el campo <strong>Tipo de ingreso</strong> para ver todos o solo los regulares, complementarios o por transferencia; el reporte respeta lo elegido. Con «Todos» la variación excluye los ingresos complementarios (bonos, aguinaldos, extras) y muestra «Solo extras» si todos lo son; al elegir un tipo se calcula sobre ese tipo.</p>
+<p>En los servicios <strong>Ingresos</strong> e <strong>Inversiones</strong> aparece el campo <strong>Tipo</strong> para ver todos o solo uno (por ejemplo, regulares o complementarios en Ingresos; plazo fijo o plazo fijo UVA en Inversiones); el reporte de Ingresos respeta lo elegido. Con «Todos» la variación excluye los ingresos complementarios (bonos, aguinaldos, extras) y muestra «Solo extras» si todos lo son; al elegir un tipo se calcula sobre ese tipo.</p>
+                            <p>Con <strong>Inversiones</strong> activadas, las estadísticas mensuales y anuales suman un bloque aparte con las inversiones que vencen (cantidad, capital, interés cobrado y por cobrar); no se mezclan con las facturas ni con el porcentaje del ingreso. En las individuales, el servicio «Inversiones» muestra el mismo resumen del período, filtrable por tipo.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-ingresos">
                             <h4>Ingresos</h4>
                             <p>Activá <strong>Ingresos</strong> en Ajustes para registrar lo que cobrás (regular, complementario o transferencia). Con ingresos activados, las estadísticas muestran qué porcentaje del ingreso representan las facturas del mes.</p>
+                        </section>
+                        <section class="ayuda-seccion" id="ayuda-sec-inversiones">
+                            <h4>Inversiones</h4>
+                            <p>Activá <strong>Registrar inversiones</strong> en Ajustes para controlar los vencimientos de tus plazos fijos y otras inversiones. Aparece un ítem <strong>Inversiones</strong> junto a Ingresos, que muestra la próxima a vencer; tocalo para ver el registro completo, y usá <strong>+ → Nueva inversión</strong> para cargar una.</p>
+                            <p>De cada una guardás el <strong>capital</strong>, el <strong>tipo</strong> (plazo fijo, plazo fijo UVA u otra), la entidad, la fecha de inicio y el <strong>vencimiento</strong>. El <strong>monto a recibir</strong> es opcional: en un plazo fijo UVA no se conoce hasta el final, y mientras tanto figura como «A calcular» y no suma a los intereses estimados.</p>
+                            <p>Al vencer, abrila y activá el botón de cobro: cargás la fecha y el <strong>monto cobrado</strong> (capital más interés) y la app calcula el interés real y el rendimiento. Si después retirás una parte o sumás capital, cargá una inversión nueva. Una inversión que venció sin cobrar se marca en rojo como «Vencida, sin cobrar».</p>
+                            <p>Las inversiones no son gastos: no entran en el resumen del mes, en el calendario ni en el porcentaje del ingreso. Si desactivás la función, los datos se conservan.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-perfiles">
                             <h4>Perfiles</h4>

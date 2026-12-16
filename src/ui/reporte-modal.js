@@ -23,7 +23,7 @@ export class ReporteModal {
             const servicioId = $('calculador-servicio')?.value;
             const servicio = EstadoApp.servicios.find(s => s.id === servicioId);
             if (!servicio) { this.app.ui.mostrarToast('Seleccioná un servicio primero', 'info'); return null; }
-            const tipoIngreso = servicio.id === this.app.SERVICIO_INGRESOS_ID ? ($('calculador-tipo-ingreso')?.value || '') : '';
+            const tipoIngreso = servicio.id === this.app.SERVICIO_INGRESOS_ID ? ($('calculador-tipo')?.value || '') : '';
             return { modo: 'individual', servicio, tipoIngreso, desde: $('calculador-desde')?.value || '', hasta: $('calculador-hasta')?.value || '' };
         }
         const valor = $('select-mes-estadisticas')?.value;

@@ -54,8 +54,10 @@ export class ListenersApp {
         $('menu-borrar-servicios').addEventListener('click', () => this.app.storage.limpiarDatos('servicios'));
         $('menu-borrar-facturas').addEventListener('click', () => this.app.storage.limpiarDatos('facturas'));
         $('menu-borrar-ingresos').addEventListener('click', () => this.app.storage.limpiarDatos('ingresos'));
+        $('menu-borrar-inversiones').addEventListener('click', () => this.app.storage.limpiarDatos('inversiones'));
         $('menu-borrar-categorias').addEventListener('click', () => this.app.storage.limpiarDatos('categorias'));
         $('menu-toggle-ingresos').addEventListener('click', () => this.app.ui.toggleIngresos());
+        $('menu-toggle-inversiones').addEventListener('click', () => this.app.ui.toggleInversiones());
         $('menu-toggle-blur').addEventListener('click', () => this.app.ui.toggleBlur());
         $('menu-toggle-animaciones').addEventListener('click', () => this.app.ui.toggleAnimaciones());
         $('menu-toggle-hover-popup')?.addEventListener('click', () => this.app.ui.toggleHoverPopup());
@@ -79,6 +81,10 @@ export class ListenersApp {
         $('menu-agregar-recibo').addEventListener('click', () => {
             this.app.ui.cerrarMenuAgregar();
             this.app.ingreso.abrirModal(null, true);
+        });
+        $('menu-agregar-inversion').addEventListener('click', () => {
+            this.app.ui.cerrarMenuAgregar();
+            this.app.inversion.abrirModal(null, true);
         });
         $('menu-agregar-calcular').addEventListener('click', () => {
             $('menu-vista-principal').classList.add('hidden-vista');

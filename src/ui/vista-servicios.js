@@ -2,7 +2,8 @@ import { crudo, html, montar } from '../core/html.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
-import { EstadoFacturas } from '../services/estado-facturas.js';
+import { EstadoFacturas, serviciosReales } from '../services/estado-facturas.js';
+import { Inversiones } from '../services/inversiones.js';
 import { Anim } from './animaciones.js';
 import { $, delegado, $$ } from '../core/dom.js';
 // ============================================================
@@ -95,6 +96,7 @@ export class VistaServicios {
     }
 
     calcularEstadoServicio(servicio) {
+        if (servicio.id === this.app.SERVICIO_INVERSIONES_ID) return Inversiones.estadoServicio(servicio);
         return EstadoFacturas.estadoServicio(servicio);
     }
 
@@ -108,7 +110,7 @@ export class VistaServicios {
         const scrollPos = window.scrollY;
 
         // Separar servicios normales del servicio de ingresos
-        const serviciosNormales = EstadoApp.servicios.filter(s => s.id !== this.app.SERVICIO_INGRESOS_ID);
+        const serviciosNormales = serviciosReales(EstadoApp.servicios);
         const servicioIngresos = EstadoApp.servicios.find(s => s.id === this.app.SERVICIO_INGRESOS_ID);
 
         const pintar = (contenido) => {
@@ -117,7 +119,7 @@ export class VistaServicios {
             else fn();
         };
 
-        if (serviciosNormales.length === 0 && !this.app.ui.ingresosHabilitado()) {
+        if (serviciosNormales.length === 0 && !this.app.ui.ingresosHabilitado() && !this.app.ui.inversionesHabilitado()) {
             pintar(html`
                   <div class="empty-state">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -261,21 +263,25 @@ export class VistaServicios {
             });
         }
 
-        // Agregar servicio de ingresos si está habilitado Y (no hay búsqueda O coincide con la búsqueda)
+        // Servicios especiales (ingresos, inversiones): cada uno si está habilitado Y (no hay búsqueda O coincide con la búsqueda)
+        const especiales = [];
         if (this.app.ui.ingresosHabilitado() && (!this.app.terminoBusqueda || 'ingresos'.includes(this.app.terminoBusqueda))) {
             // Crear servicio de ingresos si no existe
             if (!servicioIngresos) {
                 this.app.ingreso.crearServicio();
             }
-
             const ingresos = servicioIngresos || EstadoApp.servicios.find(s => s.id === this.app.SERVICIO_INGRESOS_ID);
-            if (ingresos) {
-                partes.push(html`
+            if (ingresos) especiales.push(ingresos);
+        }
+        if (this.app.ui.inversionesHabilitado() && (!this.app.terminoBusqueda || 'inversiones'.includes(this.app.terminoBusqueda))) {
+            especiales.push(EstadoApp.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID) ?? this.app.inversion.crearServicio());
+        }
+        if (especiales.length) {
+            partes.push(html`
                     <div class="servicios-mosaico">
-                        ${generarItemServicio(ingresos)}
+                        ${especiales.map(generarItemServicio)}
                     </div>
                 `);
-            }
         }
 
         pintar(html`${partes}`);
@@ -284,6 +290,7 @@ export class VistaServicios {
         $$('.servicio-item', lista).forEach(item => {
             const servicioId = item.dataset.id;
             const esIngresos = servicioId === this.app.SERVICIO_INGRESOS_ID;
+            const esInversiones = servicioId === this.app.SERVICIO_INVERSIONES_ID;
 
             item.addEventListener('click', (e) => {
                 // Evitar que se dispare si se hace click en un botón
@@ -291,19 +298,21 @@ export class VistaServicios {
 
                 // Si está en modo calculadora, toggle selección
                 if (this.app.modoCalculadora) {
-                    this.app.calculador.toggleServicio(servicioId);
+                    if (!esInversiones) this.app.calculador.toggleServicio(servicioId);   // un capital invertido no es un gasto para sumar
                     return;
                 }
 
-                if (esIngresos) {
+                if (esInversiones) {
+                    this.app.inversion.abrirModalLista();
+                } else if (esIngresos) {
                     this.app.ingreso.abrirModalLista(servicioId);
                 } else {
                     this.app.factura.abrirModalLista(servicioId);
                 }
             });
 
-            // Menú contextual (solo servicios normales, no ingresos)
-            if (!esIngresos) {
+            // Menú contextual (solo servicios normales, no los especiales)
+            if (!esIngresos && !esInversiones) {
                 item.addEventListener('contextmenu', (e) => {
                     this.app.ctx.abrir(e, servicioId);
                 });

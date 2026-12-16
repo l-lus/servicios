@@ -7,6 +7,17 @@ import { normalizarBusqueda } from '../core/busqueda-texto.js';
 // Todas reciben `hoy` para poder probarse con una fecha fija.
 // ====================================================================
 export const SERVICIO_INGRESOS_ID = 'servicio-ingresos-especial';
+export const SERVICIO_INVERSIONES_ID = 'servicio-inversiones-especial';
+
+// Servicios especiales: no son servicios de facturas (no se pagan ni van en los totales de gastos). Un id que no es de los dos no pasa por ningún prototipo.
+const ESPECIALES = new Map([[SERVICIO_INGRESOS_ID, 'ingresos'], [SERVICIO_INVERSIONES_ID, 'inversiones']]);
+/** 'ingresos' o 'inversiones' si el id es el de un servicio especial; null si es un servicio de facturas. */
+export const tipoServicioEspecial = id => ESPECIALES.get(id) ?? null;
+export const esServicioEspecial = id => ESPECIALES.has(id);
+/** Los servicios de facturas de verdad: sin Ingresos ni Inversiones. */
+export const serviciosReales = servicios => servicios.filter(s => !esServicioEspecial(s.id));
+/** Todo menos Inversiones: para los recorridos que cuentan Ingresos pero no pueden leer un vencimiento de inversión como una factura pendiente. */
+export const sinInversiones = servicios => servicios.filter(s => s.id !== SERVICIO_INVERSIONES_ID);
 
 const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
 
@@ -36,6 +47,17 @@ export const EstadoFacturas = {
         if (dias <= 2) return 'urgente';
         if (dias <= 5) return 'proximo';
         return 'lejano';
+    },
+
+    /** Texto y clase de color de algo que vence en `fechaISO` y sigue sin resolverse (las mismas de la lista y del calendario). */
+    estadoVencimiento(fechaISO, hoy = new Date()) {
+        const dias = diasHasta(fechaISO, hoy);
+        if (dias < 0) return { estado: 'Vencido', claseEstado: 'vencido' };
+        if (dias === 0) return { estado: 'Vence hoy', claseEstado: 'urgente' };
+        if (dias === 1) return { estado: 'Vence mañana', claseEstado: 'urgente' };
+        if (dias <= 2) return { estado: `Vence en ${dias} días`, claseEstado: 'urgente' };
+        if (dias <= 5) return { estado: `Vence en ${dias} días`, claseEstado: 'proximo' };
+        return { estado: `Vence en ${dias} días`, claseEstado: 'lejano' };
     },
 
     /**
@@ -86,13 +108,7 @@ export const EstadoFacturas = {
                 estado = `Pagado ${ultima.fechaPago ? formatearFecha(ultima.fechaPago) : 'Sin fecha'}`;
                 claseEstado = 'pagado';
             } else {
-                const dias = diasHasta(ultima.fecha, hoy);
-                if (dias < 0) { estado = 'Vencido'; claseEstado = 'vencido'; }
-                else if (dias === 0) { estado = 'Vence hoy'; claseEstado = 'urgente'; }
-                else if (dias === 1) { estado = 'Vence mañana'; claseEstado = 'urgente'; }
-                else if (dias <= 2) { estado = `Vence en ${dias} días`; claseEstado = 'urgente'; }
-                else if (dias <= 5) { estado = `Vence en ${dias} días`; claseEstado = 'proximo'; }
-                else { estado = `Vence en ${dias} días`; claseEstado = 'lejano'; }
+                ({ estado, claseEstado } = EstadoFacturas.estadoVencimiento(ultima.fecha, hoy));
             }
         } else if (servicio.facturas && servicio.facturas.length > 0) {
             const anual = _anualVigente(servicio, hoy);
@@ -114,7 +130,7 @@ export const EstadoFacturas = {
     filtrar(servicios, termino) {
         const buscado = normalizarBusqueda(termino || '').trim();
         if (!buscado) return servicios;
-        return servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID && normalizarBusqueda(s.nombre).includes(buscado));
+        return servicios.filter(s => !esServicioEspecial(s.id) && normalizarBusqueda(s.nombre).includes(buscado));
     },
 
     /** Ordena una copia: 'nombre' | 'vencimiento' | 'monto-desc' | 'monto-asc'. */

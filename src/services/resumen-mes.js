@@ -1,5 +1,5 @@
 import { parseDate, inicioDeDia, diasHasta } from '../core/fechas.js';
-import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { SERVICIO_INGRESOS_ID, serviciosReales, sinInversiones } from './estado-facturas.js';
 
 // ====================================================================
 // RESUMEN DEL MES Y ESTADÍSTICAS MENSUALES — cálculo puro (sin DOM)
@@ -17,7 +17,7 @@ export const ResumenMes = {
         let totalFacturasMesActualARS = 0, totalFacturasMesActualUSD = 0;
         let cantidadPagadasVencenEsteMes = 0, cantidadPendientesEsteMes = 0;
 
-        servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID).forEach(servicio => {
+        serviciosReales(servicios).forEach(servicio => {
             servicio.facturas.forEach(factura => {
                 const esDelMesActual = enMes(parseDate(factura.fecha), mesActual, anioActual);
                 const moneda = factura.moneda || 'ars';
@@ -66,7 +66,7 @@ export const ResumenMes = {
         const base = inicioDeDia(hoy);
         const mesActual = base.getMonth(), anioActual = base.getFullYear();
         let prioridad = 5, colorBorde = '';
-        servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID).forEach(servicio => {
+        serviciosReales(servicios).forEach(servicio => {
             servicio.facturas.forEach(factura => {
                 if (!enMes(parseDate(factura.fecha), mesActual, anioActual)) return;
                 if (!factura.pagada) {
@@ -89,7 +89,7 @@ export const ResumenMes = {
         const base = inicioDeDia(hoy);
         const mesActual = base.getMonth(), anioActual = base.getFullYear();
         const vencenEsteMes = [], pagadasOtroMes = [];
-        servicios.filter(s => s.id !== SERVICIO_INGRESOS_ID).forEach(servicio => {
+        serviciosReales(servicios).forEach(servicio => {
             servicio.facturas.forEach(factura => {
                 if (factura.monto < 0) return;
                 const fechaVenc = parseDate(factura.fecha);
@@ -125,7 +125,7 @@ export const ResumenMes = {
         let totalMesARS = 0, totalMesUSD = 0, totalPagadoMesARS = 0, totalPagadoMesUSD = 0;
         let totalIngresosARS = 0, totalIngresosUSD = 0;
 
-        servicios.forEach(servicio => {
+        sinInversiones(servicios).forEach(servicio => {
             if (categoria && servicio.id !== SERVICIO_INGRESOS_ID) {
                 if ((servicio.categoria || '') !== categoria) return;
             }

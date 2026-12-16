@@ -1,6 +1,7 @@
 import { SecurityAndUtils } from '../core/seguridad.js';
 import { esInstanteISO } from '../core/fechas.js';
-import { SERVICIO_INGRESOS_ID } from './estado-facturas.js';
+import { esServicioEspecial } from './estado-facturas.js';
+import { CAMPOS_INVERSION } from './inversiones.js';
 
 // ====================================================================
 // SINCRONIZACIÓN — fecha de modificación por factura y registro de borrados (sin DOM, sin reloj propio)
@@ -22,7 +23,11 @@ const MS_DIA = 24 * 60 * 60 * 1000;
 export const claveBorrado = (servicio, id = null) => `${servicio}/${id ?? ''}`;
 
 /** Contenido de una factura que cuenta como «cambio» (la propia `modificada` no). @param {any} f */
-const firma = (f) => JSON.stringify([f.monto, f.fecha, f.pagada, f.fechaPago ?? null, f.tipo ?? null, f.moneda ?? null, f.conCredito ?? null]);
+// Los campos de una inversión se suman solo si el registro tiene alguno: así la firma de las facturas de siempre no cambia (y no se marcan todas como modificadas).
+const firma = (f) => {
+    const extras = CAMPOS_INVERSION.map(k => f[k] ?? null);
+    return JSON.stringify([f.monto, f.fecha, f.pagada, f.fechaPago ?? null, f.tipo ?? null, f.moneda ?? null, f.conCredito ?? null, ...(extras.some(x => x !== null) ? extras : [])]);
+};
 
 /** Une dos listas de borrados: gana la fecha más nueva de cada clave. Descarta los vencidos y deja a lo sumo MAX_BORRADOS (los más nuevos). @param {Borrado[]} a @param {Borrado[]} b @param {Date} ahora */
 function _unir(a, b, ahora) {
@@ -87,7 +92,7 @@ export const Sincronizacion = {
     /**
      * Compara `servicios` con la instantánea anterior `base`: a las facturas nuevas o cambiadas les pone `modificada = ahora` (MUTA las facturas),
      * anota como borrado lo que ya no está y quita el registro de lo que volvió a estar (p. ej. al deshacer). Devuelve la lista de borrados al día
-     * y la instantánea nueva. El servicio de ingresos nunca se anota como servicio borrado: se vuelve a crear solo.
+     * y la instantánea nueva. Un servicio especial (ingresos, inversiones) nunca se anota como servicio borrado: se vuelve a crear solo.
      * @param {Instantanea} base @param {any[]} servicios @param {Borrado[]} borrados @param {Date} ahora
      * @returns {{ borrados: Borrado[], base: Instantanea }}
      */
@@ -107,7 +112,7 @@ export const Sincronizacion = {
             nuevos.push({ servicio: clave.slice(0, i), id: clave.slice(i + 1), fecha: instante });
         }
         for (const id of base.servicios) {
-            if (!actual.servicios.has(id) && id !== SERVICIO_INGRESOS_ID) nuevos.push({ servicio: id, id: null, fecha: instante });
+            if (!actual.servicios.has(id) && !esServicioEspecial(id)) nuevos.push({ servicio: id, id: null, fecha: instante });
         }
         const vigentes = _unir(borrados, nuevos, ahora).filter(b =>
             b.id === null ? !actual.servicios.has(b.servicio) : !actual.facturas.has(claveBorrado(b.servicio, b.id)));
@@ -123,7 +128,7 @@ export const Sincronizacion = {
         const idx = Sincronizacion.indice(borrados);
         return servicios
             .map(s => ({ ...s, facturas: s.facturas.filter((/** @type {any} */ f) => !Sincronizacion.estaMuerta(idx, s.id, f)) }))
-            .filter(s => s.facturas.length > 0 || s.id === SERVICIO_INGRESOS_ID || !idx.has(claveBorrado(s.id)));
+            .filter(s => s.facturas.length > 0 || esServicioEspecial(s.id) || !idx.has(claveBorrado(s.id)));
     },
 
     /** ¿Esta factura es anterior a su borrado, o al del servicio entero? (sin `modificada` se considera la más vieja). @param {Map<string, string>} idx @param {string} servicioId @param {any} factura */

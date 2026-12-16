@@ -9,7 +9,9 @@ import { CustomSelect } from './custom-select.js';
 import { TarjetaFondos } from './tarjeta-fondos.js';
 import { VistaPrevia } from './vista-previa.js';
 import { $, $$, selectPorId } from '../core/dom.js';
-import { TIPOS_INGRESO } from '../services/tipos-ingreso.js';
+import { Inversiones } from '../services/inversiones.js';
+import { infoTipoInversion } from '../services/tipos-inversion.js';
+import { serviciosReales, sinInversiones } from '../services/estado-facturas.js';
 
 const MAPA_COLOR_FONDO = {
     'borde-vencido': 'red',
@@ -170,7 +172,8 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
     actualizarEstadisticasAnuales() {
         const cont = $('estadisticas-anual-container');
         if (!cont) return;
-        const anios = ResumenAnual.aniosDisponibles(this.servicios);
+        const servicioInversiones = this.app.ui.inversionesHabilitado() ? this.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID) : undefined;
+        const anios = [...new Set([...ResumenAnual.aniosDisponibles(this.servicios), ...(servicioInversiones ? Inversiones.anios(servicioInversiones) : [])])].sort((a, b) => b - a);
         const anio = anios.includes(this._anioAnual) ? this._anioAnual : anios[0];
         this._anioAnual = anio;
 
@@ -229,8 +232,12 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
             <span class="anual-monto">${fmt(c[medida], medida)}</span>
         </div>`)}
     </div>` : ''}`;
+        const delAnio = servicioInversiones ? Inversiones.deAnio(servicioInversiones, anio) : [];
+        const inversiones = delAnio.length ? html`
+    <div class="anual-subtitulo">Inversiones</div>
+    ${Inversiones.filasResumen(Inversiones.analizar(delAnio), { etiquetaCantidad: 'Inversiones que vencen' }).map(f => item(f.etiqueta, f.texto))}` : '';
         const lista = $('estadisticas-anual-lista');
-        montar(lista, r.facturas === 0 ? html`<span class="text-center-muted d-block sin-facturas-text">Sin facturas en ${anio}</span>` : filas);
+        montar(lista, r.facturas === 0 && !delAnio.length ? html`<span class="text-center-muted d-block sin-facturas-text">Sin facturas en ${anio}</span>` : html`${r.facturas === 0 ? '' : filas}${inversiones}`);
         // La CSP no admite style en línea: el ancho de cada barra se asigna por JS (CSSOM)
         $$('.anual-barra', lista).forEach(b => b.style.setProperty('--barra-w', `${b.dataset.pct}%`));
     }
@@ -252,7 +259,8 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         const { totalMesARS, totalMesUSD, totalPagadoMesARS, totalPagadoMesUSD, cantidadPendientes, cantidadPagadas, cantidadVencidas, cantidadFacturasMes, totalIngresosARS, totalIngresosUSD } =
             ResumenMes.estadisticasMes(this.servicios, { mes: mesSeleccionado, anio: añoSeleccionado, categoria: categoriaActiva });
 
-        const estadoActual = { totalMesARS, totalMesUSD, totalPagadoMesARS, totalPagadoMesUSD, cantidadPendientes, cantidadPagadas, cantidadVencidas, cantidadFacturasMes, totalIngresosARS, totalIngresosUSD, mesSeleccionado, añoSeleccionado, categoriaActiva };
+        const invMes = this._inversionesDelMes(mesSeleccionado, añoSeleccionado, categoriaActiva);
+        const estadoActual = { invMes: invMes ? JSON.stringify(invMes) : '', totalMesARS, totalMesUSD, totalPagadoMesARS, totalPagadoMesUSD, cantidadPendientes, cantidadPagadas, cantidadVencidas, cantidadFacturasMes, totalIngresosARS, totalIngresosUSD, mesSeleccionado, añoSeleccionado, categoriaActiva };
         const estadoCambio = this.app.utils.objetosCambiaron(this.app.ultimoEstadoEstadisticas, estadoActual);
         const fmt = (m, mon) => this.app.utils.formatearMoneda(m, mon);
 
@@ -279,6 +287,7 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
                 }
                 ingresosHTML = html`<div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="ingresos"><span class="estadistica-label">Ingresos</span><span class="estadistica-valor">${ingMontoHTML}</span></div>${ingUSDItem}${porcentajeIngresosHTML}`;
             }
+            const inversionesHTML = invMes ? html`${Inversiones.filasResumen(invMes, { etiquetaCantidad: 'Inversiones que vencen' }).map(f => html`<div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="inversiones"><span class="estadistica-label">${f.etiqueta}</span><span class="estadistica-valor">${f.texto}</span></div>`)}` : '';
             const itemsHTML = html`
     <div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="facturas"><span class="estadistica-label">Monto en facturas</span><span class="estadistica-valor">${montoHTML}</span></div>
     ${montoUSDItem}
@@ -288,7 +297,8 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
     <div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="pendientes"><span class="estadistica-label">Pendientes</span><span class="estadistica-valor">${cantidadPendientes}</span></div>
     <div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="pagadas"><span class="estadistica-label">Pagadas</span><span class="estadistica-valor">${cantidadPagadas}</span></div>
     <div class="calculador-resultado-item" data-action="debug-estadisticas" data-tipo="vencidas"><span class="estadistica-label">Vencidas</span><span class="estadistica-valor">${cantidadVencidas}</span></div>
-    ${ingresosHTML}`;
+    ${ingresosHTML}
+    ${inversionesHTML}`;
             const lista = document.querySelector('#estadisticas-mensual-container .estadisticas-lista');
             if (!lista) return;
             if (estadoCambio) Anim.morph(lista, itemsHTML, '.estadistica-valor');
@@ -325,11 +335,19 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         }
     }
 
+    /** Resumen de las inversiones que vencen en el mes; null si la función está apagada, no hay ninguna ese mes o hay un filtro de categoría (las inversiones no tienen categoría). */
+    _inversionesDelMes(mes, anio, categoria) {
+        if (categoria || !this.app.ui.inversionesHabilitado()) return null;
+        const servicio = this.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID);
+        const delMes = servicio ? Inversiones.deMes(servicio, { mes, anio }) : [];
+        return delMes.length ? Inversiones.analizar(delMes) : null;
+    }
+
     _renderTagsCategoriaEstadisticas() {
         const container = $('estadisticas-categorias-tags');
         if (!container) return;
         const cats = this.app.categoria.getCategorias();
-        const catsUsadas = cats.filter(c => this.servicios.some(s => s.id !== this.app.SERVICIO_INGRESOS_ID && s.categoria === c));
+        const catsUsadas = cats.filter(c => serviciosReales(this.servicios).some(s => s.categoria === c));
         if (catsUsadas.length === 0) { container.replaceChildren(); return; }
         const activa = this.app._estadisticaCategoriaActiva || null;
         const tagsHTML = catsUsadas.map(c => html`<button class="est-cat-tag${c === activa ? ' est-cat-tag--activa' : ''}" data-cat="${c}">${c}</button>`);
@@ -379,8 +397,7 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         const select = $('calculador-servicio');
         if (!select) return;
         const valorActual = select.value;
-        const serviciosActivos = this.servicios
-            .filter(s => s.id !== this.app.SERVICIO_INGRESOS_ID)
+        const serviciosActivos = serviciosReales(this.servicios)
             .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
         const opciones = [html`<option value="">Seleccionar servicio...</option>`];
         serviciosActivos.forEach(s => {
@@ -388,6 +405,9 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         });
         if (this.app.ui.ingresosHabilitado() && this.servicios.find(s => s.id === this.app.SERVICIO_INGRESOS_ID)) {
             opciones.push(html`<option value="${this.app.SERVICIO_INGRESOS_ID}" ${this.app.SERVICIO_INGRESOS_ID === valorActual ? 'selected' : ''}>Ingresos</option>`);
+        }
+        if (this.app.ui.inversionesHabilitado() && this.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID)) {
+            opciones.push(html`<option value="${this.app.SERVICIO_INVERSIONES_ID}" ${this.app.SERVICIO_INVERSIONES_ID === valorActual ? 'selected' : ''}>Inversiones</option>`);
         }
         montar(select, html`${opciones}`);
         const csd = $('calculador-servicio-csd');
@@ -405,11 +425,9 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
         if (csdWrapper && !csdWrapper._customSelect) {
             csdWrapper._customSelect = new CustomSelect(csdWrapper, selectServicio, () => this.app.calculador.calcularPeriodo());
         }
-        const selectTipoIngreso = $('calculador-tipo-ingreso');
-        montar(selectTipoIngreso, html`<option value="">Todos</option>${TIPOS_INGRESO.map(t => html`<option value="${t.id}">${t.etiqueta}</option>`)}`);
-        const csdTipoIngreso = $('calculador-tipo-ingreso-csd');
-        if (csdTipoIngreso && !csdTipoIngreso._customSelect) {
-            csdTipoIngreso._customSelect = new CustomSelect(csdTipoIngreso, selectTipoIngreso, () => this.app.calculador.calcularPeriodo());
+        const csdTipo = $('calculador-tipo-csd');
+        if (csdTipo && !csdTipo._customSelect) {
+            csdTipo._customSelect = new CustomSelect(csdTipo, $('calculador-tipo'), () => this.app.calculador.calcularPeriodo());   // las opciones las arma el calculador según el servicio elegido
         }
         const inputDesde = $('calculador-desde');
         const inputHasta = $('calculador-hasta');
@@ -430,12 +448,12 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
     generarOpcionesMeses(mesSeleccionado, añoSeleccionado) {
         const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
         const mesesConFacturas = new Set();
-        this.servicios.filter(s => s.id !== this.app.SERVICIO_INGRESOS_ID).forEach(servicio => {
-            servicio.facturas.forEach(factura => {
-                const f = this.app.utils.parseDate(factura.fecha);
-                mesesConFacturas.add(`${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`);
-            });
-        });
+        const anotar = factura => {
+            const f = this.app.utils.parseDate(factura.fecha);
+            mesesConFacturas.add(`${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`);
+        };
+        serviciosReales(this.servicios).forEach(servicio => servicio.facturas.forEach(anotar));
+        if (this.app.ui.inversionesHabilitado()) this.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID)?.facturas.forEach(anotar);
         const mesesOrdenados = Array.from(mesesConFacturas).sort((a, b) => b.localeCompare(a));
         if (mesesOrdenados.length === 0) {
             const clave = `${añoSeleccionado}-${String(mesSeleccionado + 1).padStart(2, '0')}`;
@@ -446,6 +464,32 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
             const esSeleccionado = parseInt(año) === añoSeleccionado && parseInt(mes) - 1 === mesSeleccionado;
             return html`<option value="${clave}" ${esSeleccionado ? 'selected' : ''}>${meses[parseInt(mes) - 1]} ${año}</option>`;
         })}`;
+    }
+
+    /** Detalle del mes de las inversiones que vencen (cobradas o no). */
+    _abrirDetalleInversiones(mes, anio) {
+        const servicio = this.servicios.find(s => s.id === this.app.SERVICIO_INVERSIONES_ID);
+        const delMes = servicio ? Inversiones.deMes(servicio, { mes, anio }).sort((a, b) => a.fecha.localeCompare(b.fecha)) : [];
+        const hoy = new Date();
+        $('modal-debug-titulo').textContent = 'Inversiones del mes';
+        montar($('modal-debug-lista'), delMes.length === 0
+            ? html`<span class="text-center-muted d-block sin-facturas-text">Sin inversiones para mostrar</span>`
+            : html`${delMes.map(inv => {
+                const moneda = inv.moneda || 'ars';
+                const { etiqueta, emoji } = infoTipoInversion(inv);
+                const { clase, texto } = Inversiones.estado(inv, hoy);
+                return html`
+    <div class="debug-card">
+        <div class="debug-card-title">${emoji} ${etiqueta}${inv.entidad ? ` · ${inv.entidad}` : ''}</div>
+        <div class="d-flex justify-content-between align-items-center text-muted text-sm">
+            <span>Vence: ${this.app.utils.formatearFecha(inv.fecha)}</span>
+            <span>${this.app.utils.formatearMoneda(inv.monto, moneda)}</span>
+        </div>
+        <div class="text-muted text-sm">${Inversiones.describirRecibir(inv)}</div>
+        <div class="mt-1"><span class="debug-badge ${clase === 'pagado' ? 'debug-badge-success' : 'debug-badge-warning'}">${texto}</span></div>
+    </div>`;
+            })}`);
+        this.app.ui.abrirModal('modal-debug-estadisticas');
     }
 
     abrirDebugEstadisticas(tipo) {
@@ -460,6 +504,8 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
             mesSeleccionado = hoy.getMonth();
             añoSeleccionado = hoy.getFullYear();
         }
+
+        if (tipo === 'inversiones') { this._abrirDetalleInversiones(mesSeleccionado, añoSeleccionado); return; }
 
         const categoriaActiva = this.app._estadisticaCategoriaActiva || null;
         const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
@@ -477,7 +523,7 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
 
         let items = [];
 
-        EstadoApp.servicios.forEach(servicio => {
+        sinInversiones(EstadoApp.servicios).forEach(servicio => {
             if (categoriaActiva && servicio.id !== this.app.SERVICIO_INGRESOS_ID) {
                 if ((servicio.categoria || '') !== categoriaActiva) return;
             }

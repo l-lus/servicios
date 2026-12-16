@@ -555,7 +555,8 @@ test('Ids: todo id que el código busca existe en index.html o lo crea el propio
 test('Helpers: la vibración solo pasa por vibrar() (ui/gestos.js) y las consultas de puntero fino e instalación solo por core/dom.js', () => {
     const reglas = [
         { re: /navigator\.vibrate\(/, permitidos: ['src/ui/gestos.js'], que: 'navigator.vibrate (usar vibrar de ui/gestos.js)' },
-        { re: /matchMedia\(\s*['"]\(hover: hover\)|display-mode: standalone/, permitidos: ['src/core/dom.js'], que: 'consulta de puntero o de PWA (usar esPunteroFino / esPWAInstalada de core/dom.js)' }
+        { re: /matchMedia\(\s*['"]\(hover: hover\)|display-mode: standalone/, permitidos: ['src/core/dom.js'], que: 'consulta de puntero o de PWA (usar esPunteroFino / esPWAInstalada de core/dom.js)' },
+        { re: /\.id\s*!==?\s*(?:this\.app\.)?SERVICIO_(?:INGRESOS|INVERSIONES)_ID/, permitidos: ['src/services/estado-facturas.js', 'src/ui/estadisticas-service.js', 'src/services/resumen-mes.js', 'src/services/reporte-datos.js'], que: 'excluir un servicio especial a mano (usar serviciosReales / esServicioEspecial / sinInversiones de estado-facturas.js)' }
     ];
     const errores = reglas.flatMap(({ re, permitidos, que }) => srcFiles
         .filter(f => !permitidos.includes(f) && re.test(fs.readFileSync(f, 'utf8')))
