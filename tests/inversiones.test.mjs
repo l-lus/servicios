@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Inversiones, CAMPOS_INVERSION } from '../src/services/inversiones.js';
-import { TIPOS_INVERSION, infoTipoInversion, esTipoInversion, filtrarPorTipoInversion, etiquetaFiltroInversion } from '../src/services/tipos-inversion.js';
+import { TIPOS_INVERSION, infoTipoInversion, esTipoInversion, filtrarPorTipoInversion, etiquetaFiltroInversion, datosTipoInversion, nombrePropioInversion, nombresTipoInversion, canonizarTipoNombre, tiposFiltroInversion, limpiarTipoNombre } from '../src/services/tipos-inversion.js';
 import { crearCatalogoTipos } from '../src/services/catalogo-tipos.js';
 import { SERVICIO_INVERSIONES_ID } from '../src/services/estado-facturas.js';
 import { Sincronizacion } from '../src/services/sincronizacion.js';
@@ -163,7 +163,7 @@ test('importar: un respaldo viejo (sin el servicio ni los campos) sigue cargando
 });
 
 test('fusionar: un cambio solo en un campo de inversión (monto a recibir, cobrado, entidad) se detecta y gana lo más nuevo', () => {
-    for (const [campo, valor] of [['montoFinal', 106000], ['montoCobrado', 106000], ['entidad', 'Banco Y'], ['inicio', '2026-11-01']]) {
+    for (const [campo, valor] of [['montoFinal', 106000], ['montoCobrado', 106000], ['entidad', 'Banco Y'], ['inicio', '2026-11-01'], ['tipoNombre', 'Bono CER']]) {
         const local = [servicio([inv('a', '2026-12-15', { modificada: '2026-11-01T10:00:00.000Z' })])];
         const remoto = [servicio([inv('a', '2026-12-15', { modificada: '2026-11-02T10:00:00.000Z', [campo]: valor })])];
         IE.fusionarServicios(local, remoto);
@@ -182,7 +182,7 @@ test('sellarCambios: editar solo un campo de inversión sella la modificación; 
     assert.equal(s.facturas[0].modificada, dia(1).toISOString());
     guardar(2);
     assert.equal(s.facturas[0].modificada, dia(1).toISOString(), 'sin cambios no se vuelve a sellar');
-    const pasos = [['montoFinal', 103000], ['entidad', 'Banco X'], ['montoCobrado', 103500], ['inicio', '2026-11-01'], ['montoFinal', undefined]];
+    const pasos = [['montoFinal', 103000], ['entidad', 'Banco X'], ['montoCobrado', 103500], ['inicio', '2026-11-01'], ['tipoNombre', 'Bono CER'], ['montoFinal', undefined]];
     pasos.forEach(([campo, valor], i) => {
         if (valor === undefined) delete s.facturas[0][campo]; else s.facturas[0][campo] = valor;
         guardar(3 + i);
@@ -262,4 +262,61 @@ test('anios y estadoServicio (la fila de la lista de servicios)', () => {
     assert.equal(e.fechaTexto, '15/12/2026');
     assert.deepEqual(Inversiones.estadoServicio(servicio([]), HOY), { estado: 'Sin inversiones', claseEstado: 'sin-facturas', montoTexto: '-', fechaTexto: '' });
     assert.equal(Inversiones.estadoServicio(servicio([inv('v', '2026-11-01')]), HOY).estado, 'Vencida, sin cobrar');
+});
+
+// ---- «Otra» con nombre propio (tipoNombre): los nombres salen de las propias inversiones ----
+const otra = (id, nombre, extra = {}) => inv(id, '2026-12-15', { tipo: 'otro', ...(nombre === undefined ? {} : { tipoNombre: nombre }), ...extra });
+
+test('nombre propio: solo cuenta con «Otra», se limpia y se muestra como etiqueta', () => {
+    assert.equal(limpiarTipoNombre('  Bono   CER '), 'Bono CER');
+    assert.equal(nombrePropioInversion(otra('a', ' Bono  CER ')), 'Bono CER');
+    assert.equal(nombrePropioInversion(inv('b', '2026-12-15', { tipo: 'plazo-fijo', tipoNombre: 'Bono CER' })), '', 'con otro tipo se ignora');
+    assert.equal(nombrePropioInversion(otra('c')), '');
+    assert.equal(datosTipoInversion(otra('a', 'Bono CER')).etiqueta, 'Bono CER');
+    assert.equal(datosTipoInversion(otra('a', 'Bono CER')).id, 'otro');
+    assert.equal(datosTipoInversion(otra('c')).etiqueta, 'Otra');
+    assert.equal(datosTipoInversion(inv('d', '2026-12-15', { tipo: 'plazo-fijo-uva' })).etiqueta, 'Plazo fijo UVA');
+    assert.equal(datosTipoInversion(inv('e', '2026-12-15', { tipo: 'raro', tipoNombre: 'X' })).etiqueta, 'X', 'un tipo desconocido cuenta como «Otra» y puede llevar nombre');
+});
+
+test('nombres, sugerencias y canonización: una sola grafía por nombre (sin distinguir mayúsculas ni acentos)', () => {
+    const lista = [otra('a', 'Bono CER'), otra('b', 'bono  cer'), otra('c', 'Fondo Común'), otra('d', 'fondo comun'), otra('e'), inv('f', '2026-12-15')];
+    assert.deepEqual(nombresTipoInversion(lista), ['Bono CER', 'Fondo Común']);
+    assert.equal(canonizarTipoNombre(lista, 'BONO cer'), 'Bono CER');
+    assert.equal(canonizarTipoNombre(lista, 'fondo COMUN'), 'Fondo Común');
+    assert.equal(canonizarTipoNombre(lista, '  Caución '), 'Caución', 'uno nuevo se guarda tal cual, sin espacios de más');
+    assert.equal(canonizarTipoNombre(lista, '   '), '');
+    assert.deepEqual(nombresTipoInversion([]), []);
+});
+
+test('filtro: un ítem por nombre propio, «Otra (todas)» agrupa todas las «Otra» y los tipos fijos siguen igual', () => {
+    const lista = [otra('a', 'Bono CER'), otra('b', 'bono cer'), otra('c', 'Fondo Común'), otra('d'), inv('e', '2026-12-15'), inv('f', '2026-12-15', { tipo: 'plazo-fijo-uva' })];
+    const opciones = tiposFiltroInversion(lista);
+    assert.deepEqual(opciones.map(o => o.etiqueta), ['Plazo fijo', 'Plazo fijo UVA', 'Otra (todas)', 'Bono CER', 'Fondo Común']);
+    assert.deepEqual(filtrarPorTipoInversion(lista, opciones.find(o => o.etiqueta === 'Bono CER').id).map(i => i.id), ['a', 'b']);
+    assert.deepEqual(filtrarPorTipoInversion(lista, opciones.find(o => o.etiqueta === 'Fondo Común').id).map(i => i.id), ['c']);
+    assert.deepEqual(filtrarPorTipoInversion(lista, 'otro').map(i => i.id), ['a', 'b', 'c', 'd'], '«Otra (todas)»');
+    assert.deepEqual(filtrarPorTipoInversion(lista, 'plazo-fijo').map(i => i.id), ['e']);
+    assert.equal(filtrarPorTipoInversion(lista, '').length, 6);
+    assert.equal(filtrarPorTipoInversion(lista, 'otro:inexistente').length, 0);
+    assert.deepEqual(tiposFiltroInversion([inv('e', '2026-12-15')]).map(o => o.etiqueta), ['Plazo fijo', 'Plazo fijo UVA', 'Otra'], 'sin nombres propios, «Otra» a secas');
+});
+
+test('Inversiones.filtrar y analizarPeriodo aceptan el filtro por nombre propio', () => {
+    const s = servicio([otra('a', 'Bono CER', { montoFinal: 110000 }), otra('b', 'Fondo Común'), inv('c', '2026-12-15')]);
+    const id = tiposFiltroInversion(s.facturas).find(o => o.etiqueta === 'Bono CER').id;
+    assert.deepEqual(Inversiones.filtrar(s, { tipo: id }).map(i => i.id), ['a']);
+    const r = Inversiones.analizarPeriodo(s, '', '', id);
+    assert.equal(r.cantidad, 1);
+    assert.equal(r.interesEstimado.ars, 10000);
+});
+
+test('importar: el nombre propio se limpia, se valida y solo se acepta en inversiones', () => {
+    const [f] = normalizar([otra('a', '  Bono   CER ')]);
+    assert.equal(f.tipoNombre, 'Bono CER');
+    const [g] = normalizar([otra('b')]);
+    assert.equal('tipoNombre' in g, false);
+    rota([otra('a', 'x'.repeat(500))], /nombre del tipo/);
+    const r = IE.normalizarDatos([{ id: 'luz', nombre: 'Luz', categoria: '', facturas: [{ id: 'f', monto: 5, fecha: '2026-11-10', pagada: false, fechaPago: null, tipoNombre: 'X' }] }]);
+    assert.equal('tipoNombre' in r.servicios[0].facturas[0], false);
 });

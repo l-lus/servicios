@@ -10,7 +10,7 @@ import { TarjetaFondos } from './tarjeta-fondos.js';
 import { VistaPrevia } from './vista-previa.js';
 import { $, $$, selectPorId } from '../core/dom.js';
 import { Inversiones } from '../services/inversiones.js';
-import { infoTipoInversion } from '../services/tipos-inversion.js';
+import { datosTipoInversion } from '../services/tipos-inversion.js';
 import { serviciosReales, sinInversiones } from '../services/estado-facturas.js';
 
 const MAPA_COLOR_FONDO = {
@@ -476,7 +476,7 @@ ${(hayARS && hayUSD) ? valorMostrar : html`<div class="resumen-valor">${valorMos
             ? html`<span class="text-center-muted d-block sin-facturas-text">Sin inversiones para mostrar</span>`
             : html`${delMes.map(inv => {
                 const moneda = inv.moneda || 'ars';
-                const { etiqueta, emoji } = infoTipoInversion(inv);
+                const { etiqueta, emoji } = datosTipoInversion(inv);
                 const { clase, texto } = Inversiones.estado(inv, hoy);
                 return html`
     <div class="debug-card">

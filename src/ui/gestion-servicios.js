@@ -483,7 +483,7 @@ export class GestionServicios {
         // Modales de inversión — tipo (las opciones salen del catálogo; van antes de armar el select personalizado)
         for (const select of ['inversion-tipo', 'editar-inversion-tipo']) {
             montar($(select), opcionesTipoInversion());
-            init(`${select}-csd`, select, null);
+            init(`${select}-csd`, select, () => this.inversion.alternarTipoNombre(select.replace(/-tipo$/, '')));
         }
     }
 

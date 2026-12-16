@@ -14,7 +14,7 @@ import { EventosApp } from '../core/eventos.js';
 import { normalizarOrdenCards, leerLayout, columnasDesdeOrden, tamanosDeColumnas, esTamanosColumnasValidos, sumarTarjetasNuevas } from './orden-cards.js';
 import { SERVICIO_INGRESOS_ID, SERVICIO_INVERSIONES_ID, serviciosReales, tipoServicioEspecial } from './estado-facturas.js';
 import { TIPOS_INGRESO } from './tipos-ingreso.js';
-import { TIPOS_INVERSION } from './tipos-inversion.js';
+import { TIPOS_INVERSION, limpiarTipoNombre } from './tipos-inversion.js';
 import { CAMPOS_INVERSION } from './inversiones.js';
 import { ATAJOS_POR_DEFECTO, MAX_ATAJOS } from './atajos.js';
 import { Sincronizacion, claveBorrado } from './sincronizacion.js';
@@ -334,6 +334,8 @@ export const ImportarExportar = {
                     if (f.inicio != null) limpia.inicio = f.inicio;
                     const entidad = SecurityAndUtils.limpiarTexto(textoOpcional(f.entidad, L.MAX_NOMBRE_LENGTH, `${dondeF}: entidad`), L.MAX_NOMBRE_LENGTH);
                     if (entidad) limpia.entidad = entidad;
+                    const tipoNombre = limpiarTipoNombre(SecurityAndUtils.limpiarTexto(textoOpcional(f.tipoNombre, L.MAX_NOMBRE_LENGTH, `${dondeF}: nombre del tipo`), L.MAX_NOMBRE_LENGTH));
+                    if (tipoNombre) limpia.tipoNombre = tipoNombre;
                 }
                 return limpia;
             });

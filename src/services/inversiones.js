@@ -9,8 +9,8 @@ import { filtrarPorTipoInversion } from './tipos-inversion.js';
 //   inicio?, entidad?, montoFinal? (estimado a recibir; en un plazo fijo UVA no se conoce), montoCobrado? (lo realmente cobrado).
 // Todas reciben `hoy` para poder probarse con una fecha fija.
 // ====================================================================
-/** Campos propios de una inversión dentro de su registro (además de monto, fecha, moneda, tipo, pagada y fechaPago). Sincronización e importación los tratan como parte del registro. */
-export const CAMPOS_INVERSION = Object.freeze(['inicio', 'entidad', 'montoFinal', 'montoCobrado']);
+/** Campos propios de una inversión dentro de su registro (además de monto, fecha, moneda, tipo, pagada y fechaPago); `tipoNombre` es el nombre propio de una inversión «Otra». Sincronización e importación los tratan como parte del registro. */
+export const CAMPOS_INVERSION = Object.freeze(['inicio', 'entidad', 'montoFinal', 'montoCobrado', 'tipoNombre']);
 
 const monedaDe = inv => (inv.moneda === 'usd' ? 'usd' : 'ars');
 const dato = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);

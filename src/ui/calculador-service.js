@@ -3,7 +3,7 @@ import { EstadoApp } from '../services/estado-app.js';
 import { Calculadora } from '../services/calculadora.js';
 import { Inversiones } from '../services/inversiones.js';
 import { TIPOS_INGRESO } from '../services/tipos-ingreso.js';
-import { TIPOS_INVERSION } from '../services/tipos-inversion.js';
+import { tiposFiltroInversion } from '../services/tipos-inversion.js';
 import { Anim } from './animaciones.js';
 import { $ } from '../core/dom.js';
 
@@ -14,7 +14,7 @@ import { $ } from '../core/dom.js';
 export class CalculadorService {
     constructor(app) {
         this.app = app;
-        /** @type {{ titulo: string, tipos: ReadonlyArray<{ id: string, etiqueta: string }> } | null} */
+        /** @type {{ titulo: string, firma: string } | null} */
         this._catalogoTipoActual = null;   // catálogo con el que se armó el campo «Tipo» (para no rearmarlo, y perder lo elegido, en cada cálculo)
     }
 
@@ -90,23 +90,26 @@ export class CalculadorService {
 
     // ── Calculador de período ─────────────────────────────────
     /**
-     * Muestra el campo «Tipo» solo en los servicios que tienen tipos (Ingresos e Inversiones), con las opciones de su catálogo.
+     * Muestra el campo «Tipo» solo en los servicios que tienen tipos (Ingresos e Inversiones). Las opciones de Inversiones salen de los datos:
+     * los tipos del catálogo y un ítem por cada nombre propio que tenga alguna inversión «Otra».
      * Devuelve el tipo elegido ('' = todos, y siempre '' si el servicio no tiene tipos).
      */
     _sincronizarCampoTipo(servicioId) {
-        const catalogos = {
-            [this.app.SERVICIO_INGRESOS_ID]: { titulo: 'Tipo de ingreso', tipos: TIPOS_INGRESO },
-            [this.app.SERVICIO_INVERSIONES_ID]: { titulo: 'Tipo de inversión', tipos: TIPOS_INVERSION },
-        };
-        const catalogo = catalogos[servicioId];
-        $('calculador-tipo-campo').classList.toggle('hidden', !catalogo);
+        const esIngresos = servicioId === this.app.SERVICIO_INGRESOS_ID;
+        const esInversiones = servicioId === this.app.SERVICIO_INVERSIONES_ID;
+        $('calculador-tipo-campo').classList.toggle('hidden', !esIngresos && !esInversiones);
         const select = $('calculador-tipo');
-        if (!catalogo) return '';
-        if (this._catalogoTipoActual?.titulo !== catalogo.titulo) {   // cambió de servicio con tipos: se rearman las opciones y vuelve a «Todos»
-            this._catalogoTipoActual = catalogo;
-            $('calculador-tipo-label').textContent = catalogo.titulo;
-            montar(select, html`<option value="">Todos</option>${catalogo.tipos.map(t => html`<option value="${t.id}">${t.etiqueta}</option>`)}`);
-            select.value = '';
+        if (!esIngresos && !esInversiones) return '';
+        const titulo = esIngresos ? 'Tipo de ingreso' : 'Tipo de inversión';
+        const tipos = esIngresos ? TIPOS_INGRESO : tiposFiltroInversion(this.servicios.find(s => s.id === servicioId)?.facturas ?? []);
+        const firma = tipos.map(t => `${t.id}=${t.etiqueta}`).join('|');
+        const actual = this._catalogoTipoActual;
+        if (actual?.titulo !== titulo || actual.firma !== firma) {   // otro servicio con tipos, o cambiaron las opciones: se rearma y se conserva lo elegido si sigue existiendo
+            const previo = actual?.titulo === titulo ? select.value : '';
+            this._catalogoTipoActual = { titulo, firma };
+            $('calculador-tipo-label').textContent = titulo;
+            montar(select, html`<option value="">Todos</option>${tipos.map(t => html`<option value="${t.id}">${t.etiqueta}</option>`)}`);
+            select.value = tipos.some(t => t.id === previo) ? previo : '';
             $('calculador-tipo-csd')?._customSelect?.refresh();
         }
         return select.value;

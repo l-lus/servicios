@@ -5,7 +5,7 @@ import { SecurityAndUtils } from '../core/seguridad.js';
 import { EstadoApp } from '../services/estado-app.js';
 import { SERVICIO_INVERSIONES_ID } from '../services/estado-facturas.js';
 import { Inversiones, CAMPOS_INVERSION } from '../services/inversiones.js';
-import { TIPOS_INVERSION, TIPO_INVERSION_POR_DEFECTO, infoTipoInversion } from '../services/tipos-inversion.js';
+import { TIPOS_INVERSION, TIPO_INVERSION_POR_DEFECTO, TIPO_INVERSION_OTRO, infoTipoInversion, datosTipoInversion, nombrePropioInversion, nombresTipoInversion, canonizarTipoNombre } from '../services/tipos-inversion.js';
 
 // ============================================================
 // INVERSIÓN SERVICE — registro de inversiones: lista, alta, edición, cobro y baja.
@@ -91,7 +91,7 @@ export class InversionService {
     }
 
     _filaHTML(inv, hoy) {
-        const { etiqueta, emoji } = infoTipoInversion(inv);
+        const { etiqueta, emoji } = datosTipoInversion(inv);
         const moneda = inv.moneda === 'usd' ? 'usd' : 'ars';
         const { clase, texto } = Inversiones.estado(inv, hoy);
         return html`
@@ -121,14 +121,27 @@ export class InversionService {
         if (inversionId) {
             const inv = this.servicio?.facturas.find(f => f.id === inversionId);
             if (inv) this._llenarEdicion(inv);
+            this._actualizarSugerencias();
             this.d.abrirModal('modal-editar-inversion');
         } else {
             formulario('form-inversion').reset();
             this.d.setMonedaBtn('inversion-moneda', 'btn-inversion-moneda', 'ars');
             this._fijarTipo('inversion-tipo', TIPO_INVERSION_POR_DEFECTO);
+            this.alternarTipoNombre('inversion');
             $('inversion-inicio').value = this.d.obtenerFechaLocal();
+            this._actualizarSugerencias();
             this.d.abrirModal('modal-agregar-inversion');
         }
+    }
+
+    /** El campo «¿Cuál?» (nombre propio del tipo) solo se muestra con el tipo «Otra». `prefijo`: 'inversion' (alta) o 'editar-inversion'. */
+    alternarTipoNombre(prefijo) {
+        $(`${prefijo}-tipo-nombre-grupo`).classList.toggle('hidden', $(`${prefijo}-tipo`).value !== TIPO_INVERSION_OTRO);
+    }
+
+    /** Sugerencias del campo «¿Cuál?»: los nombres que ya usaste en otras inversiones. */
+    _actualizarSugerencias() {
+        montar($('tipos-inversion-sugeridos'), html`${nombresTipoInversion(this.servicio?.facturas ?? []).map(n => html`<option value="${n}"></option>`)}`);
     }
 
     _fijarTipo(selectId, tipo) {
@@ -140,6 +153,8 @@ export class InversionService {
         $('editar-inversion-monto').value = String(inv.monto);
         this.d.setMonedaBtn('editar-inversion-moneda', 'btn-editar-inversion-moneda', inv.moneda || 'ars');
         this._fijarTipo('editar-inversion-tipo', infoTipoInversion(inv).id);
+        $('editar-inversion-tipo-nombre').value = nombrePropioInversion(inv);
+        this.alternarTipoNombre('editar-inversion');
         $('editar-inversion-entidad').value = inv.entidad || '';
         $('editar-inversion-inicio').value = inv.inicio || '';
         $('editar-inversion-fecha').value = inv.fecha;
@@ -201,9 +216,12 @@ export class InversionService {
 
         const servicio = this.servicio ?? this.crearServicio();
         const anterior = this.actual ? servicio.facturas.find(f => f.id === this.actual) : null;
+        // el nombre propio solo vale con «Otra»; si ya existe con otras mayúsculas o acentos (en otra inversión), se usa esa grafía
+        const tipoNombre = tipo === TIPO_INVERSION_OTRO ? canonizarTipoNombre(servicio.facturas.filter(f => f !== anterior), $(`${p}-tipo-nombre`).value) : '';
         const registro = { ...(anterior ?? { id: this.d.generarId() }), monto, moneda, tipo, fecha, pagada: cobrada, fechaPago: cobrada ? fechaCobro : null };
         fijarOpcional(registro, 'inicio', inicio);
         fijarOpcional(registro, 'entidad', entidad);
+        fijarOpcional(registro, 'tipoNombre', tipoNombre);
         fijarOpcional(registro, 'montoFinal', montoFinal);
         fijarOpcional(registro, 'montoCobrado', montoCobrado);
 

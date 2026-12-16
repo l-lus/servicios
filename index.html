@@ -1663,6 +1663,12 @@
                     </div>
                     <select id="inversion-tipo" class="hidden" required></select>
                 </div>
+                <div class="form-group hidden" id="inversion-tipo-nombre-grupo">
+                    <label for="inversion-tipo-nombre">¿Cuál?</label>
+                    <input type="text" id="inversion-tipo-nombre" list="tipos-inversion-sugeridos" placeholder="Ej: Bono CER, FCI Money Market" maxlength="30" autocomplete="off">
+                    <p class="frase-nota">Opcional. Los nombres que uses quedan como sugerencia y como filtro en las estadísticas.</p>
+                </div>
+                <datalist id="tipos-inversion-sugeridos"></datalist>
                 <div class="form-group">
                     <label for="inversion-entidad">Entidad (opcional)</label>
                     <input type="text" id="inversion-entidad" placeholder="Ej: Banco, broker" maxlength="30">
@@ -1727,6 +1733,11 @@
                         <div class="custom-select-dropdown"></div>
                     </div>
                     <select id="editar-inversion-tipo" class="hidden" required></select>
+                </div>
+                <div class="form-group hidden" id="editar-inversion-tipo-nombre-grupo">
+                    <label for="editar-inversion-tipo-nombre">¿Cuál?</label>
+                    <input type="text" id="editar-inversion-tipo-nombre" list="tipos-inversion-sugeridos" placeholder="Ej: Bono CER, FCI Money Market" maxlength="30" autocomplete="off">
+                    <p class="frase-nota">Opcional. Los nombres que uses quedan como sugerencia y como filtro en las estadísticas.</p>
                 </div>
                 <div class="form-group">
                     <label for="editar-inversion-entidad">Entidad (opcional)</label>
@@ -2158,7 +2169,7 @@
 <h5>¿Cómo se calcula la variación?</h5>
 <p>Con 2 o 3 registros compara el primero contra el último. Con 4 a 8 compara el promedio de la primera mitad contra el de la segunda. Con 9 o más usa el 30 % de cada extremo (mínimo 3, máximo 6). Con 1 registro muestra «N/A».</p>
 <p>Ejemplo: +15.5 % = aumentó 15.5 % en el período; −8.3 % = disminuyó; 0 % = estable.</p>
-<p>En los servicios <strong>Ingresos</strong> e <strong>Inversiones</strong> aparece el campo <strong>Tipo</strong> para ver todos o solo uno (por ejemplo, regulares o complementarios en Ingresos; plazo fijo o plazo fijo UVA en Inversiones); el reporte de Ingresos respeta lo elegido. Con «Todos» la variación excluye los ingresos complementarios (bonos, aguinaldos, extras) y muestra «Solo extras» si todos lo son; al elegir un tipo se calcula sobre ese tipo.</p>
+<p>En los servicios <strong>Ingresos</strong> e <strong>Inversiones</strong> aparece el campo <strong>Tipo</strong> para ver todos o solo uno (por ejemplo, regulares o complementarios en Ingresos; plazo fijo, plazo fijo UVA o un nombre propio en Inversiones); el reporte de Ingresos respeta lo elegido. Con «Todos» la variación excluye los ingresos complementarios (bonos, aguinaldos, extras) y muestra «Solo extras» si todos lo son; al elegir un tipo se calcula sobre ese tipo.</p>
                             <p>Con <strong>Inversiones</strong> activadas, las estadísticas mensuales y anuales suman un bloque aparte con las inversiones que vencen (cantidad, capital, interés cobrado y por cobrar); no se mezclan con las facturas ni con el porcentaje del ingreso. En las individuales, el servicio «Inversiones» muestra el mismo resumen del período, filtrable por tipo.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-ingresos">
@@ -2169,6 +2180,7 @@
                             <h4>Inversiones</h4>
                             <p>Activá <strong>Registrar inversiones</strong> en Ajustes para controlar los vencimientos de tus plazos fijos y otras inversiones. Aparece un ítem <strong>Inversiones</strong> junto a Ingresos, que muestra la próxima a vencer; tocalo para ver el registro completo, y usá <strong>+ → Nueva inversión</strong> para cargar una.</p>
                             <p>De cada una guardás el <strong>capital</strong>, el <strong>tipo</strong> (plazo fijo, plazo fijo UVA u otra), la entidad, la fecha de inicio y el <strong>vencimiento</strong>. El <strong>monto a recibir</strong> es opcional: en un plazo fijo UVA no se conoce hasta el final, y mientras tanto figura como «A calcular» y no suma a los intereses estimados.</p>
+                            <p>Si ninguno de los tipos te sirve, elegí <strong>Otra</strong>: aparece el campo <strong>¿Cuál?</strong> para escribir el nombre (por ejemplo «Bono CER» o «FCI Money Market»). Los nombres que uses quedan como sugerencia al cargar la próxima y como ítem del filtro <strong>Tipo</strong> de las estadísticas; «Otra (todas)» junta todas las de ese tipo. No hay una lista para administrar: un nombre desaparece del filtro cuando ya no lo usa ninguna inversión.</p>
                             <p>Al vencer, abrila y activá el botón de cobro: cargás la fecha y el <strong>monto cobrado</strong> (capital más interés) y la app calcula el interés real y el rendimiento. Si después retirás una parte o sumás capital, cargá una inversión nueva. Una inversión que venció sin cobrar se marca en rojo como «Vencida, sin cobrar».</p>
                             <p>Las inversiones no son gastos: no entran en el resumen del mes, en el calendario ni en el porcentaje del ingreso. Si desactivás la función, los datos se conservan.</p>
                         </section>
