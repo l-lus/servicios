@@ -54,7 +54,7 @@ test('construirMes: facturas por día, clase más urgente, totales y resumen', (
     assert.equal(dia(1).clase, '');
     assert.deepEqual(m.resumen, {
         facturas: 5, pagadas: 1, pendientes: 4, vencidas: 2,
-        total: { ars: 100 + 50 + 30, usd: 9 }, pendiente: { ars: 150, usd: 9 },
+        total: { ars: 100 + 50 + 30, usd: 9 }, pendiente: { ars: 150, usd: 9 }, inversiones: { pendientes: 0, vencidas: 0 },
     });
     assert.ok(!m.semanas.flat().some(c => c?.facturas.some(x => x.servicio.id === SERVICIO_INGRESOS_ID)), 'los ingresos no aparecen');
 });

@@ -320,3 +320,42 @@ test('importar: el nombre propio se limpia, se valida y solo se acepta en invers
     const r = IE.normalizarDatos([{ id: 'luz', nombre: 'Luz', categoria: '', facturas: [{ id: 'f', monto: 5, fecha: '2026-11-10', pagada: false, fechaPago: null, tipoNombre: 'X' }] }]);
     assert.equal('tipoNombre' in r.servicios[0].facturas[0], false);
 });
+
+// ---- calendario: inversiones sin cobrar, aparte del color del día ----
+import { CalendarioVencimientos as Cal } from '../src/services/calendario-vencimientos.js';
+
+test('calendario: con { inversiones: true } marca solo las sin cobrar, sin tocar color ni totales del día', () => {
+    const luz = { id: 'luz', nombre: 'Luz', categoria: '', facturas: [{ id: 'f1', fecha: '2026-11-20', monto: 50, moneda: 'ars', pagada: false }] };
+    const s = servicio([
+        inv('mismo', '2026-11-20', { monto: 1000 }),                                                      // mismo día que una factura
+        inv('uva', '2026-11-20', { tipo: 'plazo-fijo-uva' }),                                             // dos inversiones el mismo día
+        inv('vencida', '2026-11-05'),                                                                     // venció sin cobrar
+        inv('solo', '2026-11-28', { tipo: 'otro', tipoNombre: 'Bono CER' }),                              // día sin facturas
+        inv('cobrada', '2026-11-25', { pagada: true, fechaPago: '2026-11-25' }),                          // no se muestra
+        inv('otroMes', '2026-12-10'),                                                                     // otro mes
+    ]);
+    const celda = (m, dia) => m.semanas.flat().find(c => c?.dia === dia);
+    const con = Cal.construirMes([luz, s], { anio: 2026, mes: 10 }, HOY, { inversiones: true });
+    const sin = Cal.construirMes([luz, s], { anio: 2026, mes: 10 }, HOY);
+
+    assert.deepEqual(celda(con, 20).inversiones.map(x => x.inversion.id).sort(), ['mismo', 'uva']);
+    assert.equal(celda(con, 20).facturas.length, 1, 'la factura sigue en su día');
+    assert.deepEqual([celda(con, 20).clase, celda(con, 20).total], [celda(sin, 20).clase, celda(sin, 20).total], 'color y total del día no cambian');
+    assert.deepEqual(celda(con, 28).inversiones.map(x => x.inversion.id), ['solo']);
+    assert.equal(celda(con, 28).clase, '', 'un día solo con inversiones no toma color de factura');
+    assert.deepEqual(celda(con, 5).inversiones.map(x => [x.inversion.id, x.clase, x.texto]), [['vencida', 'vencido', 'Vencida, sin cobrar']]);
+    assert.equal(celda(con, 25).inversiones.length, 0, 'las cobradas no se muestran');
+    assert.deepEqual(con.resumen.inversiones, { pendientes: 4, vencidas: 1 });
+    assert.deepEqual(con.resumen.total, sin.resumen.total);
+    assert.deepEqual(con.resumen.pendiente, sin.resumen.pendiente);
+    assert.equal(con.resumen.facturas, sin.resumen.facturas);
+    assert.deepEqual(Cal.construirMes([luz, s], { anio: 2026, mes: 11 }, HOY, { inversiones: true }).resumen.inversiones, { pendientes: 1, vencidas: 0 });
+});
+
+test('calendario: sin la opción (o sin el servicio) no hay inversiones y las celdas siempre traen la lista', () => {
+    const s = servicio([inv('a', '2026-11-20')]);
+    const sin = Cal.construirMes([s], { anio: 2026, mes: 10 }, HOY);
+    assert.deepEqual(sin.resumen.inversiones, { pendientes: 0, vencidas: 0 });
+    assert.ok(sin.semanas.flat().filter(Boolean).every(c => Array.isArray(c.inversiones) && c.inversiones.length === 0));
+    assert.deepEqual(Cal.construirMes([], { anio: 2026, mes: 10 }, HOY, { inversiones: true }).resumen.inversiones, { pendientes: 0, vencidas: 0 });
+});

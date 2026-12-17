@@ -1,5 +1,7 @@
 import { $, delegado, esPunteroFino } from '../core/dom.js';
-import { serviciosReales } from '../services/estado-facturas.js';
+import { serviciosReales, SERVICIO_INVERSIONES_ID } from '../services/estado-facturas.js';
+import { Inversiones } from '../services/inversiones.js';
+import { datosTipoInversion } from '../services/tipos-inversion.js';
 import { StorageHelper } from '../core/almacenamiento.js';
 import { STORAGE_KEYS } from '../core/constantes.js';
 import { EventosApp } from '../core/eventos.js';
@@ -148,6 +150,7 @@ export class CalendarioVista {
         if (this._selectorAbierto) { this._cerrarSelector(); return; }
         // Meses con facturas (más el que se está viendo), del más nuevo al más viejo y agrupados por año
         const claves = new Set(serviciosReales(EstadoApp.servicios).flatMap(s => s.facturas.map(f => f.fecha.slice(0, 7))));
+        if (this._conInversiones()) EstadoApp.servicios.find(s => s.id === SERVICIO_INVERSIONES_ID)?.facturas.filter(i => !i.pagada).forEach(i => claves.add(i.fecha.slice(0, 7)));
         claves.add(`${this.visible.anio}-${String(this.visible.mes + 1).padStart(2, '0')}`);
         const porAnio = new Map();
         [...claves].sort().reverse().forEach(c => {
@@ -179,6 +182,46 @@ export class CalendarioVista {
         $('calendario-titulo').textContent = `${MESES[this.visible.mes]} ${this.visible.anio}`;
     }
 
+    /** Las inversiones sin cobrar se muestran solo con la función activa. */
+    _conInversiones() { return this.app.ui.inversionesHabilitado(); }
+
+    /** Filas de un día (popup y detalle): facturas e inversiones; con las dos, cada grupo lleva su subtítulo. */
+    _filasDia(celda) {
+        const fila = ({ servicio, factura, clase }) => html`
+                <button type="button" class="cal-item" data-servicio="${servicio.id}" data-factura="${factura.id}">
+                    <span class="cal-item-punto dia-${clase}" aria-hidden="true"></span>
+                    <span class="cal-item-info">
+                        <span class="cal-item-nombre">${servicio.nombre}</span>
+                        <span class="cal-item-estado">${ETIQUETA_CLASE[clase]}${factura.conCredito ? ' · con crédito' : ''}</span>
+                    </span>
+                    <span class="cal-item-monto">${formatearMoneda(factura.monto, factura.moneda || 'ars')}</span>
+                </button>`;
+        const filaInversion = ({ inversion, clase, texto }) => {
+            const { etiqueta, emoji } = datosTipoInversion(inversion);
+            const { montoFinal } = Inversiones.interes(inversion);
+            const moneda = inversion.moneda || 'ars';
+            return html`
+                <button type="button" class="cal-item" data-inversion="${inversion.id}">
+                    <span class="cal-item-punto cal-item-rombo dia-${clase}" aria-hidden="true"></span>
+                    <span class="cal-item-info">
+                        <span class="cal-item-nombre">${emoji} ${etiqueta}${inversion.entidad ? ` · ${inversion.entidad}` : ''}</span>
+                        <span class="cal-item-estado">${texto} · ${montoFinal === null ? 'A calcular' : `A recibir ${formatearMoneda(montoFinal, moneda)}`}</span>
+                    </span>
+                    <span class="cal-item-monto">${formatearMoneda(inversion.monto, moneda)}</span>
+                </button>`;
+        };
+        const ambas = celda.facturas.length > 0 && celda.inversiones.length > 0;
+        return html`${ambas ? html`<div class="cal-seccion">Facturas</div>` : ''}${celda.facturas.map(fila)}${ambas ? html`<div class="cal-seccion">Inversiones</div>` : ''}${celda.inversiones.map(filaInversion)}`;
+    }
+
+    /** Texto para lectores de pantalla: «1 factura y 2 inversiones». */
+    _describirDia(celda) {
+        const partes = [];
+        if (celda.facturas.length) partes.push(celda.facturas.length === 1 ? '1 factura' : `${celda.facturas.length} facturas`);
+        if (celda.inversiones.length) partes.push(celda.inversiones.length === 1 ? '1 inversión' : `${celda.inversiones.length} inversiones`);
+        return partes.join(' y ');
+    }
+
     // ── Popup flotante en escritorio ─────────────────────────
     _cerrarHoverPopup() {
         clearTimeout(this._hoverTimer);
@@ -192,26 +235,18 @@ export class CalendarioVista {
     _mostrarHoverPopup(diaEl) {
         const fecha = diaEl.dataset.fecha;
         const celda = this._mes?.semanas.flat().find(c => c?.fecha === fecha);
-        if (!celda || !celda.facturas.length) return;
+        if (!celda || !(celda.facturas.length + celda.inversiones.length)) return;
         this._cerrarHoverPopup();
         const contenido = html`
             <div class="cal-popup-header">${formatearFecha(fecha)}</div>
-            <div class="cal-popup-lista">${celda.facturas.map(({ servicio, factura, clase }) => html`
-                <button type="button" class="cal-item" data-servicio="${servicio.id}" data-factura="${factura.id}">
-                    <span class="cal-item-punto dia-${clase}" aria-hidden="true"></span>
-                    <span class="cal-item-info">
-                        <span class="cal-item-nombre">${servicio.nombre}</span>
-                        <span class="cal-item-estado">${ETIQUETA_CLASE[clase]}${factura.conCredito ? ' · con crédito' : ''}</span>
-                    </span>
-                    <span class="cal-item-monto">${formatearMoneda(factura.monto, factura.moneda || 'ars')}</span>
-                </button>`)}</div>`;
+            <div class="cal-popup-lista">${this._filasDia(celda)}</div>`;
         const { popup, cerrar } = _crearPopupFlotante({
             className: 'calendario-hover-popup',
             id: 'calendario-hover-popup',
             dataset: { fecha },
             html: contenido,
             event: { currentTarget: diaEl },
-            selectorTrigger: '.calendario-dia[data-n]',
+            selectorTrigger: '.calendario-dia[data-items]',
             esMismoTrigger: t => t === diaEl,
             alCerrar: () => { if (this._hoverPopup?.popup === popup) this._hoverPopup = null; }
         });
@@ -224,7 +259,8 @@ export class CalendarioVista {
             const item = delegado(e, '.cal-item');
             if (!item) return;
             this._cerrarHoverPopup();
-            this.app.factura.abrirModalLista(item.dataset.servicio, { resaltar: item.dataset.factura });
+            if (item.dataset.inversion) this.app.inversion.abrirModalLista({ resaltar: item.dataset.inversion });
+            else this.app.factura.abrirModalLista(item.dataset.servicio, { resaltar: item.dataset.factura });
         });
     }
 
@@ -235,7 +271,9 @@ export class CalendarioVista {
         if (!cont) return;
         if (!this._selectorAbierto) this._pintarTitulo();
         if (!this.abierto) return;
-        const mes = CalendarioVencimientos.construirMes(EstadoApp.servicios, this.visible);
+        const conInversiones = this._conInversiones();
+        const mes = CalendarioVencimientos.construirMes(EstadoApp.servicios, this.visible, new Date(), { inversiones: conInversiones });
+        $('cal-ley-inversion')?.classList.toggle('hidden', !conInversiones);
         this._mes = mes;
 
         const celdas = mes.semanas.flat();
@@ -244,14 +282,17 @@ export class CalendarioVista {
             if (!c) return html`<div class="calendario-dia vacio"></div>`;
             const clases = ['calendario-dia', c.clase ? `dia-${c.clase}` : 'dia-sin-factura'];
             if (c.esHoy) clases.push('hoy');
-            if (c.facturas.length) clases.push('cursor-pointer');
-            return html`<div class="${clases.join(' ')}" data-fecha="${c.fecha}" ${c.facturas.length ? html`role="button" tabindex="0" data-n="${c.facturas.length}" aria-label="${c.dia}: ${c.facturas.length === 1 ? '1 factura' : `${c.facturas.length} facturas`}"` : ''}><span class="calendario-dia-num">${c.dia}</span></div>`;
+            const items = c.facturas.length + c.inversiones.length;   // lo que se puede abrir; data-n (solo facturas) es lo que pinta el día
+            if (items) clases.push('cursor-pointer');
+            return html`<div class="${clases.join(' ')}" data-fecha="${c.fecha}" ${items ? html`role="button" tabindex="0" data-items="${items}" ${c.facturas.length ? html`data-n="${c.facturas.length}"` : ''} aria-label="${c.dia}: ${this._describirDia(c)}"` : ''}><span class="calendario-dia-num">${c.dia}</span>${c.inversiones.length ? html`<span class="calendario-dia-inversion" aria-hidden="true"></span>` : ''}</div>`;
         })}`);
 
         const r = mes.resumen;
+        const ri = r.inversiones;
+        const textoInversiones = ri.pendientes > 0 ? html`<strong>${ri.pendientes}</strong> ${ri.pendientes === 1 ? 'inversión vence' : 'inversiones vencen'}${ri.vencidas > 0 ? html` (<span class="cal-alerta">${ri.vencidas} ${ri.vencidas === 1 ? 'vencida' : 'vencidas'}</span>)` : ''}` : '';
         montar($('calendario-resumen'), r.facturas === 0
-            ? html`<span class="text-muted">Sin facturas este mes</span>`
-            : html`<span><strong>${r.facturas}</strong> ${r.facturas === 1 ? 'factura' : 'facturas'} · pendiente <strong>${importes(r.pendiente)}</strong>${r.vencidas > 0 ? html` · <span class="cal-alerta">${r.vencidas} ${r.vencidas === 1 ? 'vencida' : 'vencidas'}</span>` : ''}</span>`);
+            ? (ri.pendientes > 0 ? html`<span>${textoInversiones}</span>` : html`<span class="text-muted">Sin facturas este mes</span>`)
+            : html`<span><strong>${r.facturas}</strong> ${r.facturas === 1 ? 'factura' : 'facturas'} · pendiente <strong>${importes(r.pendiente)}</strong>${r.vencidas > 0 ? html` · <span class="cal-alerta">${r.vencidas} ${r.vencidas === 1 ? 'vencida' : 'vencidas'}</span>` : ''}${ri.pendientes > 0 ? html` · ${textoInversiones}` : ''}</span>`);
     }
 
     /** Pop escalonado de los días con facturas (conservado por compatibilidad). */
@@ -261,17 +302,9 @@ export class CalendarioVista {
     abrirDia(fecha) {
         this._cerrarHoverPopup();
         const celda = this._mes?.semanas.flat().find(c => c?.fecha === fecha);
-        if (!celda || !celda.facturas.length) return;
+        if (!celda || !(celda.facturas.length + celda.inversiones.length)) return;
         $('calendario-dia-titulo').textContent = formatearFecha(fecha);
-        montar($('calendario-dia-lista'), html`${celda.facturas.map(({ servicio, factura, clase }) => html`
-            <button type="button" class="cal-item" data-servicio="${servicio.id}" data-factura="${factura.id}">
-                <span class="cal-item-punto dia-${clase}" aria-hidden="true"></span>
-                <span class="cal-item-info">
-                    <span class="cal-item-nombre">${servicio.nombre}</span>
-                    <span class="cal-item-estado">${ETIQUETA_CLASE[clase]}${factura.conCredito ? ' · con crédito' : ''}</span>
-                </span>
-                <span class="cal-item-monto">${formatearMoneda(factura.monto, factura.moneda || 'ars')}</span>
-            </button>`)}`);
+        montar($('calendario-dia-lista'), this._filasDia(celda));
         this.app.ui.abrirModal('modal-calendario-dia');
     }
 
@@ -279,6 +312,12 @@ export class CalendarioVista {
     abrirFactura(servicioId, facturaId) {
         this.app.ui.cerrarModal('modal-calendario-dia');
         this.app.factura.abrirModalLista(servicioId, { resaltar: facturaId });
+    }
+
+    /** Desde el detalle del día: abre el registro de inversiones resaltando la elegida. */
+    abrirInversion(inversionId) {
+        this.app.ui.cerrarModal('modal-calendario-dia');
+        this.app.inversion.abrirModalLista({ resaltar: inversionId });
     }
 
     bindEventos() {
@@ -306,7 +345,7 @@ export class CalendarioVista {
             this.render();
         });
         const abrir = (e) => {
-            const dia = delegado(e, '.calendario-dia[data-n]');
+            const dia = delegado(e, '.calendario-dia[data-items]');
             if (dia) this.abrirDia(dia.dataset.fecha);
         };
         const grilla = $('calendario-grilla');
@@ -321,7 +360,7 @@ export class CalendarioVista {
         grilla.addEventListener('pointerover', (e) => {
             if (!esPunteroFino()) return;
             if (!Preferencias.HOVER_POPUP.get()) return;
-            const dia = delegado(e, '.calendario-dia[data-n]');
+            const dia = delegado(e, '.calendario-dia[data-items]');
             if (!dia) return;
             clearTimeout(this._leaveTimer);
             if (this._hoverPopup?.fecha === dia.dataset.fecha) return;
@@ -329,7 +368,7 @@ export class CalendarioVista {
             this._hoverTimer = setTimeout(() => this._mostrarHoverPopup(dia), 160);
         });
         grilla.addEventListener('pointerout', (e) => {
-            const dia = delegado(e, '.calendario-dia[data-n]');
+            const dia = delegado(e, '.calendario-dia[data-items]');
             if (!dia || dia.contains(/** @type {Node | null} */ (e.relatedTarget))) return;
             clearTimeout(this._hoverTimer);
             this._leaveTimer = setTimeout(() => this._cerrarHoverPopup(), 150);
@@ -337,7 +376,9 @@ export class CalendarioVista {
         registrarSwipe(grilla.parentNode, dir => this.navegar(dir));
         $('calendario-dia-lista').addEventListener('click', (e) => {
             const item = delegado(e, '.cal-item');
-            if (item) this.abrirFactura(item.dataset.servicio, item.dataset.factura);
+            if (!item) return;
+            if (item.dataset.inversion) this.abrirInversion(item.dataset.inversion);
+            else this.abrirFactura(item.dataset.servicio, item.dataset.factura);
         });
         $('modal-calendario-dia-close').addEventListener('click', () => this.app.ui.cerrarModal('modal-calendario-dia'));
     }

@@ -1324,6 +1324,20 @@
     pointer-events: none;
 }
 
+/* Inversión sin cobrar que vence ese día: un rombo arriba a la izquierda, aparte del color del día (que es el de su factura más urgente) y
+   de los estilos (que se dibujan con [data-n]); así vale igual en todos los estilos y variantes. La esquina derecha es del puntito de varias facturas. */
+.calendario-dia-inversion {
+    position: absolute;
+    top: calc(6% - 2.5px);
+    left: calc(6% - 2.5px);
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    background-color: var(--text-main);
+    box-shadow: var(--shadow-punto);
+    pointer-events: none;
+}
+
 /* Selector de meses (al tocar el título) */
 #calendario-selector-meses {
     display: grid;
@@ -1420,6 +1434,13 @@
     background: var(--cal-color);
 }
 
+/* La leyenda de inversión: el mismo rombo del calendario */
+.cal-ley-inversion::before {
+    border-radius: 0;
+    transform: rotate(45deg) scale(0.8);
+    background: var(--text-main);
+}
+
 .cal-resumen {
     margin: var(--space-md) 0 0;
     font-size: var(--text-base);
@@ -1476,6 +1497,19 @@
     height: 0.8em;
     border-radius: 50%;
     background: var(--cal-color);
+}
+
+.cal-item-rombo {
+    border-radius: 0;
+    transform: rotate(45deg) scale(0.8);
+}
+
+/* Subtítulo de cada grupo cuando un día tiene facturas e inversiones */
+.cal-seccion {
+    margin-top: var(--space-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--text-muted);
 }
 
 .cal-item-info {

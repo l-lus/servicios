@@ -1,5 +1,7 @@
 import { fechaLocalISO } from '../core/fechas.js';
-import { EstadoFacturas, serviciosReales } from './estado-facturas.js';
+import { EstadoFacturas, SERVICIO_INVERSIONES_ID, serviciosReales } from './estado-facturas.js';
+import { Inversiones } from './inversiones.js';
+import { datosTipoInversion } from './tipos-inversion.js';
 
 // ====================================================================
 // CALENDARIO DE VENCIMIENTOS — arma la grilla de un mes con las facturas de cada día (sin DOM)
@@ -25,10 +27,12 @@ export const CalendarioVencimientos = {
 
     /**
      * Grilla de un mes (semanas de domingo a sábado, como en Horarios). Cada celda es `null` (relleno) o
-     * { fecha, dia, esHoy, facturas: [{ servicio, factura, clase }], clase, total: { ars, usd } }.
-     * `resumen` cuenta lo que vence en el mes: { facturas, pagadas, pendientes, vencidas, total, pendiente }.
+     * { fecha, dia, esHoy, facturas: [{ servicio, factura, clase }], inversiones: [{ servicio, inversion, clase, texto }], clase, total: { ars, usd } }.
+     * `resumen` cuenta lo que vence en el mes: { facturas, pagadas, pendientes, vencidas, total, pendiente, inversiones: { pendientes, vencidas } }.
+     * Las inversiones (solo las pendientes, o sea sin cobrar) se incluyen con `{ inversiones: true }` y no cambian ni `clase` (el color del día es el de
+     * su factura más urgente) ni los totales: no son una deuda.
      */
-    construirMes(servicios, { anio, mes }, hoy = new Date()) {
+    construirMes(servicios, { anio, mes }, hoy = new Date(), { inversiones: conInversiones = false } = {}) {
         const porFecha = new Map();
         let facturas = 0, pagadas = 0, pendientes = 0, vencidas = 0;
         const total = { ars: 0, usd: 0 }, pendiente = { ars: 0, usd: 0 };
@@ -52,6 +56,22 @@ export const CalendarioVencimientos = {
             });
         });
 
+        const invPorFecha = new Map();
+        const inversiones = { pendientes: 0, vencidas: 0 };
+        if (conInversiones) {
+            const servicioInv = servicios.find(s => s.id === SERVICIO_INVERSIONES_ID);
+            servicioInv?.facturas.forEach(inversion => {
+                if (inversion.pagada) return;
+                const [a, m] = inversion.fecha.split('-').map(Number);
+                if (a !== anio || m - 1 !== mes) return;
+                const { clase, texto } = Inversiones.estado(inversion, hoy);
+                if (!invPorFecha.has(inversion.fecha)) invPorFecha.set(inversion.fecha, []);
+                invPorFecha.get(inversion.fecha).push({ servicio: servicioInv, inversion, clase, texto });
+                inversiones.pendientes++;
+                if (clase === 'vencido') inversiones.vencidas++;
+            });
+        }
+
         const hoyISO = fechaLocalISO(hoy);
         const diasEnMes = new Date(anio, mes + 1, 0).getDate();
         const primerDia = new Date(anio, mes, 1).getDay();   // domingo = 0
@@ -61,12 +81,13 @@ export const CalendarioVencimientos = {
             const delDia = (porFecha.get(fecha) || []).sort((x, y) => x.servicio.nombre.localeCompare(y.servicio.nombre, 'es', { sensitivity: 'base' }));
             const totalDia = { ars: 0, usd: 0 };
             delDia.forEach(({ factura: f }) => { if (f.monto > 0 && !f.conCredito) totalDia[mon(f)] += f.monto; });
-            celdas.push({ fecha, dia, esHoy: fecha === hoyISO, facturas: delDia, clase: CalendarioVencimientos.claseDelDia(delDia.map(x => x.clase)), total: totalDia });
+            const invDelDia = (invPorFecha.get(fecha) || []).sort((x, y) => datosTipoInversion(x.inversion).etiqueta.localeCompare(datosTipoInversion(y.inversion).etiqueta, 'es', { sensitivity: 'base' }));
+            celdas.push({ fecha, dia, esHoy: fecha === hoyISO, facturas: delDia, inversiones: invDelDia, clase: CalendarioVencimientos.claseDelDia(delDia.map(x => x.clase)), total: totalDia });
         }
         while (celdas.length % 7 !== 0) celdas.push(null);
         const semanas = [];
         for (let i = 0; i < celdas.length; i += 7) semanas.push(celdas.slice(i, i + 7));
 
-        return { anio, mes, semanas, resumen: { facturas, pagadas, pendientes, vencidas, total, pendiente } };
+        return { anio, mes, semanas, resumen: { facturas, pagadas, pendientes, vencidas, total, pendiente, inversiones } };
     },
 };

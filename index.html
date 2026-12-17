@@ -509,6 +509,7 @@
                                 <span class="cal-ley dia-proximo">Próxima</span>
                                 <span class="cal-ley dia-lejano">Pendiente</span>
                                 <span class="cal-ley dia-pagado">Pagada</span>
+                                <span class="cal-ley cal-ley-inversion hidden" id="cal-ley-inversion">Inversión</span>
                             </div>
                             <p class="cal-resumen" id="calendario-resumen"></p>
                         </div>
@@ -2182,7 +2183,8 @@
                             <p>De cada una guardás el <strong>capital</strong>, el <strong>tipo</strong> (plazo fijo, plazo fijo UVA u otra), la entidad, la fecha de inicio y el <strong>vencimiento</strong>. El <strong>monto a recibir</strong> es opcional: en un plazo fijo UVA no se conoce hasta el final, y mientras tanto figura como «A calcular» y no suma a los intereses estimados.</p>
                             <p>Si ninguno de los tipos te sirve, elegí <strong>Otra</strong>: aparece el campo <strong>¿Cuál?</strong> para escribir el nombre (por ejemplo «Bono CER» o «FCI Money Market»). Los nombres que uses quedan como sugerencia al cargar la próxima y como ítem del filtro <strong>Tipo</strong> de las estadísticas; «Otra (todas)» junta todas las de ese tipo. No hay una lista para administrar: un nombre desaparece del filtro cuando ya no lo usa ninguna inversión.</p>
                             <p>Al vencer, abrila y activá el botón de cobro: cargás la fecha y el <strong>monto cobrado</strong> (capital más interés) y la app calcula el interés real y el rendimiento. Si después retirás una parte o sumás capital, cargá una inversión nueva. Una inversión que venció sin cobrar se marca en rojo como «Vencida, sin cobrar».</p>
-                            <p>Las inversiones no son gastos: no entran en el resumen del mes, en el calendario ni en el porcentaje del ingreso. Si desactivás la función, los datos se conservan.</p>
+                            <p>En el <strong>calendario</strong>, las inversiones sin cobrar marcan su día de vencimiento con un rombo (arriba a la izquierda), aparte del color del día, que sigue siendo el de la factura más urgente. Al tocar el día, o al pasar el mouse en PC, ves las facturas y las inversiones juntas, cada grupo con su subtítulo; tocar una inversión abre el registro resaltándola. Las ya cobradas no se marcan. El resumen del calendario suma una línea con cuántas inversiones vencen y cuántas ya vencieron sin cobrar.</p>
+                            <p>Las inversiones no son gastos: no entran en el resumen del mes, en los totales del calendario ni en el porcentaje del ingreso. Si desactivás la función, los datos se conservan.</p>
                         </section>
                         <section class="ayuda-seccion" id="ayuda-sec-perfiles">
                             <h4>Perfiles</h4>
